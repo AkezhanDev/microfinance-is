@@ -11,7 +11,7 @@ from .. import services
 from ..models import Loan, LoanBalance, LoanChange, Role
 from ..permissions import get_client, get_employee, get_role
 from . import present
-from .helpers import m, paginate, text_param
+from .helpers import local_date, m, paginate, text_param
 from .permissions import ALL_ROLES, DECIDERS, STAFF
 from .serializers import (
     DecisionSerializer,
@@ -69,7 +69,7 @@ def loan_detail(loan, user):
         "amount_kzt": m(loan.amount_kzt),
         "term_months": loan.term_months,
         "rate_percent": m(loan.rate_percent),
-        "applied_at": loan.applied_at.date().isoformat(),
+        "applied_at": local_date(loan.applied_at),
         "disbursed_at": loan.disbursed_at.isoformat() if loan.disbursed_at else None,
         "balance": present.balance(bal) if loan.status in (Loan.Status.DISBURSED, Loan.Status.CLOSED) else None,
         "installments": [present.installment(i) for i in loan.installments.all()],

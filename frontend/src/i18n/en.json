@@ -1,0 +1,140 @@
+{
+  "app": { "name": "Microfinance IS", "footer": "Team 55 · INFT3107 · Microfinance IS", "skip": "Skip to content" },
+  "common": {
+    "save": "Save", "cancel": "Cancel", "search": "Search", "filter": "Filter", "all": "All", "open": "Open",
+    "delete": "Delete", "edit": "Edit", "create": "Create", "actions": "Action", "close": "Close",
+    "loading": "Loading…", "retry": "Try again", "nothingFound": "Nothing found.", "nothingYet": "Nothing yet.",
+    "noData": "No data yet.", "previous": "Previous", "next": "Next", "pageOf": "Page {{page}} of {{pages}}",
+    "total": "{{count}} in total", "required": "This field is required.", "yes": "Yes", "no": "No",
+    "kzt": "KZT", "months": "months", "days": "days", "loan": "loan", "client": "Client", "date": "Date",
+    "status": "Status", "seeAll": "See all", "back": "Back", "comment": "Comment", "reason": "Reason",
+    "note": "Note", "time": "Time", "user": "User", "details": "Details", "name": "Name", "loans": "Loans"
+  },
+  "error": {
+    "network": "The server cannot be reached. Check your connection and try again.",
+    "generic": "Something went wrong. Please try again.",
+    "loadFailed": "The data could not be loaded.",
+    "notFoundTitle": "Page not found", "notFoundText": "This page does not exist.",
+    "forbiddenTitle": "403", "forbiddenText": "Your role has no access to this page.",
+    "toDashboard": "Back to the dashboard", "session": "Your session has ended. Please log in again."
+  },
+  "nav": {
+    "dashboard": "Dashboard", "clients": "Clients", "loans": "Loans", "payments": "Payments",
+    "import": "Bank import", "unmatched": "Unmatched", "collections": "Late clients", "search": "Search",
+    "reports": "Reports", "backup": "Backup", "audit": "Audit log", "users": "Users", "products": "Products",
+    "logout": "Log out", "language": "Language", "main": "Main", "menu": "Menu", "swagger": "API docs",
+    "djangoAdmin": "Django admin"
+  },
+  "status": {
+    "applied": "Applied", "approved": "Approved", "rejected": "Rejected", "disbursed": "Disbursed",
+    "closed": "Closed", "pending": "Pending", "paid": "Paid", "late": "Late", "restructured": "Restructured",
+    "open": "Open", "resolved": "Resolved", "dismissed": "Dismissed"
+  },
+  "role": {
+    "loan_officer": "Loan officer", "risk_manager": "Risk manager", "collector": "Collector / Operations",
+    "admin": "Admin", "client": "Client"
+  },
+  "band": { "low": "low risk", "medium": "medium risk", "high": "high risk" },
+  "login": {
+    "title": "Log in", "hint": "Use the account that your administrator gave you.",
+    "username": "Username", "password": "Password", "submit": "Log in", "demo": "Demo password for all users: Demo12345!"
+  },
+  "dashboard": {
+    "title": "Dashboard", "newLoan": "New loan application", "activeLoans": "Active loans",
+    "outstanding": "Money still owed (KZT)", "overdue": "Overdue amount (KZT)", "par30": "PAR30",
+    "par30Hint": "loans more than 30 days late", "myLoans": "My loans", "noLoans": "You have no loans yet.",
+    "waiting": "Waiting for your decision", "nothingWaiting": "Nothing is waiting.",
+    "toDisburse": "Approved, ready to disburse", "nothingToDisburse": "Nothing to disburse.",
+    "requests": "Restructuring requests", "noRequests": "No requests.", "late": "Late clients",
+    "noLate": "No late payments.", "unmatched": "Unmatched bank payments", "unmatchedRows": "rows need a manual check.",
+    "openList": "Open the list", "myLatest": "My latest applications", "latestActions": "Latest actions",
+    "balance": "Balance", "daysLate": "days late"
+  },
+  "client": {
+    "listTitle": "Clients", "new": "New client", "edit": "Edit client", "searchPlaceholder": "Name, IIN or phone",
+    "fullName": "Full name", "iin": "IIN", "phone": "Phone", "city": "City", "income": "Monthly income (KZT)",
+    "created": "Created", "added": "Client was added.", "saved": "Client was saved.", "deleted": "Client was deleted.",
+    "deleteAsk": "Delete this client? The database refuses if the client has loans.", "number": "Client"
+  },
+  "loan": {
+    "listTitle": "Loans", "searchPlaceholder": "Loan number or client name", "allStatuses": "All statuses",
+    "product": "Product", "amount": "Amount (KZT)", "term": "Term (months)", "balance": "Balance", "daysLate": "Days late",
+    "new": "New loan application", "created": "Application was created.", "selectClient": "Select a client",
+    "selectProduct": "Select a product", "products": "Loan products", "rateFromProduct": "The rate comes from the product. You do not type it.",
+    "terms": "Loan terms", "rate": "Rate per year (%)", "applied": "Applied", "disbursed": "Disbursed",
+    "balanceBox": "Balance (calculated by the database)", "totalToPay": "Total to pay", "paid": "Paid",
+    "overdueAmount": "Overdue amount (KZT)", "score": "Score", "scoreOf": "{{score}} / 100",
+    "approval": "Approval", "approvals": "Approvals", "bigLoanRule": "Over 1 000 000 KZT: two approvers, one of them the Risk manager.",
+    "riskMissing": "Risk manager approval is still missing", "noDecisions": "No decisions yet.",
+    "makerChecker": "You created this loan. Another employee must decide (maker-checker rule).",
+    "approve": "Approve", "reject": "Reject", "disburse": "Disburse the loan",
+    "decisionSaved": "Your decision was saved.", "disbursedOk": "Loan was disbursed. The payment plan is ready.",
+    "restructureRequest": "Restructuring request", "monthsLeft": "months left", "debt": "debt",
+    "restructure": "Restructuring", "restructureHelp": "The loan keeps its number. Open installments are replaced by new ones. A risk manager must approve.",
+    "newTerm": "New term (months left)", "sendRequest": "Send request", "requestSent": "Request was sent to the risk manager.",
+    "restructureApproved": "Restructuring was approved.", "restructureRejected": "Request was rejected.",
+    "history": "Restructuring history", "requestedBy": "Requested by", "decidedBy": "Decided by", "monthsLeftCol": "Months left",
+    "debtCol": "Debt", "plan": "Payment plan", "dueDate": "Due date", "principal": "Principal", "interest": "Interest",
+    "amountDue": "Amount due (KZT)", "paidKzt": "Paid (KZT)", "payments": "Payments", "paidOn": "Paid on",
+    "bankRef": "Bank reference", "number": "Loan", "scoreReasons": "Why this score"
+  },
+  "payment": {
+    "title": "Payments", "help": "Payments come only from the bank import. They cannot be edited or deleted.",
+    "searchPlaceholder": "Bank reference or loan number", "amount": "Amount (KZT)"
+  },
+  "import": {
+    "title": "Bank import", "file": "Bank file (CSV)", "submit": "Import", "format": "File format",
+    "noDouble": "The same bank reference is never saved twice. You can import the same file again safely.",
+    "problems": "Rows with a problem (no loan, bad amount, future date) go to the Unmatched list.",
+    "result": "Result", "posted": "Posted", "duplicates": "Duplicates skipped", "unmatched": "Sent to Unmatched",
+    "invalid": "Invalid rows", "line": "Line", "outcome": "Outcome", "openUnmatched": "Open the Unmatched list",
+    "processed": "File was processed.", "chooseFile": "Choose a .csv file first.",
+    "outcomes": { "posted": "posted", "duplicate": "duplicate", "unmatched": "unmatched", "invalid": "invalid" }
+  },
+  "unmatched": {
+    "title": "Unmatched bank payments", "help": "Money came, but the system could not post it. A person checks each row, then posts it to a loan or dismisses it.",
+    "bankRef": "Bank reference", "loan": "Loan", "amount": "Amount", "date": "Date", "reason": "Reason",
+    "loanNumber": "Loan number", "loanPlaceholder": "Loan #", "post": "Post", "dismiss": "Dismiss",
+    "nothing": "Nothing to check.", "posted": "Payment was posted to the loan.", "dismissed": "Row was dismissed.",
+    "enterLoan": "Enter a loan number."
+  },
+  "collections": {
+    "title": "Late clients", "help": "Only name, phone and the late amount. This is the list for the collector.",
+    "csv": "Download CSV", "minDays": "Min days late", "daysLate": "Days late", "overdue": "Overdue amount (KZT)",
+    "noLate": "No late payments."
+  },
+  "search": {
+    "title": "Search", "help": "One search over clients, loans and payments.",
+    "placeholder": "Name, IIN, phone, loan number or bank reference", "clients": "Clients", "loans": "Loans", "payments": "Payments"
+  },
+  "reports": {
+    "title": "Reports", "help": "Numbers are calculated by the database from installments and payments.",
+    "activeLoans": "Active loans", "outstanding": "Money still owed (KZT)", "lateLoans": "Late loans", "par30": "PAR30",
+    "byStatus": "Loans by status", "byOfficer": "Loans by officer", "lateByOfficer": "Late loans by officer",
+    "officer": "Officer", "loans": "Loans", "amount": "Amount (KZT)", "overdue": "Overdue amount (KZT)"
+  },
+  "backup": {
+    "title": "Offline data backup", "download": "Download a backup",
+    "downloadHelp": "One JSON file with users, clients, loans, decisions, installments, payments and the audit log. Keep it on a safe disk.",
+    "button": "Download JSON backup", "done": "Backup file was downloaded.", "restore": "Restore",
+    "restoreHelp": "Restore is a server command, not a button. This keeps it away from daily work.",
+    "last": "Last actions", "fullLog": "Open the full audit log"
+  },
+  "audit": {
+    "title": "Audit log", "help": "Who did what and when. The log is only for reading.", "action": "Action", "object": "Object"
+  },
+  "user": {
+    "title": "Users", "help": "Employees and their roles. A role gives the rights. Clients are managed in the Clients page.",
+    "new": "New user", "edit": "Edit user", "login": "Login", "fullName": "Full name", "role": "Role",
+    "password": "Password", "passwordKeep": "Leave empty to keep the current password.", "active": "Active",
+    "locked": "Locked", "created": "User was created.", "saved": "User was saved.", "deleted": "User was deleted.",
+    "deleteAsk": "Delete this user? The database refuses if the person created loans.", "clientRole": "Client (login of a client)"
+  },
+  "product": {
+    "title": "Products", "help": "Rate and limits are set once per product. Officers do not type them.",
+    "new": "New product", "edit": "Edit product", "name": "Name", "rate": "Rate per year (%)", "minAmount": "Min amount (KZT)",
+    "maxAmount": "Max amount (KZT)", "minTerm": "Min term (months)", "maxTerm": "Max term (months)", "active": "Active",
+    "created": "Product was created.", "saved": "Product was saved.", "deleted": "Product was deleted.",
+    "deleteAsk": "Delete this product? The database refuses if loans use it.", "amountRange": "Amount (KZT)", "termRange": "Term (months)"
+  }
+}

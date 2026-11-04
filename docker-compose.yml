@@ -1,6 +1,7 @@
 # One command starts everything (database + website):
 #     docker compose up --build
 # Then open http://localhost:8000  (login: officer1 / Demo12345!)
+# Containers: db (PostgreSQL), backend (Django + gunicorn), frontend (nginx + React).
 # Port 8000 busy? Use another one:  WEB_PORT=8001 docker compose up --build
 services:
   db:
@@ -30,12 +31,23 @@ services:
       POSTGRES_DB: microfinance
       POSTGRES_USER: microfinance
       POSTGRES_PASSWORD: microfinance
-      DEBUG: "1"
-      ALLOWED_HOSTS: "*"
-    ports:
-      - "${WEB_PORT:-8000}:8000"
+      # Production-like. The SECRET_KEY below is a demo value: set your own for a real server.
+      DEBUG: "0"
+      SECRET_KEY: ${SECRET_KEY:-demo-only-secret-key-change-me-0123456789abcdef}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
+      WEB_PORT: ${WEB_PORT:-8000}
+    expose:
+      - "8000"
     volumes:
       - ./backend/backups:/app/backups
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${WEB_PORT:-8000}:80"
 
 volumes:
   mf_data:

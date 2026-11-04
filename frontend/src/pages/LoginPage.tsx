@@ -1,0 +1,62 @@
+import { type FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+
+import { ApiError } from "../api/client";
+import { useAuth } from "../auth/AuthContext";
+import { Button } from "../components/Button";
+import { Card } from "../components/Card";
+import { Input } from "../components/Input";
+import { LanguageSwitch } from "../components/LanguageSwitch";
+import { Loading } from "../components/States";
+import { showToast } from "../lib/toast";
+
+export default function LoginPage() {
+  const { t } = useTranslation();
+  const { user, loading, login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const from = (location.state as { from?: string } | null)?.from ?? "/";
+
+  if (loading) return <Loading />;
+  if (user) return <Navigate to={from} replace />;
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      await login(username, password);
+      navigate(from, { replace: true });
+    } catch (error) {
+      showToast("error", error instanceof ApiError ? error.message : t("error.generic"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-4 py-10">
+      <div className="flex items-center justify-between">
+        <span className="text-xl font-bold tracking-tight text-teal-800">
+          Microfinance <span className="text-slate-900">IS</span>
+        </span>
+        <LanguageSwitch />
+      </div>
+      <Card>
+        <h1 className="text-2xl font-semibold text-slate-900">{t("login.title")}</h1>
+        <p className="mt-1 mb-4 text-sm text-slate-600">{t("login.hint")}</p>
+        <form onSubmit={(event) => void submit(event)} className="space-y-4">
+          <Input label={t("login.username")} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoFocus required />
+          <Input label={t("login.password")} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+          <Button type="submit" loading={busy} className="w-full">
+            {t("login.submit")}
+          </Button>
+        </form>
+      </Card>
+      <p className="text-center text-xs text-slate-500">{t("login.demo")}</p>
+    </main>
+  );
+}

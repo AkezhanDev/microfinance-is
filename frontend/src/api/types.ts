@@ -1,0 +1,249 @@
+// Shapes of the API answers. Money is text ("1111613.60"), dates are ISO text.
+
+export type Role = "loan_officer" | "risk_manager" | "collector" | "admin" | "client";
+export type MenuItem =
+  | "dashboard" | "clients" | "loans" | "payments" | "import" | "unmatched"
+  | "collections" | "search" | "reports" | "backup" | "audit" | "users" | "products";
+export type LoanStatus = "applied" | "approved" | "rejected" | "disbursed" | "closed";
+
+export interface Me {
+  username: string;
+  display_name: string;
+  role: Role;
+  language: string;
+  menu: MenuItem[];
+  can_new_loan: boolean;
+  can_new_client: boolean;
+}
+
+export interface Page<T> {
+  count: number;
+  page: number;
+  pages: number;
+  results: T[];
+}
+
+export interface ClientShort {
+  id: number;
+  full_name: string;
+  masked_iin: string;
+  phone: string;
+  city: string;
+  monthly_income_kzt: string;
+}
+export interface ClientFull extends ClientShort {
+  iin: string;
+  created_at: string;
+}
+export interface ClientDetail extends ClientFull {
+  loans: LoanRow[];
+}
+export interface ClientInput {
+  iin: string;
+  full_name: string;
+  phone: string;
+  city: string;
+  monthly_income_kzt: string;
+}
+
+export interface LoanRow {
+  id: number;
+  client_id: number;
+  client_name: string;
+  product: string;
+  amount_kzt: string;
+  term_months: number;
+  status: LoanStatus;
+  balance: string | null;
+  days_past_due: number | null;
+}
+export interface ShortLoan {
+  id: number;
+  client_name: string;
+  amount_kzt: string;
+  status: LoanStatus;
+}
+
+export interface Balance {
+  total_due: string;
+  total_paid: string;
+  balance: string;
+  overdue_amount: string;
+  days_past_due: number;
+}
+export interface Installment {
+  number: number;
+  due_date: string;
+  principal_kzt: string;
+  interest_kzt: string;
+  amount_due_kzt: string;
+  paid_kzt: string;
+  status: "pending" | "paid" | "late" | "restructured";
+}
+export interface Decision {
+  decision: "approve" | "reject";
+  employee: string;
+  decided_at: string;
+  comment: string;
+}
+export interface LoanChange {
+  id: number;
+  loan_id: number;
+  status: "pending" | "approved" | "rejected";
+  requested_by: string;
+  decided_by: string | null;
+  old_term_months: number;
+  new_term_months: number;
+  remaining_kzt: string;
+  comment: string;
+  requested_at: string;
+}
+export interface PaymentRow {
+  id: number;
+  paid_at: string;
+  bank_ref: string;
+  loan_id: number;
+  client_name: string | null;
+  amount_kzt: string;
+}
+export interface Approval {
+  have: number;
+  need: number;
+  has_risk: boolean;
+  missing_risk: boolean;
+  needs_risk_manager: boolean;
+}
+export interface LoanDetail {
+  id: number;
+  status: LoanStatus;
+  client: { id: number; full_name: string };
+  product: string;
+  officer: string;
+  amount_kzt: string;
+  term_months: number;
+  rate_percent: string;
+  applied_at: string;
+  disbursed_at: string | null;
+  balance: Balance | null;
+  installments: Installment[];
+  payments: PaymentRow[];
+  pending_change: LoanChange | null;
+  changes: LoanChange[];
+  score: number | null;
+  band: "low" | "medium" | "high" | null;
+  score_lines: string[];
+  approval: Approval | null;
+  decisions: Decision[];
+  can_decide: boolean;
+  creator_blocked: boolean;
+  can_disburse: boolean;
+  can_ask_restructure: boolean;
+  can_decide_change: boolean;
+}
+export interface LoanInput {
+  client: number;
+  product: number;
+  amount_kzt: string;
+  term_months: number;
+}
+
+export interface LateRow {
+  loan_id: number;
+  full_name: string;
+  phone: string;
+  overdue_amount: string;
+  days_past_due: number;
+}
+export interface AuditRow {
+  id: number;
+  created_at: string;
+  user: string | null;
+  action: string;
+  object_type: string;
+  object_id: string;
+  detail: string;
+}
+export interface Summary {
+  active_loans: number;
+  late_loans: number;
+  outstanding: string;
+  overdue_amount: string;
+  par30_amount: string;
+  par30_percent: string;
+}
+export interface Dashboard {
+  today: string;
+  role: Role;
+  summary: Summary | null;
+  my_loans: LoanRow[] | null;
+  waiting: ShortLoan[] | null;
+  to_disburse: ShortLoan[] | null;
+  my_latest: ShortLoan[] | null;
+  pending_changes: Array<LoanChange & { client_name: string }> | null;
+  late_rows: LateRow[] | null;
+  unmatched_open: number | null;
+  audit_rows: AuditRow[] | null;
+}
+
+export interface ImportLine {
+  line: number;
+  outcome: "posted" | "duplicate" | "unmatched" | "invalid";
+  message: string;
+}
+export interface ImportResult {
+  posted: number;
+  duplicates: number;
+  unmatched: number;
+  invalid: number;
+  lines: ImportLine[];
+}
+export interface UnmatchedRow {
+  id: number;
+  bank_ref: string;
+  raw_loan_ref: string;
+  raw_amount: string;
+  raw_date: string;
+  reason: string;
+  status: "open" | "resolved" | "dismissed";
+  note: string;
+  posted_to_loan: number | null;
+}
+
+export interface SearchResult {
+  q: string;
+  clients: ClientShort[];
+  loans: ShortLoan[];
+  payments: PaymentRow[];
+}
+export interface Reports {
+  summary: Summary;
+  by_status: Array<{ status: LoanStatus; count: number; total: string }>;
+  by_officer: Array<{ officer: string; count: number; total: string }>;
+  late_by_officer: Array<{ officer: string; count: number; late: string }>;
+}
+
+export interface Product {
+  id: number;
+  name: string;
+  rate_percent: string;
+  min_amount_kzt: string;
+  max_amount_kzt: string;
+  min_term_months: number;
+  max_term_months: number;
+  is_active: boolean;
+}
+export type ProductInput = Omit<Product, "id">;
+export interface UserRow {
+  id: number;
+  username: string;
+  full_name: string;
+  role: Role | null;
+  is_active: boolean;
+}
+export interface UserInput {
+  username: string;
+  full_name: string;
+  role: string;
+  password?: string;
+  is_active: boolean;
+}

@@ -1,0 +1,88 @@
+import { type FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate, useSearchParams } from "react-router-dom";
+
+import type { FieldErrors } from "../api/client";
+import { useClientOptions, useCreateLoan, useProducts } from "../api/hooks";
+import { Button } from "../components/Button";
+import { Card } from "../components/Card";
+import { Input, Select } from "../components/Input";
+import { PageHeader } from "../components/PageHeader";
+import { QueryBoundary } from "../components/States";
+import { EmptyRow, Table, Td, THead, Th, Tr } from "../components/Table";
+import { formatMoney } from "../lib/format";
+import { runForm } from "../lib/forms";
+import { showToast } from "../lib/toast";
+
+export default function LoanNewPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const clients = useClientOptions();
+  const products = useProducts(true);
+  const create = useCreateLoan();
+  const [client, setClient] = useState(params.get("client") ?? "");
+  const [product, setProduct] = useState("");
+  const [amount, setAmount] = useState("");
+  const [term, setTerm] = useState("");
+  const [fields, setFields] = useState<FieldErrors>({});
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    let newId = 0;
+    const ok = await runForm(async () => {
+      const loan = await create.mutateAsync({ client: Number(client), product: Number(product), amount_kzt: amount, term_months: Number(term) });
+      newId = loan.id;
+    }, setFields);
+    if (ok) {
+      showToast("success", t("loan.created"));
+      navigate(`/loans/${newId}`); // the score and its reasons are shown on the loan page
+    }
+  }
+
+  return (
+    <>
+      <PageHeader title={t("loan.new")} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <form onSubmit={(e) => void submit(e)} className="space-y-4" noValidate>
+            <Select label={t("common.client")} value={client} onChange={(e) => setClient(e.target.value)} error={fields.client}>
+              <option value="">{t("loan.selectClient")}</option>
+              {clients.data?.map((c) => <option key={c.id} value={c.id}>{c.full_name}</option>)}
+            </Select>
+            <Select label={t("loan.product")} value={product} onChange={(e) => setProduct(e.target.value)} error={fields.product}>
+              <option value="">{t("loan.selectProduct")}</option>
+              {products.data?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </Select>
+            <Input label={t("loan.amount")} value={amount} onChange={(e) => setAmount(e.target.value)} error={fields.amount_kzt} inputMode="decimal" />
+            <Input label={t("loan.term")} value={term} onChange={(e) => setTerm(e.target.value)} error={fields.term_months} inputMode="numeric" />
+            <div className="flex gap-2">
+              <Button type="submit" loading={create.isPending}>{t("common.save")}</Button>
+              <Button variant="secondary" onClick={() => navigate(-1)}>{t("common.cancel")}</Button>
+            </div>
+          </form>
+        </Card>
+        <Card title={t("loan.products")}>
+          <QueryBoundary query={products}>
+            {(list) => (
+              <Table>
+                <THead><tr><Th>{t("common.name")}</Th><Th num>%</Th><Th num>{t("loan.amount")}</Th><Th num>{t("loan.term")}</Th></tr></THead>
+                <tbody>
+                  {list.map((p) => (
+                    <Tr key={p.id}>
+                      <Td>{p.name}</Td><Td num>{p.rate_percent}</Td>
+                      <Td num>{formatMoney(p.min_amount_kzt)} - {formatMoney(p.max_amount_kzt)}</Td>
+                      <Td num>{p.min_term_months} - {p.max_term_months}</Td>
+                    </Tr>
+                  ))}
+                  {list.length === 0 && <EmptyRow cols={4} text={t("common.nothingFound")} />}
+                </tbody>
+              </Table>
+            )}
+          </QueryBoundary>
+          <p className="mt-2 text-xs text-slate-500">{t("loan.rateFromProduct")}</p>
+        </Card>
+      </div>
+    </>
+  );
+}

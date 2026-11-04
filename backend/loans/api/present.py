@@ -3,7 +3,7 @@ from django.utils.translation import gettext
 
 from .. import services
 from ..models import Loan, LoanChange, Role
-from .helpers import m
+from .helpers import local_date, local_iso, m
 
 
 def translated(text):
@@ -18,7 +18,7 @@ def client_short(c):
 
 def client_full(c):
     data = client_short(c)
-    data.update(iin=c.iin, created_at=c.created_at.date().isoformat())
+    data.update(iin=c.iin, created_at=local_date(c.created_at))
     return data
 
 
@@ -64,7 +64,7 @@ def installment(i):
 
 def decision(d):
     return {"decision": d.decision, "employee": d.employee.full_name,
-            "decided_at": d.decided_at.isoformat(), "comment": d.comment}
+            "decided_at": local_iso(d.decided_at), "comment": d.comment}
 
 
 def change(c):
@@ -72,7 +72,7 @@ def change(c):
             "decided_by": c.decided_by.full_name if c.decided_by else None,
             "old_term_months": c.old_term_months, "new_term_months": c.new_term_months,
             "remaining_kzt": m(c.remaining_kzt), "comment": c.comment,
-            "requested_at": c.requested_at.date().isoformat()}
+            "requested_at": local_date(c.requested_at)}
 
 
 def payment(p, with_client=True):
@@ -87,7 +87,7 @@ def unmatched(u):
 
 
 def audit_row(a):
-    return {"id": a.pk, "created_at": a.created_at.isoformat(), "user": a.user.username if a.user else None,
+    return {"id": a.pk, "created_at": local_iso(a.created_at), "user": a.user.username if a.user else None,
             "action": a.action, "object_type": a.object_type, "object_id": a.object_id, "detail": a.detail}
 
 

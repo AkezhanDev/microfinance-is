@@ -1,0 +1,45 @@
+import { Download } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+
+import { useBackupInfo, useDownloadBackup } from "../api/hooks";
+import { Button } from "../components/Button";
+import { Card } from "../components/Card";
+import { PageHeader } from "../components/PageHeader";
+import { QueryBoundary } from "../components/States";
+import { showToast } from "../lib/toast";
+import { AuditTable } from "./AuditTable";
+
+export default function BackupPage() {
+  const { t } = useTranslation();
+  const info = useBackupInfo();
+  const download = useDownloadBackup();
+
+  async function run() {
+    try {
+      await download.mutateAsync();
+      showToast("success", t("backup.done"));
+    } catch {
+      /* the error is shown as a toast */
+    }
+  }
+
+  return (
+    <>
+      <PageHeader title={t("backup.title")} />
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card title={t("backup.download")}>
+          <p className="mb-3 text-sm text-slate-600">{t("backup.downloadHelp")}</p>
+          <Button loading={download.isPending} icon={<Download className="size-4" aria-hidden="true" />} onClick={() => void run()}>{t("backup.button")}</Button>
+        </Card>
+        <Card title={t("backup.restore")}>
+          <p className="mb-3 text-sm text-slate-600">{t("backup.restoreHelp")}</p>
+          <pre className="overflow-x-auto rounded bg-slate-100 p-2 font-mono text-xs">{"python manage.py backup\npython manage.py restore backups/FILE.json"}</pre>
+        </Card>
+      </div>
+      <h2 className="mt-6 mb-2 text-lg font-semibold">{t("backup.last")}</h2>
+      <QueryBoundary query={info}>{(d) => <AuditTable rows={d.audit_rows} />}</QueryBoundary>
+      <p className="mt-3"><Link className="text-teal-800 hover:underline" to="/audit">{t("backup.fullLog")}</Link></p>
+    </>
+  );
+}

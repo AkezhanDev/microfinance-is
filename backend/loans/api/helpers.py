@@ -1,6 +1,7 @@
 """Small shared helpers for the API views."""
 from django.core.paginator import Paginator
 from django.db import connection
+from django.utils import timezone
 
 from .. import services
 
@@ -10,6 +11,16 @@ PAGE_SIZE = 15  # same as the old pages
 def m(value):
     """Money and other decimals leave the API as text ("1111614.00"), never as float."""
     return None if value is None else str(value)
+
+
+def local_date(value):
+    """A date-time from the database as an Almaty date text (the old pages showed local dates)."""
+    return timezone.localtime(value).date().isoformat() if value else None
+
+
+def local_iso(value):
+    """A date-time as text with the Almaty time (and offset). The browser shows it as it is."""
+    return timezone.localtime(value).isoformat(timespec="minutes") if value else None
 
 
 def paginate(request, queryset, present, per_page=PAGE_SIZE):
