@@ -18,8 +18,8 @@ services:
       timeout: 3s
       retries: 20
 
-  web:
-    build: .
+  backend:
+    build: ./backend
     restart: unless-stopped
     depends_on:
       db:
@@ -35,7 +35,7 @@ services:
     ports:
       - "${WEB_PORT:-8000}:8000"
     volumes:
-      - ./backups:/app/backups
+      - ./backend/backups:/app/backups
 
 volumes:
   mf_data:
