@@ -40,9 +40,10 @@ class Command(BaseCommand):
                     f"({exc})"
                 )
             self.stdout.write(self.style.SUCCESS("Roles mf_collector and mf_readonly are ready."))
-        self.check()
+        self.run_checks()
 
-    def check(self):
+    # Not named "check": Django's BaseCommand already has check() and runs it before handle().
+    def run_checks(self):
         ok = True
         for role, sql, should_work in CHECKS:
             try:
