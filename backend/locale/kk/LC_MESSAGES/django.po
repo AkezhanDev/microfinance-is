@@ -8,6 +8,66 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: loans/api/admin_views.py
+msgid "Only employees can be edited here."
+msgstr "Мұнда тек қызметкерлерді өзгертуге болады."
+
+#: loans/api/admin_views.py
+msgid "You cannot change your own role or lock your own account."
+msgstr "Өз рөліңізді өзгертуге немесе өз тіркелгіңізді бұғаттауға болмайды."
+
+#: loans/api/admin_views.py
+msgid "You cannot delete your own account."
+msgstr "Өз тіркелгіңізді жоюға болмайды."
+
+#: loans/api/auth_views.py
+msgid "Wrong username or password."
+msgstr "Логин немесе құпиясөз дұрыс емес."
+
+#: loans/api/errors.py
+msgid "Your session is not valid. Reload the page and try again."
+msgstr "Сессия жарамсыз. Бетті жаңартып, қайталаңыз."
+
+#: loans/api/errors.py
+msgid "Not found."
+msgstr "Табылмады."
+
+#: loans/api/errors.py
+msgid "Please log in."
+msgstr "Жүйеге кіріңіз."
+
+#: loans/api/errors.py
+msgid "Please check the form."
+msgstr "Форманы тексеріңіз."
+
+#: loans/api/errors.py
+msgid "This method is not allowed."
+msgstr "Бұл әдіске рұқсат жоқ."
+
+#: loans/api/loan_views.py
+msgid "Your role has no access to this page."
+msgstr "Сіздің рөліңізде бұл бетке қол жеткізу жоқ."
+
+#: loans/api/serializers.py
+msgid "Please upload a .csv file."
+msgstr ".csv файлын жүктеңіз."
+
+#: loans/api/serializers.py
+msgid "A user with this login already exists."
+msgstr "Мұндай логині бар пайдаланушы бұрыннан бар."
+
+#: loans/api/serializers.py
+msgid "Min amount must not be bigger than max amount."
+msgstr "Ең аз сома ең көп сомадан үлкен болмауы керек."
+
+#: loans/api/serializers.py
+msgid "Min term must not be bigger than max term."
+msgstr "Ең аз мерзім ең ұзақ мерзімнен үлкен болмауы керек."
+
+#: loans/api/serializers.py
+msgid "This field is required."
+msgstr "Міндетті өріс."
+
 #: loans/forms.py
 msgid "Client"
 msgstr "Клиент"
@@ -43,10 +103,6 @@ msgstr "Банк файлы (CSV)"
 #: loans/forms.py
 msgid "Loan number"
 msgstr "Несие нөмірі"
-
-#: loans/forms.py
-msgid "Please upload a .csv file."
-msgstr ".csv файлын жүктеңіз."
 
 #: loans/models.py
 msgid "IIN must have exactly 12 digits."
@@ -398,10 +454,6 @@ msgid "Loan was disbursed. The payment plan is ready."
 msgstr "Несие берілді. Төлем кестесі дайын."
 
 #: loans/views.py
-msgid "Please check the form."
-msgstr "Форманы тексеріңіз."
-
-#: loans/views.py
 msgid "Request was sent to the risk manager."
 msgstr "Сұраныс тәуекел менеджеріне жіберілді."
 
@@ -432,10 +484,6 @@ msgstr "Файл өңделді."
 #: loans/views.py
 msgid "Payment was posted to the loan."
 msgstr "Төлем несиеге өткізілді."
-
-#: loans/templates/403.html
-msgid "Your role has no access to this page."
-msgstr "Сіздің рөліңізде бұл бетке қол жеткізу жоқ."
 
 #: loans/templates/403.html
 msgid "Back to the dashboard"
@@ -1011,10 +1059,6 @@ msgstr "Кіру"
 #: loans/templates/registration/login.html
 msgid "Use the account that your administrator gave you."
 msgstr "Әкімші берген тіркелгіні пайдаланыңыз."
-
-#: loans/templates/registration/login.html
-msgid "Wrong username or password."
-msgstr "Логин немесе құпиясөз дұрыс емес."
 
 #: loans/templates/registration/login.html
 msgid "Username"

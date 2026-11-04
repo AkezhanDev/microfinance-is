@@ -1,2 +1,2 @@
 -r requirements.txt
-polib>=1.2          # builds the translation files (no gettext tools needed)
+polib==1.2.0        # builds the translation files (no gettext tools needed)

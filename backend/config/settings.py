@@ -29,7 +29,18 @@ if not DEBUG and SECRET_KEY == "dev-only-secret-change-me":
     from django.core.exceptions import ImproperlyConfigured
 
     raise ImproperlyConfigured("Set a real SECRET_KEY when DEBUG=0.")
-ALLOWED_HOSTS = [h for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h]
+# The site is opened on http://localhost:WEB_PORT (nginx in front of Django).
+WEB_PORT = os.environ.get("WEB_PORT", "8000")
+ALLOWED_HOSTS = [h for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1,backend").split(",") if h]
+CSRF_TRUSTED_ORIGINS = [
+    o
+    for o in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS", f"http://localhost:{WEB_PORT},http://127.0.0.1:{WEB_PORT}"
+    ).split(",")
+    if o
+]
+# nginx passes the Host the browser used. Django must trust it for CSRF and links.
+USE_X_FORWARDED_HOST = True
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -38,11 +49,15 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
+    "drf_spectacular",
+    "drf_spectacular_sidecar",  # Swagger files served by us, no internet needed
     "loans",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -106,18 +121,48 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# The language comes only from the Accept-Language header that React sends.
+# An old "django_language" cookie (from the first version) must not win, so we read another name.
+LANGUAGE_COOKIE_NAME = "mf_language_not_used"
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": ["loans.api.permissions.CsrfSessionAuthentication"],
+    "DEFAULT_PERMISSION_CLASSES": ["loans.api.permissions.HasRole"],  # a view without `roles` is closed
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "EXCEPTION_HANDLER": "loans.api.errors.api_exception_handler",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Microfinance IS API",
+    "DESCRIPTION": "One loan from application to last payment. Session cookie + CSRF header X-CSRFToken. "
+    "Language: Accept-Language en, ru or kk. Errors: {detail, code, fields}.",
+    "VERSION": "2.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
+    "SERVE_AUTHENTICATION": [],
+}
+CSRF_FAILURE_VIEW = "loans.api.errors.csrf_failure"
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
 
-# Security settings that matter outside of DEBUG
+# Security settings that matter outside of DEBUG.
+# Cookies are "Secure" only when you serve the site over HTTPS (set SECURE_COOKIES=1 then).
+SECURE_COOKIES = os.environ.get("SECURE_COOKIES", "0") == "1"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_AGE = 60 * 60 * 8  # 8 hours
-SESSION_COOKIE_SECURE = not DEBUG
-CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_SECURE = SECURE_COOKIES
+CSRF_COOKIE_SECURE = SECURE_COOKIES
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 

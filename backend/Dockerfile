@@ -13,5 +13,9 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
+# Static files (Django admin, Swagger) are collected once, when the image is built.
+# WhiteNoise serves them. No database is needed for this step.
+RUN python manage.py collectstatic --noinput
+
 EXPOSE 8000
 CMD ["sh", "docker/entrypoint.sh"]

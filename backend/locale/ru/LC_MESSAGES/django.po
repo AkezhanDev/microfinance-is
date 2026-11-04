@@ -8,6 +8,66 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
+#: loans/api/admin_views.py
+msgid "Only employees can be edited here."
+msgstr "Здесь можно изменять только сотрудников."
+
+#: loans/api/admin_views.py
+msgid "You cannot change your own role or lock your own account."
+msgstr "Нельзя менять свою роль или блокировать свою учётную запись."
+
+#: loans/api/admin_views.py
+msgid "You cannot delete your own account."
+msgstr "Нельзя удалить свою учётную запись."
+
+#: loans/api/auth_views.py
+msgid "Wrong username or password."
+msgstr "Неверный логин или пароль."
+
+#: loans/api/errors.py
+msgid "Your session is not valid. Reload the page and try again."
+msgstr "Сессия недействительна. Обновите страницу и повторите."
+
+#: loans/api/errors.py
+msgid "Not found."
+msgstr "Не найдено."
+
+#: loans/api/errors.py
+msgid "Please log in."
+msgstr "Войдите в систему."
+
+#: loans/api/errors.py
+msgid "Please check the form."
+msgstr "Проверьте форму."
+
+#: loans/api/errors.py
+msgid "This method is not allowed."
+msgstr "Этот метод не разрешён."
+
+#: loans/api/loan_views.py
+msgid "Your role has no access to this page."
+msgstr "У вашей роли нет доступа к этой странице."
+
+#: loans/api/serializers.py
+msgid "Please upload a .csv file."
+msgstr "Загрузите файл .csv."
+
+#: loans/api/serializers.py
+msgid "A user with this login already exists."
+msgstr "Пользователь с таким логином уже существует."
+
+#: loans/api/serializers.py
+msgid "Min amount must not be bigger than max amount."
+msgstr "Мин. сумма не может быть больше макс. суммы."
+
+#: loans/api/serializers.py
+msgid "Min term must not be bigger than max term."
+msgstr "Мин. срок не может быть больше макс. срока."
+
+#: loans/api/serializers.py
+msgid "This field is required."
+msgstr "Обязательное поле."
+
 #: loans/forms.py
 msgid "Client"
 msgstr "Клиент"
@@ -43,10 +103,6 @@ msgstr "Банковский файл (CSV)"
 #: loans/forms.py
 msgid "Loan number"
 msgstr "Номер кредита"
-
-#: loans/forms.py
-msgid "Please upload a .csv file."
-msgstr "Загрузите файл .csv."
 
 #: loans/models.py
 msgid "IIN must have exactly 12 digits."
@@ -397,10 +453,6 @@ msgid "Loan was disbursed. The payment plan is ready."
 msgstr "Кредит выдан. График платежей готов."
 
 #: loans/views.py
-msgid "Please check the form."
-msgstr "Проверьте форму."
-
-#: loans/views.py
 msgid "Request was sent to the risk manager."
 msgstr "Запрос отправлен риск-менеджеру."
 
@@ -431,10 +483,6 @@ msgstr "Файл обработан."
 #: loans/views.py
 msgid "Payment was posted to the loan."
 msgstr "Платёж проведён по кредиту."
-
-#: loans/templates/403.html
-msgid "Your role has no access to this page."
-msgstr "У вашей роли нет доступа к этой странице."
 
 #: loans/templates/403.html
 msgid "Back to the dashboard"
@@ -1010,10 +1058,6 @@ msgstr "Войти"
 #: loans/templates/registration/login.html
 msgid "Use the account that your administrator gave you."
 msgstr "Используйте учётную запись, которую выдал администратор."
-
-#: loans/templates/registration/login.html
-msgid "Wrong username or password."
-msgstr "Неверный логин или пароль."
 
 #: loans/templates/registration/login.html
 msgid "Username"
