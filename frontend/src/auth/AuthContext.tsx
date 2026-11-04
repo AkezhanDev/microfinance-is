@@ -31,6 +31,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   });
   const user = me.data ?? null;
+  // Remove old data of the previous user, but keep the "me" query (the screen is watching it).
+  const forgetData = () => queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
 
   const value: Auth = {
     user,
@@ -38,12 +40,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     can: (item) => !!user && user.menu.includes(item),
     login: async (username, password) => {
       const data = await api.post<Me>("/auth/login/", { username, password });
-      queryClient.clear();
+      forgetData();
       queryClient.setQueryData(["me"], data);
     },
     logout: async () => {
       await api.post("/auth/logout/");
-      queryClient.clear();
+      forgetData();
       queryClient.setQueryData(["me"], null);
     },
   };

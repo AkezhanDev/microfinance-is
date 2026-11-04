@@ -19,7 +19,7 @@ export function Card({ title, action, children, className }: { title?: ReactNode
 /** A big number with a caption. */
 export function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <div role="group" aria-label={label} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
       <div className="text-2xl font-semibold tabular-nums text-slate-900">{value}</div>
       <div className="mt-1 text-sm text-slate-600">{label}</div>
     </div>
