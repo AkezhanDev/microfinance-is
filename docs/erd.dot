@@ -1,0 +1,55 @@
+digraph ERD {
+  graph [rankdir=LR, splines=spline, nodesep=0.45, ranksep=0.9, fontname="Helvetica", pad=0.3];
+  node  [shape=plain, fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=9, color="#555555", arrowsize=0.7];
+
+  clients [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#1f6f4a"><font color="white"><b>CLIENTS</b></font></td></tr>
+    <tr><td align="left"><b>client_id</b> PK<br align="left"/>iin (unique)<br align="left"/>full_name, phone, city<br align="left"/>monthly_income_kzt<br align="left"/>user_id (client login)<br align="left"/></td></tr></table>>];
+  employees [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#1f6f4a"><font color="white"><b>EMPLOYEES</b></font></td></tr>
+    <tr><td align="left"><b>employee_id</b> PK<br align="left"/>user_id (login)<br align="left"/>full_name<br align="left"/>role<br align="left"/></td></tr></table>>];
+  products [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef6f1">
+    <tr><td bgcolor="#1f6f4a"><font color="white"><b>LOAN_PRODUCTS</b></font></td></tr>
+    <tr><td align="left"><b>product_id</b> PK<br align="left"/>name (unique)<br align="left"/>rate_percent<br align="left"/>min/max amount, min/max term<br align="left"/>is_active<br align="left"/></td></tr></table>>];
+  loans [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#1f6f4a"><font color="white"><b>LOANS</b></font></td></tr>
+    <tr><td align="left"><b>loan_id</b> PK<br align="left"/>client_id FK, officer_id FK, product_id FK<br align="left"/>amount_kzt, term_months, rate_percent<br align="left"/>status, applied_at, disbursed_at<br align="left"/>score, score_notes<br align="left"/></td></tr></table>>];
+  decisions [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#1f6f4a"><font color="white"><b>LOAN_DECISIONS</b></font></td></tr>
+    <tr><td align="left"><b>decision_id</b> PK<br align="left"/>loan_id FK, employee_id FK<br align="left"/>decision, comment, decided_at<br align="left"/><i>locked by trigger (no UPDATE/DELETE)</i><br align="left"/></td></tr></table>>];
+  installments [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#1f6f4a"><font color="white"><b>INSTALLMENTS</b></font></td></tr>
+    <tr><td align="left"><b>installment_id</b> PK<br align="left"/>loan_id FK, number<br align="left"/>due_date<br align="left"/>principal, interest, amount_due, paid<br align="left"/>status<br align="left"/></td></tr></table>>];
+  payments [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
+    <tr><td bgcolor="#1f6f4a"><font color="white"><b>PAYMENTS</b></font></td></tr>
+    <tr><td align="left"><b>payment_id</b> PK<br align="left"/>loan_id FK<br align="left"/>amount_kzt, paid_at<br align="left"/>bank_ref (unique)<br align="left"/><i>locked by trigger</i><br align="left"/></td></tr></table>>];
+  unmatched [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef6f1">
+    <tr><td bgcolor="#1f6f4a"><font color="white"><b>UNMATCHED_PAYMENTS</b></font></td></tr>
+    <tr><td align="left"><b>unmatched_id</b> PK<br align="left"/>bank_ref (unique)<br align="left"/>raw loan / amount / date<br align="left"/>reason, status<br align="left"/>resolved_payment_id FK<br align="left"/></td></tr></table>>];
+  changes [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef6f1">
+    <tr><td bgcolor="#1f6f4a"><font color="white"><b>LOAN_CHANGES</b></font></td></tr>
+    <tr><td align="left"><b>change_id</b> PK<br align="left"/>loan_id FK<br align="left"/>requested_by FK, decided_by FK<br align="left"/>old/new term, remaining_kzt, status<br align="left"/><i>check: decided_by != requested_by</i><br align="left"/></td></tr></table>>];
+  audit [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef6f1">
+    <tr><td bgcolor="#1f6f4a"><font color="white"><b>AUDIT_LOG</b></font></td></tr>
+    <tr><td align="left"><b>log_id</b> PK<br align="left"/>user_id, action<br align="left"/>object_type, object_id<br align="left"/>detail, created_at<br align="left"/></td></tr></table>>];
+  balances [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#fff8e6">
+    <tr><td bgcolor="#b07d00"><font color="white"><b>VIEW loan_balances</b></font></td></tr>
+    <tr><td align="left">total_due, total_paid, balance<br align="left"/>overdue_amount, days_past_due<br align="left"/><i>calculated, not stored</i><br align="left"/></td></tr></table>>];
+  late [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#fff8e6">
+    <tr><td bgcolor="#b07d00"><font color="white"><b>VIEW collector_late_list</b></font></td></tr>
+    <tr><td align="left">loan_id, full_name, phone<br align="left"/>overdue_amount, days_past_due<br align="left"/><i>the only data the collector role sees</i><br align="left"/></td></tr></table>>];
+
+  clients -> loans [label="1 : N"];
+  employees -> loans [label="officer 1 : N"];
+  products -> loans [label="1 : N"];
+  loans -> decisions [label="1 : N"];
+  employees -> decisions [label="1 : N"];
+  loans -> installments [label="1 : N"];
+  loans -> payments [label="1 : N"];
+  unmatched -> payments [label="resolved_payment", style=dashed];
+  loans -> changes [label="1 : N"];
+  employees -> changes [label="2 people", style=dashed];
+  installments -> balances [style=dotted, label="sum"];
+  balances -> late [style=dotted];
+}

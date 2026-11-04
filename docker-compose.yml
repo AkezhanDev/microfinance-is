@@ -1,0 +1,41 @@
+# One command starts everything (database + website):
+#     docker compose up --build
+# Then open http://localhost:8000  (login: officer1 / Demo12345!)
+# Port 8000 busy? Use another one:  WEB_PORT=8001 docker compose up --build
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: microfinance
+      POSTGRES_USER: microfinance
+      POSTGRES_PASSWORD: microfinance
+    volumes:
+      - mf_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U microfinance -d microfinance"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: microfinance
+      POSTGRES_USER: microfinance
+      POSTGRES_PASSWORD: microfinance
+      DEBUG: "1"
+      ALLOWED_HOSTS: "*"
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+    volumes:
+      - ./backups:/app/backups
+
+volumes:
+  mf_data:

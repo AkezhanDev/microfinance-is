@@ -1,0 +1,1025 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: microfinance 1.0\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: loans/forms.py
+msgid "Client"
+msgstr "Клиент"
+
+#: loans/forms.py
+msgid "Product"
+msgstr "Өнім"
+
+#: loans/forms.py
+msgid "Amount (KZT)"
+msgstr "Сома (KZT)"
+
+#: loans/forms.py
+msgid "Term (months)"
+msgstr "Мерзімі (ай)"
+
+#: loans/forms.py
+msgid "Comment"
+msgstr "Пікір"
+
+#: loans/forms.py
+msgid "New term (months left)"
+msgstr "Жаңа мерзім (қалған ай)"
+
+#: loans/forms.py
+msgid "Reason"
+msgstr "Себебі"
+
+#: loans/forms.py
+msgid "Bank file (CSV)"
+msgstr "Банк файлы (CSV)"
+
+#: loans/forms.py
+msgid "Loan number"
+msgstr "Несие нөмірі"
+
+#: loans/forms.py
+msgid "Please upload a .csv file."
+msgstr ".csv файлын жүктеңіз."
+
+#: loans/models.py
+msgid "IIN must have exactly 12 digits."
+msgstr "ЖСН дәл 12 саннан тұруы керек."
+
+#: loans/models.py
+msgid "Phone must have 10 to 15 digits. It may start with +."
+msgstr ""
+"Телефон 10-нан 15-ке дейін саннан тұруы керек. + белгісінен басталуы мүмкін."
+
+#: loans/models.py
+msgid "IIN"
+msgstr "ЖСН"
+
+#: loans/models.py
+msgid "Full name"
+msgstr "Аты-жөні"
+
+#: loans/models.py
+msgid "Phone"
+msgstr "Телефон"
+
+#: loans/models.py
+msgid "City"
+msgstr "Қала"
+
+#: loans/models.py
+msgid "Monthly income (KZT)"
+msgstr "Айлық табыс (KZT)"
+
+#: loans/models.py
+msgid "Created"
+msgstr "Құрылды"
+
+#: loans/models.py
+msgid "Role"
+msgstr "Рөл"
+
+#: loans/models.py
+msgid "Name"
+msgstr "Атауы"
+
+#: loans/models.py
+msgid "Rate per year (%)"
+msgstr "Жылдық мөлшерлеме (%)"
+
+#: loans/models.py
+msgid "Rate per year (%%)"
+msgstr "Жылдық мөлшерлеме (%%)"
+
+#: loans/models.py
+msgid "Min amount (KZT)"
+msgstr "Ең аз сома (KZT)"
+
+#: loans/models.py
+msgid "Max amount (KZT)"
+msgstr "Ең көп сома (KZT)"
+
+#: loans/models.py
+msgid "Min term (months)"
+msgstr "Ең аз мерзім (ай)"
+
+#: loans/models.py
+msgid "Max term (months)"
+msgstr "Ең ұзақ мерзім (ай)"
+
+#: loans/models.py
+msgid "Active"
+msgstr "Белсенді"
+
+#: loans/models.py
+msgid "Status"
+msgstr "Мәртебесі"
+
+#: loans/models.py
+msgid "Applied"
+msgstr "Өтінім"
+
+#: loans/models.py
+msgid "Disbursed"
+msgstr "Берілді"
+
+#: loans/models.py
+msgid "Score"
+msgstr "Баға"
+
+#: loans/models.py
+msgid "Score explanation"
+msgstr "Бағаның түсіндірмесі"
+
+#: loans/models.py
+msgid "Due date"
+msgstr "Төлем мерзімі"
+
+#: loans/models.py
+msgid "Amount due (KZT)"
+msgstr "Төлем сомасы (KZT)"
+
+#: loans/models.py
+msgid "Paid (KZT)"
+msgstr "Төленді (KZT)"
+
+#: loans/models.py
+msgid "Paid on"
+msgstr "Төлем күні"
+
+#: loans/models.py
+msgid "Bank reference"
+msgstr "Банк нөмірі"
+
+#: loans/models.py
+msgid "Loan officer"
+msgstr "Несие инспекторы"
+
+#: loans/models.py
+msgid "Risk manager"
+msgstr "Тәуекел менеджері"
+
+#: loans/models.py
+msgid "Collector / Operations"
+msgstr "Өндіріп алушы / Операциялар"
+
+#: loans/models.py
+msgid "Admin"
+msgstr "Әкімші"
+
+#: loans/models.py
+msgid "Approved"
+msgstr "Мақұлданды"
+
+#: loans/models.py
+msgid "Rejected"
+msgstr "Қабылданбады"
+
+#: loans/models.py
+msgid "Closed"
+msgstr "Жабылды"
+
+#: loans/models.py
+msgid "Approve"
+msgstr "Мақұлдау"
+
+#: loans/models.py
+msgid "Reject"
+msgstr "Қабылдамау"
+
+#: loans/models.py
+msgid "Pending"
+msgstr "Күтуде"
+
+#: loans/models.py
+msgid "Paid"
+msgstr "Төленді"
+
+#: loans/models.py
+msgid "Late"
+msgstr "Кешіктірілді"
+
+#: loans/models.py
+msgid "Restructured"
+msgstr "Қайта құрылымдалды"
+
+#: loans/models.py
+msgid "Open"
+msgstr "Ашық"
+
+#: loans/models.py
+msgid "Resolved"
+msgstr "Шешілді"
+
+#: loans/models.py
+msgid "Dismissed"
+msgstr "Бас тартылды"
+
+#: loans/services.py
+msgid "Date is not valid (use YYYY-MM-DD)"
+msgstr "Күн дұрыс емес (ЖЖЖЖ-АА-КК пішімі)"
+
+#: loans/services.py
+msgid "This product is not active."
+msgstr "Бұл өнім белсенді емес."
+
+#: loans/services.py
+msgid "Amount must be more than zero."
+msgstr "Сома нөлден көп болуы керек."
+
+#: loans/services.py
+msgid "Payment date is in the future."
+msgstr "Төлем күні болашақта."
+
+#: loans/services.py
+msgid "Amount must be more than zero"
+msgstr "Сома нөлден көп болуы керек"
+
+#: loans/services.py
+msgid "File is too big (limit 2 MB)."
+msgstr "Файл тым үлкен (шегі 2 МБ)."
+
+#: loans/services.py
+msgid "Only a loan officer can ask for a restructuring."
+msgstr "Қайта құрылымдауды тек несие инспекторы сұрай алады."
+
+#: loans/services.py
+msgid "New term must be from 1 to 60 months."
+msgstr "Жаңа мерзім 1-ден 60 айға дейін болуы керек."
+
+#: loans/services.py
+msgid "Only a risk manager can decide on a restructuring."
+msgstr "Қайта құрылымдау бойынша шешімді тек тәуекел менеджері қабылдайды."
+
+#: loans/services.py
+msgid "Monthly income is not filled in: -%(points)s"
+msgstr "Айлық табыс толтырылмаған: -%(points)s"
+
+#: loans/services.py
+msgid "Monthly payment is %(pct)s%% of income (ok): 0"
+msgstr "Айлық төлем табыстың %(pct)s%% (қалыпты): 0"
+
+#: loans/services.py
+msgid "Monthly payment is %(pct)s%% of income (over 20%%): -%(points)s"
+msgstr "Айлық төлем табыстың %(pct)s%% (20%%-дан көп): -%(points)s"
+
+#: loans/services.py
+msgid "Monthly payment is %(pct)s%% of income (over 35%%): -%(points)s"
+msgstr "Айлық төлем табыстың %(pct)s%% (35%%-дан көп): -%(points)s"
+
+#: loans/services.py
+msgid "Monthly payment is %(pct)s%% of income (over 50%%): -%(points)s"
+msgstr "Айлық төлем табыстың %(pct)s%% (50%%-дан көп): -%(points)s"
+
+#: loans/services.py
+msgid "%(count)s late payment(s) in the history: -%(points)s"
+msgstr "Тарихтағы кешіккен төлемдер: %(count)s: -%(points)s"
+
+#: loans/services.py
+msgid "%(count)s active loans already: -%(points)s"
+msgstr "Белсенді несиелер бар: %(count)s: -%(points)s"
+
+#: loans/services.py
+msgid "Amount for this product must be from %(min)s to %(max)s KZT."
+msgstr "Бұл өнім үшін сома: %(min)s – %(max)s KZT."
+
+#: loans/services.py
+msgid "Term for this product must be from %(min)s to %(max)s months."
+msgstr "Бұл өнім үшін мерзім: %(min)s – %(max)s ай."
+
+#: loans/services.py
+msgid "This loan is not waiting for a decision."
+msgstr "Бұл несие шешімді күтпейді."
+
+#: loans/services.py
+msgid "Your role cannot approve or reject loans."
+msgstr "Сіздің рөліңіз несиені мақұлдай немесе қабылдамай алмайды."
+
+#: loans/services.py
+msgid "You created this loan. Another employee must decide."
+msgstr "Бұл несиені сіз құрдыңыз. Шешімді басқа қызметкер қабылдауы керек."
+
+#: loans/services.py
+msgid "You already decided on this loan."
+msgstr "Сіз бұл несие бойынша шешім қабылдап қойдыңыз."
+
+#: loans/services.py
+msgid "Only an approved loan can be disbursed."
+msgstr "Тек мақұлданған несиені беруге болады."
+
+#: loans/services.py
+msgid "Amount is bigger than the loan balance."
+msgstr "Сома несие қалдығынан көп."
+
+#: loans/services.py
+msgid "Amount is not a valid number"
+msgstr "Сома сан емес"
+
+#: loans/services.py
+msgid "File must be UTF-8 text (CSV)."
+msgstr "Файл UTF-8 мәтіні (CSV) болуы керек."
+
+#: loans/services.py
+msgid "CSV must have these columns: %(cols)s."
+msgstr "CSV-де мына бағандар болуы керек: %(cols)s."
+
+#: loans/services.py
+msgid "Date is in the future"
+msgstr "Күн болашақта"
+
+#: loans/services.py
+msgid "This row is already closed."
+msgstr "Бұл жол бұрын жабылған."
+
+#: loans/services.py
+msgid "Amount or date is not valid. Dismiss this row instead."
+msgstr "Сома немесе күн дұрыс емес. Бұл жолды қабылдамаңыз."
+
+#: loans/services.py
+msgid "Loan not found."
+msgstr "Несие табылмады."
+
+#: loans/services.py
+msgid "Only an active loan can be restructured."
+msgstr "Тек белсенді несиені қайта құрылымдауға болады."
+
+#: loans/services.py
+msgid "This loan already has a pending request."
+msgstr "Бұл несие бойынша қаралып жатқан өтінім бар."
+
+#: loans/services.py
+msgid "This request is already decided."
+msgstr "Бұл өтінім бойынша шешім қабылданған."
+
+#: loans/services.py
+msgid "You cannot approve your own request."
+msgstr "Өз өтініміңізді мақұлдай алмайсыз."
+
+#: loans/services.py
+msgid "Loan is not active (status: %(status)s)."
+msgstr "Несие белсенді емес (мәртебесі: %(status)s)."
+
+#: loans/services.py
+msgid "Too many rows (limit 5000)."
+msgstr "Жол тым көп (шегі 5000)."
+
+#: loans/services.py
+msgid "Loan number is missing"
+msgstr "Несие нөмірі көрсетілмеген"
+
+#: loans/services.py
+msgid "Loan not found"
+msgstr "Несие табылмады"
+
+#: loans/views.py
+msgid "Client was added."
+msgstr "Клиент қосылды."
+
+#: loans/views.py
+msgid "New client"
+msgstr "Жаңа клиент"
+
+#: loans/views.py
+msgid "New loan application"
+msgstr "Жаңа несие өтінімі"
+
+#: loans/views.py
+msgid "Your decision was saved."
+msgstr "Шешіміңіз сақталды."
+
+#: loans/views.py
+msgid "Loan was disbursed. The payment plan is ready."
+msgstr "Несие берілді. Төлем кестесі дайын."
+
+#: loans/views.py
+msgid "Please check the form."
+msgstr "Форманы тексеріңіз."
+
+#: loans/views.py
+msgid "Request was sent to the risk manager."
+msgstr "Сұраныс тәуекел менеджеріне жіберілді."
+
+#: loans/views.py
+msgid "Enter a loan number."
+msgstr "Несие нөмірін енгізіңіз."
+
+#: loans/views.py
+msgid "Row was dismissed."
+msgstr "Жол қабылданбады."
+
+#: loans/views.py
+msgid "Application was created."
+msgstr "Өтінім құрылды."
+
+#: loans/views.py
+msgid "Restructuring was approved."
+msgstr "Қайта құрылымдау мақұлданды."
+
+#: loans/views.py
+msgid "Request was rejected."
+msgstr "Сұраныс қабылданбады."
+
+#: loans/views.py
+msgid "File was processed."
+msgstr "Файл өңделді."
+
+#: loans/views.py
+msgid "Payment was posted to the loan."
+msgstr "Төлем несиеге өткізілді."
+
+#: loans/templates/403.html
+msgid "Your role has no access to this page."
+msgstr "Сіздің рөліңізде бұл бетке қол жеткізу жоқ."
+
+#: loans/templates/403.html
+msgid "Back to the dashboard"
+msgstr "Басты бетке оралу"
+
+#: loans/templates/404.html
+msgid "This page or record does not exist."
+msgstr "Мұндай бет немесе жазба жоқ."
+
+#: loans/templates/loans/_loan_table.html
+msgid "Balance"
+msgstr "Қалдық"
+
+#: loans/templates/loans/_loan_table.html
+msgid "Days late"
+msgstr "Кешігу күндері"
+
+#: loans/templates/loans/_loan_table.html
+msgid "Nothing found."
+msgstr "Ештеңе табылмады."
+
+#: loans/templates/loans/_pager.html
+msgid "Previous"
+msgstr "Алдыңғы"
+
+#: loans/templates/loans/_pager.html
+msgid "Next"
+msgstr "Келесі"
+
+#: loans/templates/loans/audit_log.html
+msgid "Audit log"
+msgstr "Әрекеттер журналы"
+
+#: loans/templates/loans/audit_log.html
+msgid "Who did what and when. The log is only for reading."
+msgstr "Кім, не және қашан істегені. Журнал тек оқуға арналған."
+
+#: loans/templates/loans/audit_log.html
+msgid "Time"
+msgstr "Уақыты"
+
+#: loans/templates/loans/audit_log.html
+msgid "User"
+msgstr "Пайдаланушы"
+
+#: loans/templates/loans/audit_log.html
+msgid "Action"
+msgstr "Әрекет"
+
+#: loans/templates/loans/audit_log.html
+msgid "Object"
+msgstr "Нысан"
+
+#: loans/templates/loans/audit_log.html
+msgid "Details"
+msgstr "Мәліметтер"
+
+#: loans/templates/loans/audit_log.html
+msgid "Nothing yet."
+msgstr "Әзірге ештеңе жоқ."
+
+#: loans/templates/loans/backup.html
+msgid "Backup"
+msgstr "Сақтық көшірме"
+
+#: loans/templates/loans/backup.html
+msgid "Offline data backup"
+msgstr "Деректердің офлайн сақтық көшірмесі"
+
+#: loans/templates/loans/backup.html
+msgid "Download a backup"
+msgstr "Сақтық көшірмені жүктеу"
+
+#: loans/templates/loans/backup.html
+msgid ""
+"One JSON file with users, clients, loans, decisions, installments, payments "
+"and the audit log. Keep it on a safe disk."
+msgstr ""
+"Бір JSON файл: пайдаланушылар, клиенттер, несиелер, шешімдер, кестелер, "
+"төлемдер және журнал. Оны сенімді дискіде сақтаңыз."
+
+#: loans/templates/loans/backup.html
+msgid "Download JSON backup"
+msgstr "JSON көшірмесін жүктеу"
+
+#: loans/templates/loans/backup.html
+msgid "Restore"
+msgstr "Қалпына келтіру"
+
+#: loans/templates/loans/backup.html
+msgid ""
+"Restore is a server command, not a button. This keeps it away from daily "
+"work."
+msgstr ""
+"Қалпына келтіру — серверде орындалатын команда, батырма емес. Сондықтан "
+"кездейсоқ басылмайды."
+
+#: loans/templates/loans/backup.html
+msgid "Last actions"
+msgstr "Соңғы әрекеттер"
+
+#: loans/templates/loans/backup.html
+msgid "Open the full audit log"
+msgstr "Толық журналды ашу"
+
+#: loans/templates/loans/base.html
+msgid "Microfinance IS"
+msgstr "Микроқаржы АЖ"
+
+#: loans/templates/loans/base.html
+msgid "Dashboard"
+msgstr "Басты бет"
+
+#: loans/templates/loans/base.html
+msgid "Clients"
+msgstr "Клиенттер"
+
+#: loans/templates/loans/base.html
+msgid "Loans"
+msgstr "Несиелер"
+
+#: loans/templates/loans/base.html
+msgid "Payments"
+msgstr "Төлемдер"
+
+#: loans/templates/loans/base.html
+msgid "Bank import"
+msgstr "Банктен импорт"
+
+#: loans/templates/loans/base.html
+msgid "Unmatched"
+msgstr "Танылмаған"
+
+#: loans/templates/loans/base.html
+msgid "Late clients"
+msgstr "Кешіккен клиенттер"
+
+#: loans/templates/loans/base.html
+msgid "Search"
+msgstr "Іздеу"
+
+#: loans/templates/loans/base.html
+msgid "Reports"
+msgstr "Есептер"
+
+#: loans/templates/loans/base.html
+msgid "Users & CRUD"
+msgstr "Пайдаланушылар және анықтамалықтар"
+
+#: loans/templates/loans/base.html
+msgid "Log out"
+msgstr "Шығу"
+
+#: loans/templates/loans/client_list.html
+msgid "Name, IIN or phone"
+msgstr "Аты, ЖСН немесе телефон"
+
+#: loans/templates/loans/collections.html
+msgid ""
+"Only name, phone and the late amount. This is the list for the collector."
+msgstr ""
+"Тек аты, телефон және кешіккен сома. Бұл өндіріп алушыға арналған тізім."
+
+#: loans/templates/loans/collections.html
+msgid "Download CSV"
+msgstr "CSV жүктеу"
+
+#: loans/templates/loans/collections.html
+msgid "Min days late"
+msgstr "Кешігудің ең аз күні"
+
+#: loans/templates/loans/collections.html
+msgid "Filter"
+msgstr "Сүзгі"
+
+#: loans/templates/loans/collections.html
+msgid "Loan"
+msgstr "Несие"
+
+#: loans/templates/loans/collections.html
+msgid "Overdue amount (KZT)"
+msgstr "Мерзімі өткен сома (KZT)"
+
+#: loans/templates/loans/collections.html
+msgid "No late payments."
+msgstr "Кешіккен төлем жоқ."
+
+#: loans/templates/loans/dashboard.html
+msgid "Active loans"
+msgstr "Белсенді несиелер"
+
+#: loans/templates/loans/dashboard.html
+msgid "Money still owed (KZT)"
+msgstr "Қалған қарыз (KZT)"
+
+#: loans/templates/loans/dashboard.html
+msgid "loans more than 30 days late"
+msgstr "30 күннен астам кешіккен несиелер"
+
+#: loans/templates/loans/dashboard.html
+msgid "My loans"
+msgstr "Менің несиелерім"
+
+#: loans/templates/loans/dashboard.html
+msgid "months"
+msgstr "ай"
+
+#: loans/templates/loans/dashboard.html
+msgid "days late"
+msgstr "күн кешікті"
+
+#: loans/templates/loans/dashboard.html
+msgid "You have no loans yet."
+msgstr "Сізде әлі несие жоқ."
+
+#: loans/templates/loans/dashboard.html
+msgid "Waiting for your decision"
+msgstr "Сіздің шешіміңізді күтуде"
+
+#: loans/templates/loans/dashboard.html
+msgid "Nothing is waiting."
+msgstr "Күтіп тұрған ештеңе жоқ."
+
+#: loans/templates/loans/dashboard.html
+msgid "Approved, ready to disburse"
+msgstr "Мақұлданды, беруге дайын"
+
+#: loans/templates/loans/dashboard.html
+msgid "Nothing to disburse."
+msgstr "Беретін несие жоқ."
+
+#: loans/templates/loans/dashboard.html
+msgid "Restructuring requests"
+msgstr "Қайта құрылымдау сұраныстары"
+
+#: loans/templates/loans/dashboard.html
+msgid "No requests."
+msgstr "Сұраныс жоқ."
+
+#: loans/templates/loans/dashboard.html
+msgid "See all"
+msgstr "Барлығын көру"
+
+#: loans/templates/loans/dashboard.html
+msgid "loan"
+msgstr "несие"
+
+#: loans/templates/loans/dashboard.html
+msgid "days"
+msgstr "күн"
+
+#: loans/templates/loans/dashboard.html
+msgid "Unmatched bank payments"
+msgstr "Танылмаған банк төлемдері"
+
+#: loans/templates/loans/dashboard.html
+msgid "rows need a manual check."
+msgstr "жолды қолмен тексеру керек."
+
+#: loans/templates/loans/dashboard.html
+msgid "Open the list"
+msgstr "Тізімді ашу"
+
+#: loans/templates/loans/dashboard.html
+msgid "My latest applications"
+msgstr "Менің соңғы өтінімдерім"
+
+#: loans/templates/loans/dashboard.html
+msgid "Latest actions"
+msgstr "Соңғы әрекеттер"
+
+#: loans/templates/loans/form.html
+msgid "Save"
+msgstr "Сақтау"
+
+#: loans/templates/loans/form.html
+msgid "Cancel"
+msgstr "Болдырмау"
+
+#: loans/templates/loans/form.html
+msgid "Loan products"
+msgstr "Несие өнімдері"
+
+#: loans/templates/loans/form.html
+msgid "The rate comes from the product. You do not type it."
+msgstr "Мөлшерлеме өнімнен алынады. Оны енгізудің қажеті жоқ."
+
+#: loans/templates/loans/loan_detail.html
+msgid "Disburse the loan"
+msgstr "Несиені беру"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Loan terms"
+msgstr "Несие шарттары"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Balance (calculated by the database)"
+msgstr "Қалдық (деректер базасы есептейді)"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Total to pay"
+msgstr "Барлығы төленуі керек"
+
+#: loans/templates/loans/loan_detail.html
+msgid "low risk"
+msgstr "төмен тәуекел"
+
+#: loans/templates/loans/loan_detail.html
+msgid "medium risk"
+msgstr "орташа тәуекел"
+
+#: loans/templates/loans/loan_detail.html
+msgid "high risk"
+msgstr "жоғары тәуекел"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Approval"
+msgstr "Мақұлдау"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Approvals"
+msgstr "Мақұлдаулар"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Over 1 000 000 KZT: two approvers, one of them the Risk manager."
+msgstr ""
+"1 000 000 KZT-дан көп: екі мақұлдаушы, олардың бірі тәуекел менеджері."
+
+#: loans/templates/loans/loan_detail.html
+msgid "Risk manager approval is still missing"
+msgstr "Тәуекел менеджерінің мақұлдауы әлі жоқ"
+
+#: loans/templates/loans/loan_detail.html
+msgid "No decisions yet."
+msgstr "Шешім әлі жоқ."
+
+#: loans/templates/loans/loan_detail.html
+msgid ""
+"You created this loan. Another employee must decide (maker-checker rule)."
+msgstr ""
+"Бұл несиені сіз құрдыңыз. Шешімді басқа қызметкер қабылдауы керек (maker-"
+"checker ережесі)."
+
+#: loans/templates/loans/loan_detail.html
+msgid "Restructuring request"
+msgstr "Қайта құрылымдау сұранысы"
+
+#: loans/templates/loans/loan_detail.html
+msgid "months left"
+msgstr "ай қалды"
+
+#: loans/templates/loans/loan_detail.html
+msgid "debt"
+msgstr "қарыз"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Payment plan"
+msgstr "Төлем кестесі"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Principal"
+msgstr "Негізгі қарыз"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Interest"
+msgstr "Пайыз"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Restructuring"
+msgstr "Қайта құрылымдау"
+
+#: loans/templates/loans/loan_detail.html
+msgid ""
+"The loan keeps its number. Open installments are replaced by new ones. A "
+"risk manager must approve."
+msgstr ""
+"Несие нөмірі өзгермейді. Төленбеген төлемдер жаңасымен ауыстырылады. Тәуекел"
+" менеджерінің мақұлдауы керек."
+
+#: loans/templates/loans/loan_detail.html
+msgid "Send request"
+msgstr "Сұраныс жіберу"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Restructuring history"
+msgstr "Қайта құрылымдау тарихы"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Date"
+msgstr "Күні"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Requested by"
+msgstr "Сұраған"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Decided by"
+msgstr "Шешім қабылдаған"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Months left"
+msgstr "Қалған ай"
+
+#: loans/templates/loans/loan_detail.html
+msgid "Debt"
+msgstr "Қарыз"
+
+#: loans/templates/loans/loan_list.html
+msgid "Loan number or client name"
+msgstr "Несие нөмірі немесе клиент аты"
+
+#: loans/templates/loans/loan_list.html
+msgid "All statuses"
+msgstr "Барлық мәртебелер"
+
+#: loans/templates/loans/payment_import.html
+msgid "Import"
+msgstr "Импорттау"
+
+#: loans/templates/loans/payment_import.html
+msgid "File format"
+msgstr "Файл пішімі"
+
+#: loans/templates/loans/payment_import.html
+msgid ""
+"The same bank reference is never saved twice. You can import the same file "
+"again safely."
+msgstr ""
+"Бір банк нөмірі екі рет сақталмайды. Бір файлды қайта жүктеуге қауіпсіз."
+
+#: loans/templates/loans/payment_import.html
+msgid ""
+"Rows with a problem (no loan, bad amount, future date) go to the Unmatched "
+"list."
+msgstr ""
+"Мәселесі бар жолдар (несие жоқ, сома дұрыс емес, күн болашақта) "
+"танылмағандар тізіміне түседі."
+
+#: loans/templates/loans/payment_import.html
+msgid "Result"
+msgstr "Нәтиже"
+
+#: loans/templates/loans/payment_import.html
+msgid "Posted"
+msgstr "Өткізілді"
+
+#: loans/templates/loans/payment_import.html
+msgid "Duplicates skipped"
+msgstr "Қайталанғандар өткізілмеді"
+
+#: loans/templates/loans/payment_import.html
+msgid "Sent to Unmatched"
+msgstr "Танылмағандарға жіберілді"
+
+#: loans/templates/loans/payment_import.html
+msgid "Invalid rows"
+msgstr "Қате жолдар"
+
+#: loans/templates/loans/payment_import.html
+msgid "Line"
+msgstr "Жол"
+
+#: loans/templates/loans/payment_import.html
+msgid "Outcome"
+msgstr "Нәтиже"
+
+#: loans/templates/loans/payment_import.html
+msgid "posted"
+msgstr "өткізілді"
+
+#: loans/templates/loans/payment_import.html
+msgid "duplicate"
+msgstr "қайталану"
+
+#: loans/templates/loans/payment_import.html
+msgid "unmatched"
+msgstr "танылмады"
+
+#: loans/templates/loans/payment_import.html
+msgid "invalid"
+msgstr "қате"
+
+#: loans/templates/loans/payment_import.html
+msgid "Open the Unmatched list"
+msgstr "Танылмағандар тізімін ашу"
+
+#: loans/templates/loans/payment_list.html
+msgid ""
+"Payments come only from the bank import. They cannot be edited or deleted."
+msgstr ""
+"Төлемдер тек банк импортынан келеді. Оларды өзгертуге немесе жоюға болмайды."
+
+#: loans/templates/loans/payment_list.html
+msgid "Bank reference or loan number"
+msgstr "Банк нөмірі немесе несие нөмірі"
+
+#: loans/templates/loans/reports.html
+msgid "Numbers are calculated by the database from installments and payments."
+msgstr "Сандарды деректер базасы кесте мен төлемдер бойынша есептейді."
+
+#: loans/templates/loans/reports.html
+msgid "Late loans"
+msgstr "Кешіккен несиелер"
+
+#: loans/templates/loans/reports.html
+msgid "Loans by status"
+msgstr "Мәртебе бойынша несиелер"
+
+#: loans/templates/loans/reports.html
+msgid "No data yet."
+msgstr "Деректер әлі жоқ."
+
+#: loans/templates/loans/reports.html
+msgid "Loans by officer"
+msgstr "Инспекторлар бойынша несиелер"
+
+#: loans/templates/loans/reports.html
+msgid "Officer"
+msgstr "Инспектор"
+
+#: loans/templates/loans/reports.html
+msgid "Late loans by officer"
+msgstr "Инспекторлар бойынша кешіккен несиелер"
+
+#: loans/templates/loans/search.html
+msgid "One search over clients, loans and payments."
+msgstr "Клиенттер, несиелер және төлемдер бойынша бір іздеу."
+
+#: loans/templates/loans/search.html
+msgid "Name, IIN, phone, loan number or bank reference"
+msgstr "Аты, ЖСН, телефон, несие нөмірі немесе банк нөмірі"
+
+#: loans/templates/loans/unmatched_list.html
+msgid ""
+"Money came, but the system could not post it. A person checks each row, then"
+" posts it to a loan or dismisses it."
+msgstr ""
+"Ақша келді, бірақ жүйе оны өткізе алмады. Адам әр жолды тексеріп, несиеге "
+"өткізеді немесе қабылдамайды."
+
+#: loans/templates/loans/unmatched_list.html
+msgid "All"
+msgstr "Барлығы"
+
+#: loans/templates/loans/unmatched_list.html
+msgid "Amount"
+msgstr "Сома"
+
+#: loans/templates/loans/unmatched_list.html
+msgid "Loan #"
+msgstr "Несие №"
+
+#: loans/templates/loans/unmatched_list.html
+msgid "Post"
+msgstr "Өткізу"
+
+#: loans/templates/loans/unmatched_list.html
+msgid "Note"
+msgstr "Ескертпе"
+
+#: loans/templates/loans/unmatched_list.html
+msgid "Dismiss"
+msgstr "Қабылдамау"
+
+#: loans/templates/loans/unmatched_list.html
+msgid "Nothing to check."
+msgstr "Тексеретін ештеңе жоқ."
+
+#: loans/templates/registration/login.html
+msgid "Log in"
+msgstr "Кіру"
+
+#: loans/templates/registration/login.html
+msgid "Use the account that your administrator gave you."
+msgstr "Әкімші берген тіркелгіні пайдаланыңыз."
+
+#: loans/templates/registration/login.html
+msgid "Wrong username or password."
+msgstr "Логин немесе құпиясөз дұрыс емес."
+
+#: loans/templates/registration/login.html
+msgid "Username"
+msgstr "Логин"
+
+#: loans/templates/registration/login.html
+msgid "Password"
+msgstr "Құпиясөз"

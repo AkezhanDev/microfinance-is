@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+staticfiles/
+.DS_Store
+backups/*.json
+backups/*.sql
+playwright-report/
+test-results/

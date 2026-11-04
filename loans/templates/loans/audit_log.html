@@ -1,0 +1,17 @@
+{% extends "loans/base.html" %}
+{% load i18n mf %}
+{% block title %}{% trans "Audit log" %} - Microfinance IS{% endblock %}
+{% block content %}
+<h1>{% trans "Audit log" %}</h1>
+<p class="muted small">{% trans "Who did what and when. The log is only for reading." %}</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>{% trans "Time" %}</th><th>{% trans "User" %}</th><th>{% trans "Action" %}</th><th>{% trans "Object" %}</th><th>{% trans "Details" %}</th></tr></thead>
+  <tbody>
+  {% for a in page %}
+    <tr><td class="nowrap">{{ a.created_at|date:"d.m.Y H:i" }}</td><td>{{ a.user.username|default:"-" }}</td><td class="mono">{{ a.action }}</td>
+    <td>{{ a.object_type }} {{ a.object_id }}</td><td>{{ a.detail }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">{% trans "Nothing yet." %}</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "loans/_pager.html" %}
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "loans/base.html" %}
+{% load i18n mf %}
+{% block title %}{% trans "Reports" %} - Microfinance IS{% endblock %}
+{% block content %}
+<h1>{% trans "Reports" %}</h1>
+<p class="muted small">{% trans "Numbers are calculated by the database from installments and payments." %}</p>
+
+<div class="grid g4" style="margin:14px 0">
+  <div class="stat"><div class="n">{{ summary.active_loans }}</div><div class="l">{% trans "Active loans" %}</div></div>
+  <div class="stat"><div class="n">{{ summary.outstanding|kzt }}</div><div class="l">{% trans "Money still owed (KZT)" %}</div></div>
+  <div class="stat"><div class="n">{{ summary.late_loans }}</div><div class="l">{% trans "Late loans" %}</div></div>
+  <div class="stat"><div class="n">{{ summary.par30_percent }}%</div><div class="l">PAR30 · {{ summary.par30_amount|kzt }} KZT</div></div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h3>{% trans "Loans by status" %}</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>{% trans "Status" %}</th><th>{% trans "Loans" %}</th><th class="num">{% trans "Amount (KZT)" %}</th></tr></thead>
+      <tbody>
+      {% for r in by_status %}
+        <tr><td><span class="badge badge-{{ r.status }}">{{ r.label }}</span></td>
+        <td><div class="row"><div class="bar" style="width:120px"><span style="width:{{ r.width }}%"></span></div> {{ r.n }}</div></td>
+        <td class="num">{{ r.total|kzt }}</td></tr>
+      {% empty %}<tr><td colspan="3" class="muted">{% trans "No data yet." %}</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h3>{% trans "Loans by officer" %}</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>{% trans "Officer" %}</th><th class="num">{% trans "Loans" %}</th><th class="num">{% trans "Amount (KZT)" %}</th></tr></thead>
+      <tbody>
+      {% for r in by_officer %}<tr><td>{{ r.officer__full_name }}</td><td class="num">{{ r.n }}</td><td class="num">{{ r.total|kzt }}</td></tr>
+      {% empty %}<tr><td colspan="3" class="muted">{% trans "No data yet." %}</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>{% trans "Late loans by officer" %}</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>{% trans "Officer" %}</th><th class="num">{% trans "Late loans" %}</th><th class="num">{% trans "Overdue amount (KZT)" %}</th></tr></thead>
+    <tbody>
+    {% for r in late_by_officer %}<tr><td>{{ r.loan__officer__full_name }}</td><td class="num">{{ r.n }}</td><td class="num">{{ r.late|kzt }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">{% trans "No late payments." %}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "loans/base.html" %}
+{% load i18n mf %}
+{% block title %}{% trans "Dashboard" %} - Microfinance IS{% endblock %}
+{% block content %}
+<div class="head">
+  <div>
+    <h1>{% trans "Dashboard" %}</h1>
+    <p class="muted">{{ display_name }} · {{ role_label }} · {{ today|date:"d.m.Y" }}</p>
+  </div>
+  {% if can_new_loan %}<a class="btn" href="{% url 'loan_create' %}">{% trans "New loan application" %}</a>{% endif %}
+</div>
+
+{% if summary %}
+<div class="grid g4" style="margin-bottom:16px">
+  <div class="stat"><div class="n">{{ summary.active_loans }}</div><div class="l">{% trans "Active loans" %}</div></div>
+  <div class="stat"><div class="n">{{ summary.outstanding|kzt }}</div><div class="l">{% trans "Money still owed (KZT)" %}</div></div>
+  <div class="stat"><div class="n">{{ summary.overdue_amount|kzt }}</div><div class="l">{% trans "Overdue amount (KZT)" %}</div></div>
+  <div class="stat"><div class="n">{{ summary.par30_percent }}%</div><div class="l">PAR30 ({% trans "loans more than 30 days late" %})</div></div>
+</div>
+{% endif %}
+
+{% if is_client_role %}
+  <h2>{% trans "My loans" %}</h2>
+  {% for loan in my_loans %}
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3><a href="{% url 'loan_detail' loan.pk %}">{% trans "Loan" %} #{{ loan.pk }} · {{ loan.product.name }}</a></h3>
+        <span class="badge badge-{{ loan.status }}">{{ loan.get_status_display }}</span>
+      </div>
+      <p>{{ loan.amount_kzt|kzt }} KZT · {{ loan.term_months }} {% trans "months" %}
+        {% if loan.bal and loan.status == 'disbursed' %} · {% trans "Balance" %}: <b>{{ loan.bal.balance|kzt }} KZT</b>
+          {% if loan.bal.days_past_due %}<span class="badge badge-late">{{ loan.bal.days_past_due }} {% trans "days late" %}</span>{% endif %}{% endif %}</p>
+    </div>
+  {% empty %}<p class="muted">{% trans "You have no loans yet." %}</p>{% endfor %}
+{% endif %}
+
+<div class="grid g2">
+{% if waiting is not None %}
+  <div class="card">
+    <h3>{% trans "Waiting for your decision" %}</h3>
+    {% for loan in waiting %}
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <a href="{% url 'loan_detail' loan.pk %}">#{{ loan.pk }} · {{ loan.client.full_name }}</a>
+        <span class="nowrap">{{ loan.amount_kzt|kzt }} KZT</span>
+      </div>
+    {% empty %}<p class="muted">{% trans "Nothing is waiting." %}</p>{% endfor %}
+  </div>
+{% endif %}
+
+{% if to_disburse is not None %}
+  <div class="card">
+    <h3>{% trans "Approved, ready to disburse" %}</h3>
+    {% for loan in to_disburse %}
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <a href="{% url 'loan_detail' loan.pk %}">#{{ loan.pk }} · {{ loan.client.full_name }}</a>
+        <span class="nowrap">{{ loan.amount_kzt|kzt }} KZT</span>
+      </div>
+    {% empty %}<p class="muted">{% trans "Nothing to disburse." %}</p>{% endfor %}
+  </div>
+{% endif %}
+
+{% if role == 'risk_manager' %}
+  <div class="card">
+    <h3>{% trans "Restructuring requests" %}</h3>
+    {% for change in pending_changes %}
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <a href="{% url 'loan_detail' change.loan_id %}">#{{ change.loan_id }} · {{ change.loan.client.full_name }}</a>
+        <span class="nowrap">{{ change.old_term_months }} → {{ change.new_term_months }} {% trans "months" %}</span>
+      </div>
+    {% empty %}<p class="muted">{% trans "No requests." %}</p>{% endfor %}
+  </div>
+{% endif %}
+
+{% if late_rows is not None %}
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3>{% trans "Late clients" %}</h3><a class="small" href="{% url 'collections' %}">{% trans "See all" %}</a></div>
+    {% for r in late_rows %}
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <span>{{ r.full_name }} <span class="muted">· {% trans "loan" %} #{{ r.loan_id }}</span></span>
+        <span class="nowrap"><b>{{ r.overdue_amount|kzt }}</b> KZT · {{ r.days_past_due }} {% trans "days" %}</span>
+      </div>
+    {% empty %}<p class="muted">{% trans "No late payments." %}</p>{% endfor %}
+  </div>
+{% endif %}
+
+{% if unmatched_open is not None %}
+  <div class="card">
+    <h3>{% trans "Unmatched bank payments" %}</h3>
+    <p><b>{{ unmatched_open }}</b> {% trans "rows need a manual check." %}</p>
+    {% if can_import %}<a class="btn secondary small" href="{% url 'unmatched_list' %}">{% trans "Open the list" %}</a>{% endif %}
+  </div>
+{% endif %}
+
+{% if role == 'loan_officer' and my_loans_list %}
+  <div class="card">
+    <h3>{% trans "My latest applications" %}</h3>
+    {% for loan in my_loans_list %}
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <a href="{% url 'loan_detail' loan.pk %}">#{{ loan.pk }} · {{ loan.client.full_name }}</a>
+        <span class="badge badge-{{ loan.status }}">{{ loan.get_status_display }}</span>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if audit_rows %}
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3>{% trans "Latest actions" %}</h3><a class="small" href="{% url 'audit_log' %}">{% trans "See all" %}</a></div>
+    {% for a in audit_rows %}
+      <div class="small" style="margin-bottom:4px"><span class="muted">{{ a.created_at|date:"d.m H:i" }}</span> · {{ a.user.username|default:"-" }} · <span class="mono">{{ a.action }}</span> {{ a.object_type }} {{ a.object_id }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+</div>
+{% endblock %}

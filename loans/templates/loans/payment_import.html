@@ -1,0 +1,43 @@
+{% extends "loans/base.html" %}
+{% load i18n mf %}
+{% block title %}{% trans "Bank import" %} - Microfinance IS{% endblock %}
+{% block content %}
+<h1>{% trans "Bank import" %}</h1>
+<div class="grid g2" style="margin-top:14px">
+  <div class="card">
+    <form method="post" enctype="multipart/form-data" class="stack">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div><label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>{{ form.file }}{{ form.file.errors }}</div>
+      <button class="btn" type="submit">{% trans "Import" %}</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3>{% trans "File format" %}</h3>
+    <pre class="mono muted" style="margin:0">bank_ref,loan_id,amount_kzt,paid_at
+KASPI-0101,101,90000,2026-10-01
+HALYK-0102,102,45 000 tg,2026-10-02</pre>
+    <ul class="small muted">
+      <li>{% trans "The same bank reference is never saved twice. You can import the same file again safely." %}</li>
+      <li>{% trans "Rows with a problem (no loan, bad amount, future date) go to the Unmatched list." %}</li>
+    </ul>
+  </div>
+</div>
+
+{% if result %}
+<h2>{% trans "Result" %}</h2>
+<div class="grid g4" style="margin-bottom:14px">
+  <div class="stat"><div class="n">{{ result.posted }}</div><div class="l">{% trans "Posted" %}</div></div>
+  <div class="stat"><div class="n">{{ result.duplicates }}</div><div class="l">{% trans "Duplicates skipped" %}</div></div>
+  <div class="stat"><div class="n">{{ result.unmatched }}</div><div class="l">{% trans "Sent to Unmatched" %}</div></div>
+  <div class="stat"><div class="n">{{ result.invalid }}</div><div class="l">{% trans "Invalid rows" %}</div></div>
+</div>
+<div class="tablewrap"><table>
+  <thead><tr><th>{% trans "Line" %}</th><th>{% trans "Outcome" %}</th><th>{% trans "Details" %}</th></tr></thead>
+  <tbody>{% for line, outcome, text in result.lines %}
+    <tr><td>{{ line }}</td><td><span class="badge badge-{% if outcome == 'posted' %}paid{% elif outcome == 'duplicate' %}dismissed{% else %}late{% endif %}">{% if outcome == 'posted' %}{% trans "posted" %}{% elif outcome == 'duplicate' %}{% trans "duplicate" %}{% elif outcome == 'unmatched' %}{% trans "unmatched" %}{% else %}{% trans "invalid" %}{% endif %}</span></td><td class="mono">{{ text }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% if result.unmatched %}<a class="btn secondary" href="{% url 'unmatched_list' %}">{% trans "Open the Unmatched list" %}</a>{% endif %}
+{% endif %}
+{% endblock %}

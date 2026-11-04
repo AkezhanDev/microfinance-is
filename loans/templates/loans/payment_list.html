@@ -1,0 +1,26 @@
+{% extends "loans/base.html" %}
+{% load i18n mf %}
+{% block title %}{% trans "Payments" %} - Microfinance IS{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>{% trans "Payments" %}</h1>
+  {% if can_import %}<a class="btn" href="{% url 'payment_import' %}">{% trans "Bank import" %}</a>{% endif %}
+</div>
+<p class="muted small">{% trans "Payments come only from the bank import. They cannot be edited or deleted." %}</p>
+<form class="searchbar" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="{% trans 'Bank reference or loan number' %}" aria-label="{% trans 'Search' %}">
+  <button class="btn secondary" type="submit">{% trans "Search" %}</button>
+</form>
+<div class="tablewrap"><table>
+  <thead><tr><th>{% trans "Paid on" %}</th><th>{% trans "Bank reference" %}</th><th>{% trans "Loan" %}</th>{% if role != 'collector' %}<th>{% trans "Client" %}</th>{% endif %}<th class="num">{% trans "Amount (KZT)" %}</th></tr></thead>
+  <tbody>
+  {% for p in page %}
+    <tr><td>{{ p.paid_at|date:"d.m.Y" }}</td><td class="mono">{{ p.bank_ref }}</td>
+    <td>{% if role != 'collector' %}<a href="{% url 'loan_detail' p.loan_id %}">#{{ p.loan_id }}</a>{% else %}#{{ p.loan_id }}{% endif %}</td>
+    {% if role != 'collector' %}<td>{{ p.loan.client.full_name }}</td>{% endif %}
+    <td class="num">{{ p.amount_kzt|kzt2 }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">{% trans "Nothing found." %}</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "loans/_pager.html" %}
+{% endblock %}
