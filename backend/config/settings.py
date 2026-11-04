@@ -80,7 +80,6 @@ TEMPLATES = [
                 "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "loans.context_processors.roles",
             ],
         },
     },
@@ -151,10 +150,6 @@ SPECTACULAR_SETTINGS = {
     "SERVE_AUTHENTICATION": [],
 }
 CSRF_FAILURE_VIEW = "loans.api.errors.csrf_failure"
-
-LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "dashboard"
-LOGOUT_REDIRECT_URL = "login"
 
 # Security settings that matter outside of DEBUG.
 # Cookies are "Secure" only when you serve the site over HTTPS (set SECURE_COOKIES=1 then).

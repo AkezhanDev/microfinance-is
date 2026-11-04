@@ -3,7 +3,6 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
-from django.urls import reverse
 
 from loans import services
 from loans.models import Client, Employee, Loan, LoanProduct, Role
@@ -33,8 +32,8 @@ class AdminCrudTests(TestCase):
         # The new person can log in and has the rights of the role.
         self.client.logout()
         self.assertTrue(self.client.login(username="newrisk", password="Str0ng-Pass-77"))
-        self.assertEqual(self.client.get(reverse("reports")).status_code, 200)
-        self.assertEqual(self.client.get(reverse("backup_page")).status_code, 403)
+        self.assertEqual(self.client.get("/api/reports/").status_code, 200)
+        self.assertEqual(self.client.get("/api/backup/").status_code, 403)
 
     def test_admin_role_gets_admin_site_rights(self):
         user = get_user_model().objects.create_user("boss", password=PASSWORD)

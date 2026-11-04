@@ -1,8 +1,5 @@
-"""Who is who, and who may open which page (access control)."""
-from functools import wraps
-
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
+"""Who is who (access control). The API checks the role in loans/api/permissions.py."""
+from django.core.exceptions import ObjectDoesNotExist
 
 from .models import Role
 
@@ -32,18 +29,3 @@ def get_role(user):
     if user.is_superuser:  # a superuser created with "createsuperuser"
         return Role.ADMIN
     return None
-
-
-def role_required(*roles):
-    """Allow a page only for the listed roles. Everyone else gets 403."""
-
-    def decorator(view):
-        @wraps(view)
-        def wrapper(request, *args, **kwargs):
-            if get_role(request.user) not in roles:
-                raise PermissionDenied
-            return view(request, *args, **kwargs)
-
-        return login_required(wrapper)
-
-    return decorator
