@@ -118,7 +118,7 @@ docker compose down -v                                              # stop and d
 ### Tests
 
 ```bash
-docker compose exec backend python manage.py test     # 132 backend tests (services, database rules, API, roles, languages)
+docker compose exec backend python manage.py test     # 133 backend tests (services, database rules, API, roles, languages)
 cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 9 frontend tests
 cd e2e && npm ci && npx playwright install chromium && npx playwright test   # 8 end-to-end scenarios
 ```
