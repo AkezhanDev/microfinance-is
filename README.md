@@ -6,12 +6,31 @@ A web system for a microfinance company. It follows one loan from the applicatio
 payment: score, approval, disbursement, payment plan, bank import, late payments,
 restructuring, reports and backup.
 
-*(Screenshot placeholder: images will be added to `docs/screens/`.)*
-<!-- Screenshots will be added to docs/screens/ when the new interface is ready. -->
+## Screenshots
+
+| | English | Русский | Қазақша |
+|---|---|---|---|
+| Dashboard | ![](docs/screens/dashboard-en.png) | ![](docs/screens/dashboard-ru.png) | ![](docs/screens/dashboard-kk.png) |
+| Loan | ![](docs/screens/loan-en.png) | ![](docs/screens/loan-ru.png) | ![](docs/screens/loan-kk.png) |
+| Unmatched | ![](docs/screens/unmatched-en.png) | ![](docs/screens/unmatched-ru.png) | ![](docs/screens/unmatched-kk.png) |
+| Reports | ![](docs/screens/reports-en.png) | ![](docs/screens/reports-ru.png) | ![](docs/screens/reports-kk.png) |
+
+## Architecture
+
+```
+browser (React)  ->  nginx  ->  Django REST API (gunicorn)  ->  PostgreSQL
+                      |             |                              |
+                 React files    services.py                   triggers, CHECK,
+                 /api, /admin   (business rules)              UNIQUE, views
+```
+
+Three containers: `frontend` (nginx + the React build), `backend` (Django + gunicorn), `db` (PostgreSQL 16).
+Only nginx is open to your computer (port 8000). More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Stack
 
-- **Backend:** Django 5.2 (server-rendered pages today; REST API and React frontend are planned)
+- **Frontend:** React + TypeScript (Vite), React Router, TanStack Query, Tailwind CSS, react-i18next
+- **Backend:** Django 5.2 + Django REST Framework, Swagger at `/api/docs/`, gunicorn + WhiteNoise
 - **Database:** PostgreSQL 16 (rules, triggers and views live inside the database)
 - **Languages:** English, Russian, Kazakh (switch in the top bar)
 - **Run:** Docker Compose
@@ -27,9 +46,9 @@ You need Docker Desktop (or Docker Engine with Compose). In the repo folder:
 docker compose up --build
 ```
 
-The first start takes a few minutes. It creates the database, the tables, the rules and the
-demo data by itself. When you see `Starting development server`, open
-**http://localhost:8000** and log in as `officer1` / `Demo12345!`.
+The first start takes a few minutes. It builds the React app, creates the database, the tables, the
+rules and the demo data by itself. Then open **http://localhost:8000** and log in as
+`officer1` / `Demo12345!`. API documentation: http://localhost:8000/api/docs/
 
 Port 8000 busy? Use another one: `WEB_PORT=8001 docker compose up --build`
 (Windows PowerShell: `$env:WEB_PORT=8001; docker compose up --build`).
@@ -44,7 +63,7 @@ All passwords are `Demo12345!` (demo only, never use it for real).
 | `officer2`  | Loan officer           | second officer: approves loans made by officer1          |
 | `risk`      | Risk manager           | approves big loans and restructuring, sees reports       |
 | `collector` | Collector / Operations | bank import, unmatched payments, late-clients list       |
-| `admin`     | Admin                  | users and products (CRUD), backup, audit log             |
+| `admin`     | Admin                  | users, products and clients (CRUD), backup, audit log    |
 | `client1`   | Client                 | sees only her own loans                                  |
 
 ## Team
@@ -64,19 +83,21 @@ backend/                 Django project
   config/                settings, urls
   loans/models.py        10 tables + 1 view model
   loans/services.py      business logic: score, approval, disburse, payments, import, restructuring
-  loans/views.py         pages (every page checks the role)
-  loans/templates/       HTML pages
+  loans/api/             REST API: one file per area, role checks, error shape
   loans/migrations/      0001 tables, 0002 triggers and views
-  loans/tests/           88 automatic tests
-  sql/                   database roles
-  demo/                  CSV files for the bank import demo
-  locale/, scripts/      RU and KK translations and their builder
-  backups/               backup files (not in git)
-  Dockerfile, docker/    container image and start script
-frontend/                React app (empty for now)
-docs/                    DATABASE.md, erd.png, erd.dot
-docker-compose.yml       database + backend
-.github/workflows/       CI (tests on every push)
+  loans/tests/           service, database and API tests (with the role matrix)
+  sql/, demo/, locale/   database roles, CSV demo files, RU and KK texts
+  Dockerfile, docker/    image (gunicorn) and start script
+frontend/                React app
+  src/api/               fetch client and typed hooks
+  src/auth/, src/i18n/   login state, EN / RU / KK texts
+  src/components/        Button, Input, Table, Badge, Card, Toast, Modal ...
+  src/pages/             one file per page
+  nginx.conf, Dockerfile build the app and serve it
+e2e/                     Playwright tests (TypeScript)
+docs/                    DATABASE.md, ARCHITECTURE.md, erd.png, screens/
+docker-compose.yml       db + backend + frontend
+.github/workflows/       CI: backend tests, frontend checks, end-to-end
 ```
 
 ## Useful commands
@@ -84,7 +105,7 @@ docker-compose.yml       database + backend
 Run them from the repo root while `docker compose up` is running.
 
 ```bash
-docker compose exec backend python manage.py test loans             # 88 tests
+docker compose exec backend python manage.py test                   # backend tests
 docker compose exec backend python manage.py seed_demo --reset      # put demo data back to the start
 docker compose exec backend python manage.py db_roles               # create and check database roles
 docker compose exec backend python manage.py db_roles --check       # only check the roles
@@ -94,6 +115,22 @@ docker compose exec backend python manage.py restore backups/FILE.json
 docker compose down -v                                              # stop and delete everything
 ```
 
+### Tests
+
+```bash
+docker compose exec backend python manage.py test     # 132 backend tests (services, database rules, API, roles, languages)
+cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 9 frontend tests
+cd e2e && npm ci && npx playwright install chromium && npx playwright test   # 8 end-to-end scenarios
+```
+
+The e2e tests need the site running on http://localhost:8000. They reset the demo data first.
+
+### Develop the frontend
+
+Start the site with `docker compose up`, then in `frontend/` run `npm install` and `npm run dev`.
+Vite runs on http://localhost:5173 and sends `/api` and `/admin` to the running site on port 8000
+(change it with `BACKEND_URL`).
+
 Bank import file (CSV). Examples are in `backend/demo/`:
 
 ```
@@ -101,11 +138,6 @@ bank_ref,loan_id,amount_kzt,paid_at
 KASPI-0101,101,90000,2026-10-01
 HALYK-0102,102,45 000 tg,2026-10-02
 ```
-
-Without Docker: you need Python 3.11+ and PostgreSQL 16 with an empty database `microfinance`
-(user and password `microfinance`). Then, inside `backend/`:
-`pip install -r requirements.txt`, `cp .env.example .env`, `python manage.py migrate`,
-`python manage.py seed_demo`, `python manage.py runserver`.
 
 ## Rules that live in the database
 
@@ -122,11 +154,11 @@ and `docs/DATABASE.md`):
 
 ## Known limits
 
-- Demo only: password `Demo12345!`, `DEBUG=1`. For a real server set `DEBUG=0`, a real
-  `SECRET_KEY`, HTTPS and serve static files with a web server.
+- Demo only: password `Demo12345!`, demo `SECRET_KEY`. For a real server set your own `SECRET_KEY`,
+  use HTTPS and set `SECURE_COOKIES=1`.
 - The Kazakh translation was made by AI. A native speaker should read it once.
 - No real bank connection: payments come from a CSV file.
-- No e-mail or SMS notices.
+- No e-mail or SMS notices. No login throttling.
 - The score is a simple rule set, not a machine-learning model. Every lost point has a reason.
 - Collector / Operations also does the bank import and the unmatched list (one role for both jobs).
-- The React frontend and the REST API are not built yet.
+- Restore of a backup is a server command, not a button.
