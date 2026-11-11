@@ -1,5 +1,8 @@
 """Login, logout and "who am I". Session cookie + CSRF."""
+import hashlib
+
 from django.contrib.auth import authenticate, login, logout
+from django.core.cache import cache
 from django.middleware.csrf import get_token
 from django.utils import translation
 from django.utils.decorators import method_decorator
@@ -17,6 +20,16 @@ from .permissions import ALL_ROLES
 from .serializers import LoginSerializer
 
 STAFF = {Role.LOAN_OFFICER, Role.RISK_MANAGER, Role.ADMIN}
+
+# Protection against password guessing: after 5 wrong passwords in a row the login is
+# blocked for 5 minutes. The count is kept per username text (also for names that do not exist,
+# so nobody can find out which usernames are real).
+MAX_WRONG_LOGINS = 5
+LOCK_SECONDS = 5 * 60
+
+
+def _wrong_login_key(username):
+    return "wrong_logins:" + hashlib.sha256(username.strip().lower().encode()).hexdigest()
 
 
 def menu_for(role):
@@ -73,9 +86,21 @@ class LoginView(APIView):
     def post(self, request):
         data = LoginSerializer(data=request.data)
         data.is_valid(raise_exception=True)
+        key = _wrong_login_key(data.validated_data["username"])
+        wrong = cache.get(key, 0)
+        too_many = Response(
+            body(_("Too many wrong attempts. Login is blocked for 5 minutes."), "too_many_attempts"),
+            status=429,
+        )
+        if wrong >= MAX_WRONG_LOGINS:
+            return too_many  # blocked: the password is not even checked, and the block is not extended
         user = authenticate(request, **data.validated_data)
         if user is None or get_role(user) is None:
+            cache.set(key, wrong + 1, LOCK_SECONDS)  # the block ends 5 minutes after the last wrong try
+            if wrong + 1 >= MAX_WRONG_LOGINS:
+                return too_many
             return Response(body(_("Wrong username or password."), "bad_credentials"), status=400)
+        cache.delete(key)
         login(request, user)
         return Response(me_data(user))
 

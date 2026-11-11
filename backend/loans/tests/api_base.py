@@ -1,5 +1,6 @@
 """Shared set-up for the API tests."""
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import TestCase
 from rest_framework.test import APIClient
 
@@ -10,6 +11,7 @@ from .helpers import PASSWORD, ago, make_active_loan, make_client, make_product,
 
 class ApiBase(TestCase):
     def setUp(self):
+        cache.clear()  # the login limit keeps its counters in the cache
         self.s = make_staff()
         self.product = make_product()
         self.anna = make_client("Anna Client", income=5_000_000)

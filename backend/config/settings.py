@@ -167,9 +167,21 @@ MAX_IMPORT_ROWS = 5000
 
 BACKUP_DIR = BASE_DIR / "backups"
 
+# The login limit (see loans/api/auth_views.py) counts wrong passwords in this cache.
+# Files, because the 3 gunicorn workers must see the same numbers (a memory cache is per worker).
+import tempfile  # noqa: E402
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": os.path.join(tempfile.gettempdir(), "mf_cache"),
+    }
+}
+
 
 # Tests create many users. A fast hasher keeps the test run short (never used in real life).
 import sys  # noqa: E402
 
 if "test" in sys.argv[1:2]:
     PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}

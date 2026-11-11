@@ -4,7 +4,7 @@ Team 55 · INFT3107 "Basics of Information Systems" · KBTU
 
 A web system for a microfinance company. It follows one loan from the application to the last
 payment: score, approval, disbursement, payment plan, bank import, late payments,
-restructuring, reports and backup.
+restructuring, early loan closing, reports and backup.
 
 ## Screenshots
 
@@ -82,7 +82,7 @@ All passwords are `Demo12345!` (demo only, never use it for real).
 backend/                 Django project
   config/                settings, urls
   loans/models.py        10 tables + 1 view model
-  loans/services.py      business logic: score, approval, disburse, payments, import, restructuring
+  loans/services.py      business logic: score, approval, disburse, payments, import, restructuring, early closing
   loans/api/             REST API: one file per area, role checks, error shape
   loans/migrations/      0001 tables, 0002 triggers and views
   loans/tests/           service, database and API tests (with the role matrix)
@@ -158,7 +158,10 @@ and `docs/DATABASE.md`):
   use HTTPS and set `SECURE_COOKIES=1`.
 - The Kazakh translation was made by AI. A native speaker should read it once.
 - No real bank connection: payments come from a CSV file.
-- No e-mail or SMS notices. No login throttling.
+- No e-mail or SMS notices.
+- Login protection: after 5 wrong passwords in a row the login is blocked for 5 minutes. The count is kept
+  per username. The price: a person who knows a username can block it for 5 minutes. The counters are
+  files in the backend container, so they are cleared when the container is created again.
 - The score is a simple rule set, not a machine-learning model. Every lost point has a reason.
 - Collector / Operations also does the bank import and the unmatched list (one role for both jobs).
 - Restore of a backup is a server command, not a button.
