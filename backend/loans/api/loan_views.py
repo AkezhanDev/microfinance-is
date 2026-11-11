@@ -1,6 +1,7 @@
 """Loans. Each view checks the role, calls services, returns JSON."""
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
@@ -14,6 +15,7 @@ from . import present
 from .helpers import local_date, m, paginate, text_param
 from .permissions import ALL_ROLES, DECIDERS, STAFF
 from .serializers import (
+    CloseEarlySerializer,
     DecisionSerializer,
     LoanCreateSerializer,
     RestructureDecisionSerializer,
@@ -88,6 +90,12 @@ def loan_detail(loan, user):
         "can_ask_restructure": role == Role.LOAN_OFFICER and loan.status == Loan.Status.DISBURSED and pending is None,
         "can_decide_change": role == Role.RISK_MANAGER and pending is not None,
     }
+    can_close = role == Role.LOAN_OFFICER and loan.status == Loan.Status.DISBURSED and pending is None
+    out["can_close_early"] = can_close
+    out["payoff"] = (
+        {k: m(v) for k, v in services.payoff_quote(loan).items()}
+        if role in STAFF and loan.status == Loan.Status.DISBURSED else None
+    )
     return out
 
 
@@ -141,6 +149,20 @@ class RestructureRequestView(APIView):
         data.is_valid(raise_exception=True)
         services.request_restructure(pk, get_employee(request.user), data.validated_data["new_term_months"],
                                      data.validated_data["comment"])
+        return loan_response(pk, request.user)
+
+
+class CloseEarlyView(APIView):
+    roles = (Role.LOAN_OFFICER,)
+
+    @extend_schema(request=CloseEarlySerializer, responses={200: dict})
+    def post(self, request, pk):
+        get_object_or_404(Loan, pk=pk)
+        data = CloseEarlySerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        d = data.validated_data
+        services.close_early(pk, get_employee(request.user), d["amount_kzt"],
+                             d.get("paid_at") or timezone.localdate(), d["bank_ref"])
         return loan_response(pk, request.user)
 
 

@@ -26,6 +26,7 @@ MATRIX = [
     ("POST", "loans/<int:pk>/decide/", "loans/999999/decide/", {"officer1", "risk"}),
     ("POST", "loans/<int:pk>/disburse/", "loans/999999/disburse/", {"officer1", "admin"}),
     ("POST", "loans/<int:pk>/restructure/", "loans/999999/restructure/", {"officer1"}),
+    ("POST", "loans/<int:pk>/close-early/", "loans/999999/close-early/", {"officer1"}),
     ("POST", "restructure/<int:pk>/decide/", "restructure/999999/decide/", {"risk"}),
     ("GET", "payments/", "payments/", STAFF | {"collector"}),
     ("POST", "payments/import/", "payments/import/", BANK),

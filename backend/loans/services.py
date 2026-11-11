@@ -552,6 +552,81 @@ def remaining_debt(loan):
     return loan.installments.aggregate(s=Sum(F("amount_due_kzt") - F("paid_kzt")))["s"] or Decimal("0")
 
 
+# ---------------------------------------------------------------- early repayment
+
+
+def payoff_quote(loan, on_date=None):
+    """What the client must pay today to close the loan now.
+
+    - installments already due: whatever is still unpaid (principal + interest);
+    - installments not yet due: only the unpaid principal (their interest is not charged);
+    - fee: product.early_repayment_fee_percent of that future principal.
+    """
+    on_date = on_date or timezone.localdate()
+    due_now = Decimal("0")
+    future_principal = Decimal("0")
+    future_interest = Decimal("0")
+    for inst in loan.installments.exclude(status=Installment.Status.RESTRUCTURED):
+        if inst.due_date <= on_date:
+            due_now += inst.amount_due_kzt - inst.paid_kzt
+        else:
+            future_principal += max(inst.principal_kzt - inst.paid_kzt, Decimal("0"))
+            future_interest += max(inst.amount_due_kzt - max(inst.paid_kzt, inst.principal_kzt), Decimal("0"))
+    fee = money(future_principal * loan.product.early_repayment_fee_percent / 100)
+    return {
+        "due_now_kzt": money(due_now),
+        "future_principal_kzt": money(future_principal),
+        "fee_kzt": fee,
+        "saved_interest_kzt": money(future_interest),
+        "total_kzt": money(due_now + future_principal + fee),
+    }
+
+
+def close_early(loan_id, employee, amount, paid_at, bank_ref):
+    """Close an active loan before the end of the term, in one transaction.
+
+    The client pays exactly the quote. Future interest is dropped, the loan becomes CLOSED.
+    """
+    if employee.role != Role.LOAN_OFFICER:
+        raise ServiceError(_("Only a loan officer can close a loan early."))
+    amount = money(amount)
+    bank_ref = (bank_ref or "").strip()
+    if not bank_ref:
+        raise ServiceError(_("Bank reference is required."))
+    if paid_at > timezone.localdate():
+        raise ServiceError(_("Payment date is in the future."))
+    with transaction.atomic():
+        loan = Loan.objects.select_for_update().select_related("product").get(pk=loan_id)
+        if loan.status != Loan.Status.DISBURSED:
+            raise ServiceError(_("Only an active loan can be closed early."))
+        if loan.changes.filter(status=LoanChange.Status.PENDING).exists():
+            raise ServiceError(_("This loan has a pending restructuring request."))
+        if Payment.objects.filter(bank_ref=bank_ref).exists():
+            raise ServiceError(_("This bank reference is already used."))
+        quote = payoff_quote(loan, paid_at)
+        if amount != quote["total_kzt"]:
+            raise ServiceError(
+                _("The amount must be exactly %(total)s KZT.") % {"total": quote["total_kzt"]}
+            )
+        payment = Payment.objects.create(
+            loan=loan, amount_kzt=amount, paid_at=paid_at, bank_ref=bank_ref, posted_by=employee.user
+        )
+        for inst in loan.installments.select_for_update().exclude(status=Installment.Status.RESTRUCTURED):
+            if inst.due_date <= paid_at:
+                inst.paid_kzt = inst.amount_due_kzt
+            else:
+                inst.paid_kzt = max(inst.paid_kzt, inst.principal_kzt)
+                inst.amount_due_kzt = inst.paid_kzt
+                inst.interest_kzt = inst.amount_due_kzt - inst.principal_kzt
+            inst.status = Installment.Status.PAID
+            inst.save(update_fields=["paid_kzt", "amount_due_kzt", "interest_kzt", "status"])
+        loan.status = Loan.Status.CLOSED
+        loan.save(update_fields=["status"])
+        audit(employee.user, "loan.close_early", loan,
+              f"paid {amount} KZT, fee {quote['fee_kzt']}, interest saved {quote['saved_interest_kzt']}")
+    return payment
+
+
 def request_restructure(loan_id, employee, new_term, comment=""):
     if employee.role != Role.LOAN_OFFICER:
         raise ServiceError(_("Only a loan officer can ask for a restructuring."))

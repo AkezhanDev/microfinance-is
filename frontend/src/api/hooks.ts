@@ -81,6 +81,8 @@ export const useDecide = (id: number) =>
 export const useDisburse = (id: number) => useChange(() => api.post<T.LoanDetail>(`/loans/${id}/disburse/`));
 export const useRequestRestructure = (id: number) =>
   useChange((b: { new_term_months: number; comment: string }) => api.post<T.LoanDetail>(`/loans/${id}/restructure/`, b));
+export const useCloseEarly = (id: number) =>
+  useChange((b: { amount_kzt: string; bank_ref: string }) => api.post<T.LoanDetail>(`/loans/${id}/close-early/`, b));
 export const useDecideRestructure = () =>
   useChange((b: { id: number; decision: "approve" | "reject" }) =>
     api.post<T.LoanDetail>(`/restructure/${b.id}/decide/`, { decision: b.decision }));

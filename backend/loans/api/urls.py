@@ -24,6 +24,7 @@ urlpatterns = [
     path("loans/<int:pk>/decide/", lv.LoanDecideView.as_view()),
     path("loans/<int:pk>/disburse/", lv.LoanDisburseView.as_view()),
     path("loans/<int:pk>/restructure/", lv.RestructureRequestView.as_view()),
+    path("loans/<int:pk>/close-early/", lv.CloseEarlyView.as_view()),
     path("restructure/<int:pk>/decide/", lv.RestructureDecideView.as_view()),
     path("payments/", p.PaymentListView.as_view()),
     path("payments/import/", p.PaymentImportView.as_view()),

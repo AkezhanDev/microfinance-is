@@ -10,6 +10,7 @@ import { QueryBoundary } from "../components/States";
 import { formatDate, formatMoney } from "../lib/format";
 import { showToast } from "../lib/toast";
 import { ApprovalCard, ScoreCard } from "./loan/LoanApproval";
+import { LoanCloseEarly } from "./loan/LoanCloseEarly";
 import { HistoryTable, PendingChangeCard, RestructureForm } from "./loan/LoanRestructure";
 import { PaymentsTable, PlanTable } from "./loan/LoanTables";
 
@@ -81,6 +82,7 @@ export default function LoanDetailPage() {
           <PlanTable loan={loan} />
           <PaymentsTable loan={loan} />
           {loan.can_ask_restructure && <RestructureForm loan={loan} />}
+          {loan.can_close_early && <LoanCloseEarly loan={loan} />}
           <HistoryTable loan={loan} />
         </>
       )}
