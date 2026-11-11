@@ -46,7 +46,7 @@ msgstr "Бұл әдіске рұқсат жоқ."
 
 #: loans/api/loan_views.py
 msgid "Your role has no access to this page."
-msgstr "Сіздің рөліңізде бұл бетке қол жеткізу жоқ."
+msgstr "Сіздің рөліңізге бұл бетке кіруге рұқсат жоқ."
 
 #: loans/api/serializers.py
 msgid "Please upload a .csv file."
@@ -1067,3 +1067,30 @@ msgstr "Логин"
 #: loans/templates/registration/login.html
 msgid "Password"
 msgstr "Құпиясөз"
+
+msgid "Too many wrong attempts. Login is blocked for 5 minutes."
+msgstr "Қате әрекеттер тым көп. Кіру 5 минутқа бұғатталды."
+
+msgid "Description"
+msgstr "Сипаттамасы"
+
+msgid "Early repayment fee (%)"
+msgstr "Мерзімінен бұрын өтеу комиссиясы (%)"
+
+msgid "Only a loan officer can close a loan early."
+msgstr "Несиені мерзімінен бұрын тек несие инспекторы жаба алады."
+
+msgid "Bank reference is required."
+msgstr "Банк нөмірі қажет."
+
+msgid "Only an active loan can be closed early."
+msgstr "Мерзімінен бұрын тек әрекет етіп тұрған несиені жабуға болады."
+
+msgid "This loan has a pending restructuring request."
+msgstr "Бұл несие бойынша қайта құрылымдау өтінімі бар."
+
+msgid "This bank reference is already used."
+msgstr "Бұл банк нөмірі бұрын қолданылған."
+
+msgid "The amount must be exactly %(total)s KZT."
+msgstr "Сома дәл %(total)s KZT болуы керек."
