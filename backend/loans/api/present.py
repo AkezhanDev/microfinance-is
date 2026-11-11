@@ -94,7 +94,8 @@ def audit_row(a):
 def product(p):
     return {"id": p.pk, "name": p.name, "rate_percent": m(p.rate_percent), "min_amount_kzt": m(p.min_amount_kzt),
             "max_amount_kzt": m(p.max_amount_kzt), "min_term_months": p.min_term_months,
-            "max_term_months": p.max_term_months, "is_active": p.is_active}
+            "max_term_months": p.max_term_months, "is_active": p.is_active, "description": p.description,
+            "early_repayment_fee_percent": m(p.early_repayment_fee_percent)}
 
 
 def late_row(r):

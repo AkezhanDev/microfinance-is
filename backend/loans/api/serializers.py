@@ -36,6 +36,12 @@ class RestructureRequestSerializer(serializers.Serializer):
     comment = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
 
 
+class CloseEarlySerializer(serializers.Serializer):
+    amount_kzt = serializers.DecimalField(max_digits=14, decimal_places=2, min_value=1)
+    paid_at = serializers.DateField(required=False)
+    bank_ref = serializers.CharField(max_length=60)
+
+
 class RestructureDecisionSerializer(serializers.Serializer):
     decision = serializers.ChoiceField(choices=["approve", "reject"])
 
@@ -61,7 +67,8 @@ class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = LoanProduct
         fields = ["name", "rate_percent", "min_amount_kzt", "max_amount_kzt",
-                  "min_term_months", "max_term_months", "is_active"]
+                  "min_term_months", "max_term_months", "is_active", "description",
+                  "early_repayment_fee_percent"]
 
     def validate(self, data):
         # Same two rules as the CHECK constraints in the database, so the user gets a clear text.

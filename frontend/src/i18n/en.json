@@ -76,7 +76,16 @@
     "history": "Restructuring history", "requestedBy": "Requested by", "decidedBy": "Decided by", "monthsLeftCol": "Months left",
     "debtCol": "Debt", "plan": "Payment plan", "dueDate": "Due date", "principal": "Principal", "interest": "Interest",
     "amountDue": "Amount due (KZT)", "paidKzt": "Paid (KZT)", "payments": "Payments", "paidOn": "Paid on",
-    "bankRef": "Bank reference", "number": "Loan", "scoreReasons": "Why this score"
+    "bankRef": "Bank reference", "number": "Loan", "scoreReasons": "Why this score",
+    "earlyTitle": "Close the loan early",
+    "earlyHelp": "The client pays what is already due plus the unpaid principal. Interest of the future installments is not charged. The loan becomes Closed.",
+    "earlyDueNow": "Already due (with interest)",
+    "earlyFuture": "Principal of future installments",
+    "earlyFee": "Early repayment fee",
+    "earlySaved": "Interest saved for the client",
+    "earlyTotal": "To pay now",
+    "earlyButton": "Close the loan",
+    "earlyDone": "The loan was closed."
   },
   "payment": {
     "title": "Payments", "help": "Payments come only from the bank import. They cannot be edited or deleted.",
@@ -135,6 +144,7 @@
     "new": "New product", "edit": "Edit product", "name": "Name", "rate": "Rate per year (%)", "minAmount": "Min amount (KZT)",
     "maxAmount": "Max amount (KZT)", "minTerm": "Min term (months)", "maxTerm": "Max term (months)", "active": "Active",
     "created": "Product was created.", "saved": "Product was saved.", "deleted": "Product was deleted.",
-    "deleteAsk": "Delete this product? The database refuses if loans use it.", "amountRange": "Amount (KZT)", "termRange": "Term (months)"
+    "deleteAsk": "Delete this product? The database refuses if loans use it.", "amountRange": "Amount (KZT)", "termRange": "Term (months)",
+    "description": "Description", "earlyFee": "Early repayment fee (%)", "feeNote": "Early repayment fee: {{fee}}%"
   }
 }

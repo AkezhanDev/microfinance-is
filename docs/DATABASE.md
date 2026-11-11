@@ -12,7 +12,7 @@ The database protects the main rules by itself. A bug in the Python code cannot 
 |---|---|---|
 | `clients` | People who take loans. | `client_id` PK, `iin` (unique), `full_name`, `phone`, `monthly_income_kzt`, `user_id` (optional login) |
 | `employees` | Staff and their role (loan officer, risk manager, collector, admin). | `employee_id` PK, `user_id`, `role` |
-| `loan_products` | The loan products (rate, amount and term limits). | `product_id` PK, `name` (unique), `rate_percent`, `min/max_amount_kzt`, `min/max_term_months`, `is_active` |
+| `loan_products` | The loan products: rate, amount and term limits, a short description and the early repayment fee. | `product_id` PK, `name` (unique), `rate_percent`, `min/max_amount_kzt`, `min/max_term_months`, `is_active`, `description`, `early_repayment_fee_percent` |
 | `loans` | One row = one loan. The center of the database. | `loan_id` PK, `client_id`, `officer_id`, `product_id`, `amount_kzt`, `term_months`, `status`, `score` |
 | `loan_decisions` | Every approve or reject. Never changed. | `decision_id` PK, `loan_id`, `employee_id`, `decision` |
 | `installments` | The payment plan: one row = one monthly payment. | `installment_id` PK, `loan_id`, `number`, `due_date`, `amount_due_kzt`, `paid_kzt`, `status` |
@@ -49,6 +49,7 @@ To reset demo data, use `TRUNCATE` (or `manage.py seed_demo --reset`). Do not us
 | `clients` | `UNIQUE iin` | One client per IIN. |
 | `loan_products` | `UNIQUE name` | No two products with the same name. |
 | `loan_products` | `CHECK min_amount <= max_amount`, `CHECK min_term <= max_term` | The limits make sense. |
+| `loan_products` | `CHECK 0 <= early_repayment_fee_percent <= 100` | The fee is a real percent. |
 | `loans` | `CHECK amount_kzt > 0`, `CHECK term_months > 0` | No empty loans. |
 | `loan_decisions` | `UNIQUE (loan_id, employee_id)` | One person decides only once on a loan. |
 | `installments` | `UNIQUE (loan_id, number)` | No duplicate installment numbers. |

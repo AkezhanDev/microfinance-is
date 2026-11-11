@@ -11,7 +11,7 @@ digraph ERD {
     <tr><td align="left"><b>employee_id</b> PK<br align="left"/>user_id (login)<br align="left"/>full_name<br align="left"/>role<br align="left"/></td></tr></table>>];
   products [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef6f1">
     <tr><td bgcolor="#1f6f4a"><font color="white"><b>LOAN_PRODUCTS</b></font></td></tr>
-    <tr><td align="left"><b>product_id</b> PK<br align="left"/>name (unique)<br align="left"/>rate_percent<br align="left"/>min/max amount, min/max term<br align="left"/>is_active<br align="left"/></td></tr></table>>];
+    <tr><td align="left"><b>product_id</b> PK<br align="left"/>name (unique)<br align="left"/>rate_percent<br align="left"/>min/max amount, min/max term<br align="left"/>is_active<br align="left"/>description, early_repayment_fee_percent<br align="left"/></td></tr></table>>];
   loans [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
     <tr><td bgcolor="#1f6f4a"><font color="white"><b>LOANS</b></font></td></tr>
     <tr><td align="left"><b>loan_id</b> PK<br align="left"/>client_id FK, officer_id FK, product_id FK<br align="left"/>amount_kzt, term_months, rate_percent<br align="left"/>status, applied_at, disbursed_at<br align="left"/>score, score_notes<br align="left"/></td></tr></table>>];

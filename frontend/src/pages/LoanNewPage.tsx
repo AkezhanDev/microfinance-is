@@ -26,6 +26,7 @@ export default function LoanNewPage() {
   const [amount, setAmount] = useState("");
   const [term, setTerm] = useState("");
   const [fields, setFields] = useState<FieldErrors>({});
+  const chosen = products.data?.find((p) => String(p.id) === product);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -54,6 +55,11 @@ export default function LoanNewPage() {
               <option value="">{t("loan.selectProduct")}</option>
               {products.data?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </Select>
+            {chosen && (
+              <p className="-mt-2 text-sm text-slate-600">
+                {chosen.description} {t("product.feeNote", { fee: chosen.early_repayment_fee_percent })}
+              </p>
+            )}
             <Input label={t("loan.amount")} value={amount} onChange={(e) => setAmount(e.target.value)} error={fields.amount_kzt} inputMode="decimal" />
             <Input label={t("loan.term")} value={term} onChange={(e) => setTerm(e.target.value)} error={fields.term_months} inputMode="numeric" />
             <div className="flex gap-2">

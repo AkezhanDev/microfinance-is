@@ -113,6 +113,13 @@ export interface Approval {
   missing_risk: boolean;
   needs_risk_manager: boolean;
 }
+export interface Payoff {
+  due_now_kzt: string;
+  future_principal_kzt: string;
+  fee_kzt: string;
+  saved_interest_kzt: string;
+  total_kzt: string;
+}
 export interface LoanDetail {
   id: number;
   status: LoanStatus;
@@ -139,6 +146,8 @@ export interface LoanDetail {
   can_disburse: boolean;
   can_ask_restructure: boolean;
   can_decide_change: boolean;
+  can_close_early: boolean;
+  payoff: Payoff | null;
 }
 export interface LoanInput {
   client: number;
@@ -231,6 +240,8 @@ export interface Product {
   min_term_months: number;
   max_term_months: number;
   is_active: boolean;
+  description: string;
+  early_repayment_fee_percent: string;
 }
 export type ProductInput = Omit<Product, "id">;
 export interface UserRow {

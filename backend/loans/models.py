@@ -7,7 +7,7 @@ problem table: LOAN_PRODUCTS, LOAN_CHANGES, UNMATCHED_PAYMENTS and AUDIT_LOG.
 from decimal import Decimal
 
 from django.conf import settings
-from django.core.validators import MinValueValidator, RegexValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
@@ -114,6 +114,12 @@ class LoanProduct(models.Model):
     min_term_months = models.PositiveSmallIntegerField(_("Min term (months)"))
     max_term_months = models.PositiveSmallIntegerField(_("Max term (months)"))
     is_active = models.BooleanField(_("Active"), default=True)
+    # More detail about the product (shown to staff when they choose a product).
+    description = models.CharField(_("Description"), max_length=300, blank=True)
+    early_repayment_fee_percent = models.DecimalField(
+        _("Early repayment fee (%)"), max_digits=5, decimal_places=2, default=Decimal("0.00"),
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
 
     class Meta:
         db_table = "loan_products"
@@ -124,6 +130,10 @@ class LoanProduct(models.Model):
             ),
             models.CheckConstraint(
                 condition=Q(min_term_months__lte=F("max_term_months")), name="product_term_range"
+            ),
+            models.CheckConstraint(
+                condition=Q(early_repayment_fee_percent__gte=0) & Q(early_repayment_fee_percent__lte=100),
+                name="product_fee_range",
             ),
         ]
 

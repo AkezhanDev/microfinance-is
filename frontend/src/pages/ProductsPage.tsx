@@ -16,7 +16,7 @@ import { formatMoney } from "../lib/format";
 import { runForm } from "../lib/forms";
 import { showToast } from "../lib/toast";
 
-const EMPTY: ProductInput = { name: "", rate_percent: "", min_amount_kzt: "", max_amount_kzt: "", min_term_months: 1, max_term_months: 12, is_active: true };
+const EMPTY: ProductInput = { name: "", rate_percent: "", min_amount_kzt: "", max_amount_kzt: "", min_term_months: 1, max_term_months: 12, is_active: true, description: "", early_repayment_fee_percent: "0" };
 
 function ProductForm({ product, onDone }: { product: Product | null; onDone: () => void }) {
   const { t } = useTranslation();
@@ -44,6 +44,8 @@ function ProductForm({ product, onDone }: { product: Product | null; onDone: () 
         <Input label={t("product.minTerm")} value={form.min_term_months} onChange={text("min_term_months")} error={fields.min_term_months} inputMode="numeric" />
         <Input label={t("product.maxTerm")} value={form.max_term_months} onChange={text("max_term_months")} error={fields.max_term_months} inputMode="numeric" />
       </div>
+      <Input label={t("product.description")} value={form.description} onChange={text("description")} error={fields.description} maxLength={300} />
+      <Input label={t("product.earlyFee")} value={form.early_repayment_fee_percent} onChange={text("early_repayment_fee_percent")} error={fields.early_repayment_fee_percent} inputMode="decimal" />
       <Checkbox label={t("product.active")} checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={onDone}>{t("common.cancel")}</Button>
@@ -78,14 +80,19 @@ export default function ProductsPage() {
         {(list) => (
           <Table label={t("product.title")}>
             <THead>
-              <tr><Th>{t("product.name")}</Th><Th num>%</Th><Th num>{t("product.amountRange")}</Th><Th num>{t("product.termRange")}</Th><Th>{t("common.status")}</Th><Th>{t("common.actions")}</Th></tr>
+              <tr><Th>{t("product.name")}</Th><Th num>%</Th><Th num>{t("product.amountRange")}</Th><Th num>{t("product.termRange")}</Th><Th num>{t("product.earlyFee")}</Th><Th>{t("common.status")}</Th><Th>{t("common.actions")}</Th></tr>
             </THead>
             <tbody>
               {list.map((p) => (
                 <Tr key={p.id}>
-                  <Td>{p.name}</Td><Td num>{p.rate_percent}</Td>
+                  <Td>
+                    {p.name}
+                    {p.description && <div className="text-xs font-normal text-slate-500">{p.description}</div>}
+                  </Td>
+                  <Td num>{p.rate_percent}</Td>
                   <Td num>{formatMoney(p.min_amount_kzt)} - {formatMoney(p.max_amount_kzt)}</Td>
                   <Td num>{p.min_term_months} - {p.max_term_months}</Td>
+                  <Td num>{p.early_repayment_fee_percent}</Td>
                   <Td><Badge tone={p.is_active ? "green" : "slate"}>{p.is_active ? t("product.active") : t("user.locked")}</Badge></Td>
                   <Td>
                     <div className="flex gap-2">
@@ -95,7 +102,7 @@ export default function ProductsPage() {
                   </Td>
                 </Tr>
               ))}
-              {list.length === 0 && <EmptyRow cols={6} text={t("common.nothingFound")} />}
+              {list.length === 0 && <EmptyRow cols={7} text={t("common.nothingFound")} />}
             </tbody>
           </Table>
         )}

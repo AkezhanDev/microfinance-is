@@ -36,10 +36,13 @@ USERS = [
 ]
 
 PRODUCTS = [
-    # name, rate, min amount, max amount, min term, max term
-    ("Express", "30.00", 50_000, 500_000, 1, 6),
-    ("Standard", "24.00", 100_000, 2_000_000, 3, 24),
-    ("Business", "20.00", 500_000, 10_000_000, 6, 36),
+    # name, rate, min amount, max amount, min term, max term, early repayment fee (%), description
+    ("Express", "30.00", 50_000, 500_000, 1, 6, "0.00",
+     "Small and fast. For urgent needs, short term."),
+    ("Standard", "24.00", 100_000, 2_000_000, 3, 24, "1.00",
+     "Main product for a salaried client. Equal monthly payments."),
+    ("Business", "20.00", 500_000, 10_000_000, 6, 36, "2.00",
+     "Larger amount and longer term for a small business."),
 ]
 
 CLIENTS = [
@@ -145,10 +148,11 @@ class Command(BaseCommand):
         collector_user = emp["collector"].user
 
         prod = {}
-        for name, rate, lo, hi, tmin, tmax in PRODUCTS:
+        for name, rate, lo, hi, tmin, tmax, fee, text in PRODUCTS:
             prod[name] = LoanProduct.objects.create(
                 name=name, rate_percent=Decimal(rate), min_amount_kzt=lo, max_amount_kzt=hi,
                 min_term_months=tmin, max_term_months=tmax,
+                early_repayment_fee_percent=Decimal(fee), description=text,
             )
 
         cl = {}

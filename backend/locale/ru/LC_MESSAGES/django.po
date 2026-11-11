@@ -1066,3 +1066,30 @@ msgstr "Логин"
 #: loans/templates/registration/login.html
 msgid "Password"
 msgstr "Пароль"
+
+msgid "Too many wrong attempts. Login is blocked for 5 minutes."
+msgstr "Слишком много неверных попыток. Вход заблокирован на 5 минут."
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Early repayment fee (%)"
+msgstr "Комиссия за досрочное погашение (%)"
+
+msgid "Only a loan officer can close a loan early."
+msgstr "Только кредитный специалист может закрыть кредит досрочно."
+
+msgid "Bank reference is required."
+msgstr "Нужен номер в банке."
+
+msgid "Only an active loan can be closed early."
+msgstr "Досрочно можно закрыть только действующий кредит."
+
+msgid "This loan has a pending restructuring request."
+msgstr "По этому кредиту есть заявка на реструктуризацию."
+
+msgid "This bank reference is already used."
+msgstr "Этот номер в банке уже использован."
+
+msgid "The amount must be exactly %(total)s KZT."
+msgstr "Сумма должна быть ровно %(total)s KZT."

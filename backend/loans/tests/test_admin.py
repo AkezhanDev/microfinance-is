@@ -55,7 +55,7 @@ class AdminCrudTests(TestCase):
             {
                 "name": "Standard", "rate_percent": "22.50", "min_amount_kzt": "50000",
                 "max_amount_kzt": "1000000", "min_term_months": "1", "max_term_months": "36",
-                "is_active": "on",
+                "early_repayment_fee_percent": "0.00", "is_active": "on",
             },
         )
         self.assertEqual(r.status_code, 302)

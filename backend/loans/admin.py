@@ -65,7 +65,7 @@ class ClientAdmin(admin.ModelAdmin):
 
 @admin.register(LoanProduct)
 class LoanProductAdmin(admin.ModelAdmin):
-    list_display = ("name", "rate_percent", "min_amount_kzt", "max_amount_kzt", "is_active")
+    list_display = ("name", "rate_percent", "min_amount_kzt", "max_amount_kzt", "early_repayment_fee_percent", "is_active")
 
 
 @admin.register(Loan)
