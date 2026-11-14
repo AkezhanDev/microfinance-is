@@ -56,7 +56,10 @@ export default function LoginPage() {
           </Button>
         </form>
       </Card>
-      <p className="text-center text-xs text-slate-500">{t("login.demo")}</p>
+      {/* A public server is built with VITE_HIDE_DEMO_HINT=1: then the demo password is not shown. */}
+      {import.meta.env.VITE_HIDE_DEMO_HINT !== "1" && (
+        <p className="text-center text-xs text-slate-500">{t("login.demo")}</p>
+      )}
     </main>
   );
 }
