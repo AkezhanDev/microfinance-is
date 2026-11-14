@@ -1,0 +1,76 @@
+# Render Blueprint: two free services (see README, "Deploy on Render and Neon").
+#   mf55-api  Django + gunicorn (the API, /admin, Django static files)
+#   mf55-web  the React build (static site). It sends /api, /admin and /static to mf55-api,
+#             so the browser sees one domain: no CORS, the API is called with a relative path.
+# The database is Neon (not in this file). Put its DIRECT connection string into DATABASE_URL.
+#
+# IF RENDER ADDS A SUFFIX to a service name (for example mf55-api-x1y2.onrender.com), change the three
+# rewrite destinations below, and KEEPALIVE_URL, ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS, to the real host names.
+#
+# UNVERIFIED SYNTAX: the Render docs pages did not show the YAML examples for `routes` to an external
+# URL. The keys below follow the Render examples for static sites (type / source / destination)
+# and the redirects page (a destination can be a full URL). Check them on the first deploy.
+services:
+  # ---------------------------------------------------------------- API
+  - type: web
+    name: mf55-api
+    runtime: python
+    region: frankfurt
+    plan: free
+    rootDir: backend
+    buildCommand: sh render-build.sh
+    # 512 MB RAM on the free plan: 2 workers, not 3.
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --access-logfile -
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DEBUG
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SECURE_COOKIES
+        value: "1"
+      - key: BEHIND_HTTPS_PROXY
+        value: "1"
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
+      # You type these in when you create the Blueprint (they are not in git):
+      - key: DATABASE_URL # Neon DIRECT string, ends with ?sslmode=require
+        sync: false
+      - key: ALLOWED_HOSTS # mf55-api.onrender.com,mf55-web.onrender.com
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS # https://mf55-web.onrender.com
+        sync: false
+      - key: KEEPALIVE_URL # https://mf55-api.onrender.com/healthz
+        sync: false
+      - key: DEMO_PASSWORD # password of the demo users (not the one from the README)
+        sync: false
+
+  # ---------------------------------------------------------------- React site
+  - type: web
+    name: mf55-web
+    runtime: static
+    # No rootDir on purpose: the Render docs disagree whether staticPublishPath is relative to
+    # rootDir or to the repo root. Without rootDir both readings give the same folder.
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: NODE_VERSION
+        value: 24.13.1
+      - key: VITE_HIDE_DEMO_HINT
+        value: "1"
+    # The order matters: the specific paths first, the React fallback last.
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://mf55-api.onrender.com/api/*
+      - type: rewrite
+        source: /admin/*
+        destination: https://mf55-api.onrender.com/admin/*
+      - type: rewrite
+        source: /static/*
+        destination: https://mf55-api.onrender.com/static/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
