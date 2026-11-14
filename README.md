@@ -88,6 +88,7 @@ backend/                 Django project
   loans/tests/           service, database and API tests (with the role matrix)
   sql/, demo/, locale/   database roles, CSV demo files, RU and KK texts
   Dockerfile, docker/    image (gunicorn) and start script
+  render-build.sh        build step for Render (see "Deploy on Render and Neon")
 frontend/                React app
   src/api/               fetch client and typed hooks
   src/auth/, src/i18n/   login state, EN / RU / KK texts
@@ -97,6 +98,7 @@ frontend/                React app
 e2e/                     Playwright tests (TypeScript)
 docs/                    DATABASE.md, ARCHITECTURE.md, erd.png, screens/
 docker-compose.yml       db + backend + frontend
+render.yaml              Render Blueprint: API service + React static site (free hosting)
 .github/workflows/       CI: backend tests, frontend checks, end-to-end
 ```
 
@@ -118,8 +120,8 @@ docker compose down -v                                              # stop and d
 ### Tests
 
 ```bash
-docker compose exec backend python manage.py test     # 133 backend tests (services, database rules, API, roles, languages)
-cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 9 frontend tests
+docker compose exec backend python manage.py test     # 226 backend tests (services, database rules, API, roles, languages, deploy settings)
+cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 11 frontend tests
 cd e2e && npm ci && npx playwright install chromium && npx playwright test   # 8 end-to-end scenarios
 ```
 
@@ -138,6 +140,101 @@ bank_ref,loan_id,amount_kzt,paid_at
 KASPI-0101,101,90000,2026-10-01
 HALYK-0102,102,45 000 tg,2026-10-02
 ```
+
+## Deploy on Render and Neon (free)
+
+This puts the site on the internet for 60 days (until the final defense). It is free and needs no credit card.
+It does not change `docker compose up`, which works as before.
+
+```
+browser -> Render static site (React) -- rewrites /api /admin /static --> Render web service (Django) -> Neon (PostgreSQL)
+```
+
+The browser talks to one address only (the static site), so there is no CORS. The files are `render.yaml`
+(the Blueprint) and `backend/render-build.sh` (the build step).
+
+### Steps
+
+1. **Neon.** Create a project in the region Frankfurt. Open "Connect", switch "Connection pooling" **off** and
+   copy the connection string. It is the DIRECT string: the host has no `-pooler` in it, and the end is
+   `?sslmode=require`. Do not use Render Postgres (it is deleted after 30 days).
+2. **Render.** Click New, then Blueprint. Choose this GitHub repository. Render reads `render.yaml` and makes two
+   services: `mf55-api` and `mf55-web`.
+3. **Fill the values** that Render asks for (`mf55-api`). With the default names they are:
+
+   | Name | Value |
+   |---|---|
+   | `DATABASE_URL` | the Neon string from step 1 |
+   | `ALLOWED_HOSTS` | `mf55-api.onrender.com,mf55-web.onrender.com` |
+   | `CSRF_TRUSTED_ORIGINS` | `https://mf55-web.onrender.com` |
+   | `KEEPALIVE_URL` | `https://mf55-api.onrender.com/healthz` |
+   | `DEMO_PASSWORD` | a password you choose for the demo users (not the one in this README) |
+
+   If Render adds a suffix to a service name (for example `mf55-api-x1y2.onrender.com`), use the real host names
+   here, and also change the three rewrite destinations in `render.yaml` (top of the file explains it).
+4. **First start.** The API build takes a few minutes: it installs packages, collects static files, builds the
+   tables, the database roles and the demo data. Then open `https://mf55-web.onrender.com` and log in as
+   `officer1` with your `DEMO_PASSWORD`. The demo password hint is hidden on this site.
+5. **Logs.** Render dashboard, choose a service, open "Logs". The build steps are in the deploy log. At run time
+   you see the gunicorn access lines, the keep-alive pings (`loans.keepalive`) and every blocked login
+   (`loans.security`, with the IP and the `X-Forwarded-For` header, never the username).
+
+Changing `DEMO_PASSWORD` later does not change users that already exist. Change a password on the Users page
+(admin role) or in `/admin/`.
+
+### Environment values
+
+| Name | Service | Meaning |
+|---|---|---|
+| `PYTHON_VERSION` | api | Python version (set in `render.yaml`) |
+| `DEBUG` | api | `0` on a public server |
+| `SECRET_KEY` | api | made by Render (`generateValue`) |
+| `SECURE_COOKIES` | api | `1`: cookies only over HTTPS |
+| `BEHIND_HTTPS_PROXY` | api | `1`: trust `X-Forwarded-Proto` from the Render proxy |
+| `TRUSTED_PROXY_HOPS` | api | how many proxies we trust to find the client IP (start with `1`) |
+| `DATABASE_URL` | api | Neon DIRECT string (keep it secret) |
+| `ALLOWED_HOSTS` | api | the API host and the static-site host |
+| `CSRF_TRUSTED_ORIGINS` | api | `https://` and the static-site host |
+| `KEEPALIVE_URL` | api | the public `/healthz` address of the API |
+| `KEEPALIVE_INTERVAL` | api | seconds between pings, default `600` (optional) |
+| `DEMO_PASSWORD` | api | password of the demo users |
+| `LOGIN_IP_LIMIT` | api | wrong logins per IP in 5 minutes, default `20`, `0` = off (optional) |
+| `SECURE_HSTS_SECONDS` | api | HSTS, default `0` = off (optional) |
+| `NODE_VERSION` | web | Node version for the React build |
+| `VITE_HIDE_DEMO_HINT` | web | `1`: hide the demo password on the login page |
+
+If the `loans.security` log shows the same internal address for every person, `TRUSTED_PROXY_HOPS` is too low:
+raise it by one. If a person can get around the IP limit by changing the header, it is too high.
+
+### Keep it awake
+
+A free Render web service sleeps after 15 minutes without traffic. The first visit then takes about one minute.
+So the API asks its own `/healthz` address every 10 minutes (`KEEPALIVE_URL`). `/healthz` does not use the
+database, so Neon can sleep too. As a second safety, use a free monitor (for example UptimeRobot) that opens
+`https://mf55-api.onrender.com/healthz` every 5 minutes. Open the site once before the defense to check it.
+
+### Limits
+
+- Render free web service: 512 MB RAM (we use 2 gunicorn workers) and 750 free hours per month for the whole
+  account. One service that never sleeps needs about 745 hours, so run only one free web service. The static
+  site is free. Render can restart a free service at any time and its files are not kept.
+- Neon free: 1 GB of data and 100 compute-hours per month. Neon stops the database after 5 minutes without
+  queries; the first query after that is a little slower. Check both limits on the provider pages, they change.
+- The server file system is wiped on every deploy. Nothing important is stored there: the bank import file is
+  read in memory, and the login counters are in the database.
+
+### Backup and restore (offline, from your laptop)
+
+The Backup page (admin) downloads a JSON copy, and works on Render. For a full copy use `pg_dump` (version 16
+or newer) on your laptop:
+
+```bash
+pg_dump "$DATABASE_URL" -Fc -f mf.dump                                  # backup
+pg_restore --no-owner --no-privileges -d "$NEW_EMPTY_DATABASE_URL" mf.dump   # restore into an EMPTY database
+```
+
+To use the restored database, put its string into `DATABASE_URL` and deploy again (the build makes the database
+roles). `manage.py restore` is a server command, and the free plan has no shell.
 
 ## Rules that live in the database
 
@@ -160,8 +257,9 @@ and `docs/DATABASE.md`):
 - No real bank connection: payments come from a CSV file.
 - No e-mail or SMS notices.
 - Login protection: after 5 wrong passwords in a row the login is blocked for 5 minutes. The count is kept
-  per username. The price: a person who knows a username can block it for 5 minutes. The counters are
-  files in the backend container, so they are cleared when the container is created again.
+  per username. The price: a person who knows a username can block it for 5 minutes. A second rule counts
+  wrong passwords per IP address (20 in 5 minutes, any usernames). The counters are a table in the database
+  (`django_cache`), so all workers see them and they survive a restart.
 - The score is a simple rule set, not a machine-learning model. Every lost point has a reason.
 - Collector / Operations also does the bank import and the unmatched list (one role for both jobs).
 - Restore of a backup is a server command, not a button.
