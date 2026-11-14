@@ -3,6 +3,8 @@
 set -e
 python docker/wait_for_db.py
 python manage.py migrate --noinput
+# The login limit keeps its counters in a database table.
+python manage.py createcachetable
 python manage.py seed_demo --if-empty
 # Database roles for the collector and read-only access (safe to run on every start).
 python manage.py db_roles || echo "Warning: database roles were not created."

@@ -225,15 +225,30 @@ MAX_IMPORT_ROWS = 5000
 
 BACKUP_DIR = BASE_DIR / "backups"
 
-# The login limit (see loans/api/auth_views.py) counts wrong passwords in this cache.
-# Files, because the 3 gunicorn workers must see the same numbers (a memory cache is per worker).
-import tempfile  # noqa: E402
+# Login limit (see loans/api/auth_views.py): wrong passwords are counted per username and per IP.
+LOGIN_IP_LIMIT = int(os.environ.get("LOGIN_IP_LIMIT", "20"))  # wrong tries per IP in 5 minutes, 0 = off
+# How many proxies in front of Django we trust (Render: 1). Used to find the client IP.
+# If the "loans.security" log shows the proxy address instead of the client, raise this number.
+TRUSTED_PROXY_HOPS = int(os.environ.get("TRUSTED_PROXY_HOPS", "1"))
 
+# The counters live in the database, because the workers must see the same numbers
+# and the Render file system is wiped on every deploy. Create the table with `manage.py createcachetable`.
 CACHES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
-        "LOCATION": os.path.join(tempfile.gettempdir(), "mf_cache"),
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
+        # Enough room, so a flood of made-up usernames cannot push the real counters out.
+        "OPTIONS": {"MAX_ENTRIES": 10000},
     }
+}
+
+# Our own log lines (login blocks, keep-alive pings) go to the console. Render shows it as "Logs".
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s: %(message)s"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
+    "loggers": {"loans": {"handlers": ["console"], "level": "INFO"}},
 }
 
 
@@ -243,3 +258,4 @@ import sys  # noqa: E402
 if "test" in sys.argv[1:2]:
     PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+    LOGGING["handlers"]["console"] = {"class": "logging.NullHandler"}  # quiet test output (assertLogs still works)
