@@ -5,6 +5,7 @@ or from a .env file in the project root (see .env.example).
 """
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -30,6 +31,9 @@ if not DEBUG and SECRET_KEY == "dev-only-secret-change-me":
 
     raise ImproperlyConfigured("Set a real SECRET_KEY when DEBUG=0.")
 # The site is opened on http://localhost:WEB_PORT (nginx in front of Django).
+# On Render: ALLOWED_HOSTS must list the API host AND the static-site host
+# (for example mf55-api.onrender.com,mf55-web.onrender.com), and CSRF_TRUSTED_ORIGINS must
+# contain https://<static-site-host>, because the browser only ever talks to the static site.
 WEB_PORT = os.environ.get("WEB_PORT", "8000")
 ALLOWED_HOSTS = [h for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1,backend").split(",") if h]
 CSRF_TRUSTED_ORIGINS = [
@@ -87,18 +91,53 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-DATABASES = {
-    "default": {
+def database_from_url(url):
+    """Turns postgresql://user:password@host:port/name?sslmode=require into a Django DATABASES entry.
+
+    Only the standard library is used. The user and the password are percent-decoded,
+    so a password like "p%40ss" works. Only the sslmode option is taken from the query.
+    """
+    parts = urlparse(url)
+    if parts.scheme not in ("postgres", "postgresql"):
+        from django.core.exceptions import ImproperlyConfigured
+
+        raise ImproperlyConfigured("DATABASE_URL must start with postgresql://")
+    config = {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("POSTGRES_DB", "microfinance"),
-        "USER": os.environ.get("POSTGRES_USER", "microfinance"),
-        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "microfinance"),
-        "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
-        "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+        "NAME": unquote(parts.path.lstrip("/")),
+        "USER": unquote(parts.username or ""),
+        "PASSWORD": unquote(parts.password or ""),
+        "HOST": parts.hostname or "",
+        "PORT": str(parts.port or ""),
         # The database uses the same date as the users (matters for "late" checks).
         "TIME_ZONE": "Asia/Almaty",
+        # Neon closes idle connections after 5 minutes: reuse for 60 s and test before use.
+        "CONN_MAX_AGE": 60,
+        "CONN_HEALTH_CHECKS": True,
     }
-}
+    sslmode = parse_qs(parts.query).get("sslmode")
+    if sslmode:
+        config["OPTIONS"] = {"sslmode": sslmode[0]}
+    return config
+
+
+if os.environ.get("DATABASE_URL"):
+    # Render + Neon: one connection string (use the DIRECT one, not the "-pooler" one).
+    DATABASES = {"default": database_from_url(os.environ["DATABASE_URL"])}
+else:
+    # Docker compose and local work: separate variables.
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ.get("POSTGRES_DB", "microfinance"),
+            "USER": os.environ.get("POSTGRES_USER", "microfinance"),
+            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "microfinance"),
+            "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
+            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+            # The database uses the same date as the users (matters for "late" checks).
+            "TIME_ZONE": "Asia/Almaty",
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -160,6 +199,25 @@ SESSION_COOKIE_SECURE = SECURE_COOKIES
 CSRF_COOKIE_SECURE = SECURE_COOKIES
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
+
+# Behind the Render proxy the request reaches Django as plain HTTP. This header says it was HTTPS.
+# Set BEHIND_HTTPS_PROXY=1 only when a proxy you trust sets X-Forwarded-Proto (Render does).
+if os.environ.get("BEHIND_HTTPS_PROXY", "0") == "1":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# No redirect here: Render already sends HTTP to HTTPS, and a second redirect can loop.
+SECURE_SSL_REDIRECT = False
+SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "0"))
+
+# `manage.py check --deploy` warnings that we accept on purpose:
+SILENCED_SYSTEM_CHECKS = [
+    "security.W008",  # SECURE_SSL_REDIRECT is off on purpose (see above)
+    "drf_spectacular.W001",  # two Swagger operation names get a number suffix; harmless
+]
+if SECURE_HSTS_SECONDS == 0:
+    SILENCED_SYSTEM_CHECKS.append("security.W004")  # HSTS is off until the owner sets SECURE_HSTS_SECONDS
+if len(SECRET_KEY) >= 40:
+    # Render makes a 44-character key from 256 random bits. Django wants 50 characters.
+    SILENCED_SYSTEM_CHECKS.append("security.W009")
 
 # Bank import limits
 MAX_IMPORT_BYTES = 2 * 1024 * 1024
