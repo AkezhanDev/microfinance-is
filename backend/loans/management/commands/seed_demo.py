@@ -4,7 +4,10 @@
     python manage.py seed_demo --reset    # wipes the loans tables first (demo only!)
 
 All demo users have the same password. It is for the demo only: never use it in real life.
+The password is "Demo12345!" unless the environment variable DEMO_PASSWORD is set (a public server
+must set it). It is used only when a user is created: an existing user keeps the old password.
 """
+import os
 from datetime import timedelta
 from decimal import Decimal
 
@@ -24,7 +27,8 @@ from loans.models import (
     Role,
 )
 
-DEMO_PASSWORD = "Demo12345!"
+DEFAULT_PASSWORD = "Demo12345!"
+DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD") or DEFAULT_PASSWORD
 
 USERS = [
     # username, full name, role
@@ -80,7 +84,9 @@ class Command(BaseCommand):
         with transaction.atomic():
             self.build()
         self.stdout.write(self.style.SUCCESS("Demo data is ready."))
-        self.stdout.write("Logins (password for all: %s):" % DEMO_PASSWORD)
+        # A password chosen by the owner must not end up in the server log.
+        shown = DEMO_PASSWORD if DEMO_PASSWORD == DEFAULT_PASSWORD else "the value of DEMO_PASSWORD"
+        self.stdout.write("Logins (password for all: %s):" % shown)
         for username, name, role in USERS:
             self.stdout.write(f"  {username:10} {role:13} {name}")
         self.stdout.write("  client1    client        Aigerim Bekova (sees only her loans)")
