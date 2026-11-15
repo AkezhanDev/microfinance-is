@@ -1,4 +1,5 @@
 """Loans. Each view checks the role, calls services, returns JSON."""
+from django.conf import settings
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -8,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.utils.translation import gettext as _
 
-from .. import services
+from .. import mock_bank, services
 from ..models import Loan, LoanBalance, LoanChange, Role
 from ..permissions import get_client, get_employee, get_role
 from . import present
@@ -90,12 +91,19 @@ def loan_detail(loan, user):
         "can_ask_restructure": role == Role.LOAN_OFFICER and loan.status == Loan.Status.DISBURSED and pending is None,
         "can_decide_change": role == Role.RISK_MANAGER and pending is not None,
     }
-    can_close = role == Role.LOAN_OFFICER and loan.status == Loan.Status.DISBURSED and pending is None
+    active = loan.status == Loan.Status.DISBURSED
+    can_close = role == Role.LOAN_OFFICER and active and pending is None
     out["can_close_early"] = can_close
+    # The client sees the payoff quote of its own loan (the view above already checked the owner).
     out["payoff"] = (
-        {k: m(v) for k, v in services.payoff_quote(loan).items()}
-        if role in STAFF and loan.status == Loan.Status.DISBURSED else None
+        {k: m(v) for k, v in services.payoff_quote(loan).items()} if (role in STAFF or is_client) and active else None
     )
+    quote = mock_bank.next_payment(loan) if active else None
+    out["next_payment"] = present.next_payment(quote)
+    # Demo bank buttons (the server decides, React only shows them).
+    online = is_client and active and settings.MOCK_BANK_ENABLED
+    out["can_pay_online"] = bool(online and quote)
+    out["can_close_online"] = bool(online and pending is None)
     return out
 
 

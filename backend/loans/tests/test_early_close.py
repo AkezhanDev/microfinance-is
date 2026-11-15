@@ -102,8 +102,10 @@ class EarlyCloseTests(ApiBase):
         d = self.as_user("risk").get(f"/api/loans/{self.loan_a.pk}/").json()
         self.assertFalse(d["can_close_early"])
         self.assertIsNotNone(d["payoff"])
+        # The client sees the quote of its own loan (but cannot use the officer endpoint).
         d = self.as_user("anna").get(f"/api/loans/{self.loan_a.pk}/").json()
-        self.assertIsNone(d["payoff"])
+        self.assertEqual(d["payoff"]["total_kzt"], str(self.quote()["total_kzt"]))
+        self.assertFalse(d["can_close_early"])
 
     def test_message_is_translated(self):
         r = self.as_user("officer1", lang="ru").post(f"/api/loans/{self.loan_a.pk}/close-early/",

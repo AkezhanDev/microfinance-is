@@ -25,7 +25,7 @@ class DashboardView(APIView):
                "late_rows": None, "unmatched_open": None, "audit_rows": None}
         if role == Role.CLIENT:
             loans = Loan.objects.filter(client=get_client(request.user)).select_related("client", "product")
-            out["my_loans"] = present.loan_rows(loans)
+            out["my_loans"] = present.client_loan_cards(loans)
         if role in STAFF:
             summary = services.portfolio_summary()
             out["summary"] = {k: (m(v) if k.endswith(("amount", "outstanding", "percent")) else v)

@@ -1,7 +1,8 @@
 """Turns model objects into plain dicts for JSON. No rules here, only shaping."""
+from django.utils import translation
 from django.utils.translation import gettext
 
-from .. import services
+from .. import mock_bank, services
 from ..models import Loan, LoanChange, Role
 from .helpers import local_date, local_iso, m
 
@@ -25,8 +26,10 @@ def client_full(c):
 def balance(bal):
     if bal is None:
         return None
+    paid_percent = int(bal.total_paid * 100 / bal.total_due) if bal.total_due else 0  # for the progress bar
     return {"total_due": m(bal.total_due), "total_paid": m(bal.total_paid), "balance": m(bal.balance),
-            "overdue_amount": m(bal.overdue_amount), "days_past_due": bal.days_past_due}
+            "overdue_amount": m(bal.overdue_amount), "days_past_due": bal.days_past_due,
+            "paid_percent": paid_percent}
 
 
 def loan_row(loan, bal=None):
@@ -49,6 +52,34 @@ def loan_rows(loans):
     loans = list(loans)
     bals = services.balances_for(loan.pk for loan in loans)
     return [loan_row(loan, bals.get(loan.pk)) for loan in loans]
+
+
+def next_payment(quote):
+    """The answer of mock_bank.next_payment() as JSON (None stays None)."""
+    if quote is None:
+        return None
+    nxt = quote["next"]
+    return {"total_kzt": m(quote["total_kzt"]), "overdue_kzt": m(quote["overdue_kzt"]),
+            "next": {"number": nxt["number"], "due_date": nxt["due_date"].isoformat(),
+                     "amount_kzt": m(nxt["amount_kzt"])} if nxt else None}
+
+
+def client_loan_cards(loans):
+    """The loan cards on the client dashboard: the table row plus progress and the next payment."""
+    loans = list(loans)
+    bals = services.balances_for(loan.pk for loan in loans)
+    cards = []
+    for loan in loans:
+        bal = bals.get(loan.pk)
+        active = loan.status == Loan.Status.DISBURSED
+        shown = balance(bal) if loan.status in (Loan.Status.DISBURSED, Loan.Status.CLOSED) else None
+        cards.append({
+            **loan_row(loan, bal),
+            "paid_percent": shown["paid_percent"] if shown else 0,
+            "overdue_amount": shown["overdue_amount"] if shown and active else None,
+            "next_payment": next_payment(mock_bank.next_payment(loan)) if active else None,
+        })
+    return cards
 
 
 def short_loan(loan):
@@ -92,9 +123,15 @@ def audit_row(a):
 
 
 def product(p):
+    # "description" is in the language of the request (English when that text is blank).
+    # The three raw texts are for the Products admin page, which edits all of them.
+    language = (translation.get_language() or "en")[:2]
+    text = {"ru": p.description_ru, "kk": p.description_kk}.get(language) or p.description
     return {"id": p.pk, "name": p.name, "rate_percent": m(p.rate_percent), "min_amount_kzt": m(p.min_amount_kzt),
             "max_amount_kzt": m(p.max_amount_kzt), "min_term_months": p.min_term_months,
-            "max_term_months": p.max_term_months, "is_active": p.is_active, "description": p.description,
+            "max_term_months": p.max_term_months, "is_active": p.is_active, "description": text,
+            "description_en": p.description, "description_ru": p.description_ru,
+            "description_kk": p.description_kk,
             "early_repayment_fee_percent": m(p.early_repayment_fee_percent)}
 
 
