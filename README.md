@@ -180,9 +180,9 @@ docker compose down -v                                              # stop and d
 ### Tests
 
 ```bash
-docker compose exec backend python manage.py test     # 226 backend tests (services, database rules, API, roles, languages, deploy settings)
-cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 11 frontend tests
-cd e2e && npm ci && npx playwright install chromium && npx playwright test   # 8 end-to-end scenarios
+docker compose exec backend python manage.py test     # 317 backend tests (services, database rules, API, roles, languages, deploy settings, trust ladder, demo bank, passwords)
+cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 24 frontend tests
+cd e2e && npm ci && npx playwright install chromium && npx playwright test   # 42 end-to-end tests (13 files: roles, loans, import, early repayment, themes, mobile width, account)
 ```
 
 The e2e tests need the site running on http://localhost:8000. They reset the demo data first.
