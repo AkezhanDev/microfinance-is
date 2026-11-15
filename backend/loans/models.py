@@ -116,6 +116,9 @@ class LoanProduct(models.Model):
     is_active = models.BooleanField(_("Active"), default=True)
     # More detail about the product (shown to staff when they choose a product).
     description = models.CharField(_("Description"), max_length=300, blank=True)
+    # The same text in Russian and Kazakh (blank = show the English one).
+    description_ru = models.CharField(_("Description (Russian)"), max_length=300, blank=True)
+    description_kk = models.CharField(_("Description (Kazakh)"), max_length=300, blank=True)
     early_repayment_fee_percent = models.DecimalField(
         _("Early repayment fee (%)"), max_digits=5, decimal_places=2, default=Decimal("0.00"),
         validators=[MinValueValidator(0), MaxValueValidator(100)],
@@ -233,6 +236,8 @@ class Installment(models.Model):
     status = models.CharField(
         _("Status"), max_length=12, choices=Status.choices, default=Status.PENDING
     )
+    # Sticky memory for the trust ladder: true once the installment was late. A trigger forbids true -> false.
+    was_late = models.BooleanField(default=False)
 
     class Meta:
         db_table = "installments"
@@ -303,6 +308,60 @@ class UnmatchedPayment(models.Model):
     class Meta:
         db_table = "unmatched_payments"
         ordering = ["-created_at", "-unmatched_id"]
+
+
+class PaymentIntent(models.Model):
+    """PAYMENT_INTENTS: "I want to pay" made by a client, to be confirmed in the demo bank.
+
+    The demo bank only plays the bank. When the client confirms, a normal PAYMENTS row is created
+    with bank_ref = code. A paid row is locked by a trigger.
+    """
+
+    class Kind(models.TextChoices):
+        INSTALLMENT = "installment", _("Next payment")
+        EARLY_CLOSE = "early_close", _("Close the loan early")
+
+    class Status(models.TextChoices):
+        PENDING = "pending", _("Pending")
+        PAID = "paid", _("Paid")
+        EXPIRED = "expired", _("Expired")
+        CANCELLED = "cancelled", _("Cancelled")
+
+    intent_id = models.AutoField(primary_key=True)
+    loan = models.ForeignKey(Loan, on_delete=models.PROTECT, related_name="intents")
+    kind = models.CharField(max_length=12, choices=Kind.choices)
+    amount_kzt = models.DecimalField(_("Amount (KZT)"), **MONEY)
+    code = models.CharField(max_length=20, unique=True)  # "MB-" + 12 random characters
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
+    )
+    created_at = models.DateTimeField(default=timezone.now)
+    expires_at = models.DateTimeField()
+    paid_at = models.DateTimeField(null=True, blank=True)
+    payment = models.OneToOneField(
+        Payment, null=True, blank=True, on_delete=models.PROTECT, related_name="intent"
+    )
+
+    class Meta:
+        db_table = "payment_intents"
+        ordering = ["-created_at", "-intent_id"]
+        constraints = [
+            models.CheckConstraint(condition=Q(amount_kzt__gt=0), name="intent_amount_positive"),
+            models.CheckConstraint(
+                condition=Q(status__in=["pending", "paid", "expired", "cancelled"]), name="intent_status_values"
+            ),
+            models.CheckConstraint(
+                condition=Q(kind__in=["installment", "early_close"]), name="intent_kind_values"
+            ),
+            models.CheckConstraint(
+                condition=~Q(status="paid") | Q(payment__isnull=False), name="intent_paid_has_payment"
+            ),
+            # One open request per loan and kind.
+            models.UniqueConstraint(
+                fields=["loan", "kind"], condition=Q(status="pending"), name="intent_one_open_per_kind"
+            ),
+        ]
 
 
 class LoanChange(models.Model):
