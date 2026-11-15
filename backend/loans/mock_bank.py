@@ -35,7 +35,7 @@ def next_payment(loan, on_date=None):
     Returns None when nothing is left. "next" is None when only overdue installments are left.
     """
     today = on_date or timezone.localdate()
-    overdue = Decimal("0")
+    overdue = Decimal("0.00")
     nxt = None
     for inst in loan.installments.exclude(status=Installment.Status.RESTRUCTURED).order_by("number"):
         owed = inst.amount_due_kzt - inst.paid_kzt
@@ -46,7 +46,7 @@ def next_payment(loan, on_date=None):
         else:
             nxt = {"number": inst.number, "due_date": inst.due_date, "amount_kzt": owed}
             break
-    total = overdue + (nxt["amount_kzt"] if nxt else Decimal("0"))
+    total = overdue + (nxt["amount_kzt"] if nxt else Decimal("0.00"))
     if total <= 0:
         return None
     return {"total_kzt": total, "overdue_kzt": overdue, "next": nxt}

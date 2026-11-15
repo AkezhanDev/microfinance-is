@@ -20,11 +20,11 @@ MAX_LEVEL = 4
 
 # Level -> (name key, advisory limit in KZT, discount in percentage points). Written in docs/DATABASE.md too.
 LEVELS = [
-    ("newcomer", Decimal("300000"), 0),
-    ("reliable", Decimal("600000"), 1),
-    ("trusted", Decimal("1000000"), 2),
-    ("premium", Decimal("2000000"), 3),
-    ("gold", Decimal("3000000"), 4),
+    ("newcomer", Decimal("300000.00"), 0),
+    ("reliable", Decimal("600000.00"), 1),
+    ("trusted", Decimal("1000000.00"), 2),
+    ("premium", Decimal("2000000.00"), 3),
+    ("gold", Decimal("3000000.00"), 4),
 ]
 
 MIN_RATE = Decimal("1")  # a discount never brings the rate below 1% (and never above the product rate)
@@ -58,7 +58,7 @@ def has_overdue(client):
 
 
 def _money(value):
-    return f"{value:,.0f}"
+    return f"{value:,.0f}".replace(",", " ")  # 1 000 000, like the pages
 
 
 def _step(level):
@@ -78,7 +78,7 @@ def trust_summary(client, extra=0):
     level = min(MAX_LEVEL, clean + extra)
     paused = extra == 0 and has_overdue(client)
     current = _step(level)
-    benefits = {"limit_kzt": Decimal("0"), "discount_percent": 0} if paused else current
+    benefits = {"limit_kzt": Decimal("0.00"), "discount_percent": 0} if paused else current
     nxt = None
     if level < MAX_LEVEL:
         nxt = {**_step(level + 1), "clean_loans_needed": 1}
