@@ -29,6 +29,17 @@ export function useLoan(id: number) {
   return useQuery({ queryKey: ["loan", id], queryFn: () => api.get<T.LoanDetail>(`/loans/${id}/`) });
 }
 
+// ---- trust ladder and demo bank
+export function useMyTrust(extra: number) {
+  return useQuery({ queryKey: ["my-trust", extra], queryFn: () => api.get<T.Trust>("/my/trust/" + qs({ extra })) });
+}
+export function useClientTrust(id: number) {
+  return useQuery({ queryKey: ["client-trust", id], queryFn: () => api.get<T.Trust>(`/clients/${id}/trust/`), enabled: id > 0 });
+}
+export function useMockBank(code: string) {
+  return useQuery({ queryKey: ["mock-bank", code], queryFn: () => api.get<T.PaymentIntent>(`/mock-bank/${code}/`), retry: false });
+}
+
 // ---- payments
 export function usePayments(params: Params) {
   return useQuery({ queryKey: ["payments", params], queryFn: () => api.get<T.Page<T.PaymentRow>>("/payments/" + qs(params)) });
@@ -86,6 +97,16 @@ export const useCloseEarly = (id: number) =>
 export const useDecideRestructure = () =>
   useChange((b: { id: number; decision: "approve" | "reject" }) =>
     api.post<T.LoanDetail>(`/restructure/${b.id}/decide/`, { decision: b.decision }));
+
+export const usePayIntent = (id: number) =>
+  useChange((kind: T.PaymentIntent["kind"]) => api.post<T.PaymentIntent>(`/loans/${id}/pay-intent/`, { kind }));
+export const useConfirmIntent = (code: string) => useChange(() => api.post<T.IntentResult>(`/mock-bank/${code}/confirm/`));
+export const useCancelIntent = (code: string) => useChange(() => api.post<T.PaymentIntent>(`/mock-bank/${code}/cancel/`));
+export const useChangePassword = () =>
+  useMutation({
+    mutationFn: (b: { current_password: string; new_password: string; repeat: string }) =>
+      api.post<{ detail: string }>("/auth/change-password/", b),
+  });
 
 export const useImportCsv = () =>
   useChange((file: File) => {

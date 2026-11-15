@@ -10,8 +10,8 @@ interface FieldProps {
 }
 
 const control =
-  "block w-full min-h-10 rounded-md border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 " +
-  "disabled:bg-slate-100";
+  "block w-full min-h-10 rounded-md border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 " +
+  "disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 disabled:placeholder:text-slate-600";
 
 function Field({ id, label, error, hint, className, children }: FieldProps & { id: string; children: ReactNode }) {
   return (
@@ -46,7 +46,7 @@ export function Input({ label, error, hint, className, ...rest }: FieldProps & I
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
-        className={cn(control, error ? "border-red-600" : "border-slate-300")}
+        className={cn(control, error ? "border-red-600" : "border-slate-500")}
         {...rest}
       />
     </Field>
@@ -61,7 +61,7 @@ export function Select({ label, error, hint, className, children, ...rest }: Fie
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
-        className={cn(control, error ? "border-red-600" : "border-slate-300")}
+        className={cn(control, error ? "border-red-600" : "border-slate-500")}
         {...rest}
       >
         {children}
@@ -74,7 +74,7 @@ export function Checkbox({ label, ...rest }: { label: string } & InputHTMLAttrib
   const id = useId();
   return (
     <div className="flex items-center gap-2">
-      <input id={id} type="checkbox" className="size-4 rounded border-slate-300 accent-teal-700" {...rest} />
+      <input id={id} type="checkbox" className="size-4 rounded border-slate-500 accent-accent" {...rest} />
       <label htmlFor={id} className="text-sm text-slate-700">
         {label}
       </label>

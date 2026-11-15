@@ -10,6 +10,7 @@ import { Input } from "../components/Input";
 import { LanguageSwitch } from "../components/LanguageSwitch";
 import { Loading } from "../components/States";
 import { showToast } from "../lib/toast";
+import { ThemeSwitch } from "../theme/ThemeSwitch";
 
 export default function LoginPage() {
   const { t } = useTranslation();
@@ -39,11 +40,14 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-4 py-10">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xl font-bold tracking-tight text-teal-800">
           Microfinance <span className="text-slate-900">IS</span>
         </span>
-        <LanguageSwitch />
+        <div className="flex items-center gap-2">
+          <LanguageSwitch />
+          <ThemeSwitch />
+        </div>
       </div>
       <Card>
         <h1 className="text-2xl font-semibold text-slate-900">{t("login.title")}</h1>

@@ -1,15 +1,16 @@
 import {
   Archive, BarChart3, Banknote, Boxes, FileClock, Home, LogOut, Menu, PhoneCall, Search, ShieldQuestion,
-  Upload, Users, UserSquare, Wallet, X, type LucideIcon,
+  ShieldCheck, Upload, Users, UserSquare, Wallet, X, type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 
 import type { MenuItem } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { cn } from "../lib/cn";
 import { Button } from "./Button";
+import { ThemeSwitch } from "../theme/ThemeSwitch";
 import { LanguageSwitch } from "./LanguageSwitch";
 
 const ITEMS: Record<MenuItem, { to: string; icon: LucideIcon }> = {
@@ -26,7 +27,14 @@ const ITEMS: Record<MenuItem, { to: string; icon: LucideIcon }> = {
   audit: { to: "/audit", icon: FileClock },
   users: { to: "/users", icon: Users },
   products: { to: "/products", icon: Boxes },
+  trust: { to: "/trust", icon: ShieldCheck },
 };
+
+/** "Dana Sarsen" -> "DS" */
+function initials(name: string) {
+  const letters = name.split(/\s+/).filter(Boolean).map((part) => part[0]);
+  return (letters.length > 1 ? letters[0] + letters[letters.length - 1] : letters[0] ?? "?").toUpperCase();
+}
 
 export function Layout() {
   const { t } = useTranslation();
@@ -95,9 +103,19 @@ export function Layout() {
           <span className="font-bold text-teal-800 lg:hidden">Microfinance IS</span>
           <div className="ml-auto flex flex-wrap items-center gap-3">
             <LanguageSwitch />
-            <span className="hidden text-sm text-slate-700 sm:inline" data-testid="whoami">
+            <ThemeSwitch />
+            {/* The name opens "My account". On a small screen only the round button with the initials is shown. */}
+            <Link
+              to="/account"
+              aria-label={t("account.open")}
+              className="inline-flex size-9 items-center justify-center rounded-full bg-accent text-xs font-semibold text-on-accent sm:hidden"
+              data-testid="account-initials"
+            >
+              {initials(user.display_name)}
+            </Link>
+            <Link to="/account" className="hidden text-sm text-slate-700 underline-offset-2 hover:underline sm:inline" data-testid="whoami">
               {user.display_name} · {t(`role.${user.role}`)}
-            </span>
+            </Link>
             <Button variant="secondary" size="sm" onClick={() => void leave()} icon={<LogOut className="size-4" aria-hidden="true" />}>
               {t("nav.logout")}
             </Button>

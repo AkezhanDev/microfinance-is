@@ -16,12 +16,12 @@ import { formatMoney } from "../lib/format";
 import { runForm } from "../lib/forms";
 import { showToast } from "../lib/toast";
 
-const EMPTY: ProductInput = { name: "", rate_percent: "", min_amount_kzt: "", max_amount_kzt: "", min_term_months: 1, max_term_months: 12, is_active: true, description: "", early_repayment_fee_percent: "0" };
+const EMPTY: ProductInput = { name: "", rate_percent: "", min_amount_kzt: "", max_amount_kzt: "", min_term_months: 1, max_term_months: 12, is_active: true, description: "", description_ru: "", description_kk: "", early_repayment_fee_percent: "0" };
 
 function ProductForm({ product, onDone }: { product: Product | null; onDone: () => void }) {
   const { t } = useTranslation();
   const save = useSaveProduct(product?.id);
-  const [form, setForm] = useState<ProductInput>(product ?? EMPTY);
+  const [form, setForm] = useState<ProductInput>(product ? { ...product, description: product.description_en } : EMPTY); // `description` is saved as the English text
   const [fields, setFields] = useState<FieldErrors>({});
   const text = (name: keyof ProductInput) => (e: { target: { value: string } }) => setForm({ ...form, [name]: e.target.value });
 
@@ -44,7 +44,9 @@ function ProductForm({ product, onDone }: { product: Product | null; onDone: () 
         <Input label={t("product.minTerm")} value={form.min_term_months} onChange={text("min_term_months")} error={fields.min_term_months} inputMode="numeric" />
         <Input label={t("product.maxTerm")} value={form.max_term_months} onChange={text("max_term_months")} error={fields.max_term_months} inputMode="numeric" />
       </div>
-      <Input label={t("product.description")} value={form.description} onChange={text("description")} error={fields.description} maxLength={300} />
+      <Input label={t("product.descriptionEn")} value={form.description} onChange={text("description")} error={fields.description} maxLength={300} />
+      <Input label={t("product.descriptionRu")} value={form.description_ru} onChange={text("description_ru")} error={fields.description_ru} maxLength={300} />
+      <Input label={t("product.descriptionKk")} value={form.description_kk} onChange={text("description_kk")} error={fields.description_kk} maxLength={300} hint={t("product.descriptionHint")} />
       <Input label={t("product.earlyFee")} value={form.early_repayment_fee_percent} onChange={text("early_repayment_fee_percent")} error={fields.early_repayment_fee_percent} inputMode="decimal" />
       <Checkbox label={t("product.active")} checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
       <div className="flex justify-end gap-2">

@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { RequireAuth, RequireFlag, RequireMenu } from "./auth/guards";
 import { Layout } from "./components/Layout";
 import { NotFoundView } from "./components/ErrorViews";
+import AccountPage from "./pages/AccountPage";
 import AuditPage from "./pages/AuditPage";
 import BackupPage from "./pages/BackupPage";
 import ClientDetailPage from "./pages/ClientDetailPage";
@@ -15,10 +16,12 @@ import LoanDetailPage from "./pages/LoanDetailPage";
 import LoanNewPage from "./pages/LoanNewPage";
 import LoansPage from "./pages/LoansPage";
 import LoginPage from "./pages/LoginPage";
+import MockBankPage from "./pages/MockBankPage";
 import PaymentsPage from "./pages/PaymentsPage";
 import ProductsPage from "./pages/ProductsPage";
 import ReportsPage from "./pages/ReportsPage";
 import SearchPage from "./pages/SearchPage";
+import TrustPage from "./pages/TrustPage";
 import UnmatchedPage from "./pages/UnmatchedPage";
 import UsersPage from "./pages/UsersPage";
 
@@ -30,6 +33,11 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<DashboardPage />} />
           <Route path="loans/:id" element={<LoanDetailPage />} />
+          <Route path="account" element={<AccountPage />} />
+          <Route element={<RequireMenu item="trust" />}>
+            <Route path="trust" element={<TrustPage />} />
+            <Route path="mock-bank/:code" element={<MockBankPage />} />
+          </Route>
 
           <Route element={<RequireMenu item="clients" />}>
             <Route path="clients" element={<ClientsPage />} />

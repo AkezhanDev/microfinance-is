@@ -18,7 +18,9 @@
     "forbiddenTitle": "403", "forbiddenText": "Your role has no access to this page.",
     "toDashboard": "Back to the dashboard", "session": "Your session has ended. Please log in again."
   },
+  "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
   "nav": {
+    "trust": "Trust ladder", "account": "My account",
     "dashboard": "Dashboard", "clients": "Clients", "loans": "Loans", "payments": "Payments",
     "import": "Bank import", "unmatched": "Unmatched", "collections": "Late clients", "search": "Search",
     "reports": "Reports", "backup": "Backup", "audit": "Audit log", "users": "Users", "products": "Products",
@@ -130,7 +132,61 @@
     "last": "Last actions", "fullLog": "Open the full audit log"
   },
   "audit": {
-    "title": "Audit log", "help": "Who did what and when. The log is only for reading.", "action": "Action", "object": "Object"
+    "title": "Audit log", "help": "Who did what and when. The log is only for reading.", "actionHeader": "Action", "object": "Object",
+    "action": {
+      "loan": {
+        "create": "Loan application created",
+        "approve": "Loan approved",
+        "reject": "Loan rejected",
+        "disburse": "Loan disbursed",
+        "close_early": "Loan closed early"
+      },
+      "payment": {
+        "post": "Payment posted",
+        "mock_bank": "Payment through the demo bank"
+      },
+      "payments": {
+        "import": "Bank file imported"
+      },
+      "unmatched": {
+        "resolve": "Unmatched payment posted to a loan",
+        "dismiss": "Unmatched payment dismissed"
+      },
+      "restructure": {
+        "request": "Restructuring requested",
+        "approve": "Restructuring approved",
+        "reject": "Restructuring rejected"
+      },
+      "client": {
+        "create": "Client created",
+        "update": "Client changed",
+        "delete": "Client deleted"
+      },
+      "product": {
+        "create": "Product created",
+        "update": "Product changed",
+        "delete": "Product deleted"
+      },
+      "user": {
+        "create": "User created",
+        "update": "User changed",
+        "delete": "User deleted",
+        "password_change": "Password changed"
+      },
+      "backup": {
+        "download": "Backup downloaded",
+        "command": "Backup made by the server command"
+      },
+      "batch": {
+        "mark_late": "Nightly late check"
+      },
+      "collections": {
+        "export": "Late clients exported"
+      },
+      "seed": {
+        "demo": "Demo data created"
+      }
+    }
   },
   "user": {
     "title": "Users", "help": "Employees and their roles. A role gives the rights. Clients are managed in the Clients page.",
@@ -145,6 +201,108 @@
     "maxAmount": "Max amount (KZT)", "minTerm": "Min term (months)", "maxTerm": "Max term (months)", "active": "Active",
     "created": "Product was created.", "saved": "Product was saved.", "deleted": "Product was deleted.",
     "deleteAsk": "Delete this product? The database refuses if loans use it.", "amountRange": "Amount (KZT)", "termRange": "Term (months)",
-    "description": "Description", "earlyFee": "Early repayment fee (%)", "feeNote": "Early repayment fee: {{fee}}%"
+    "description": "Description", "earlyFee": "Early repayment fee (%)", "feeNote": "Early repayment fee: {{fee}}%",
+    "descriptionEn": "Description (English)", "descriptionRu": "Description (Russian)", "descriptionKk": "Description (Kazakh)", "descriptionHint": "Blank = the English text is shown."
+  },
+  "trust": {
+    "title": "Trust ladder",
+    "intro": "Close loans without being late. Each clean loan lifts you one level: a bigger advisory limit and a lower rate.",
+    "levelOf": "Level {{level}} of 4",
+    "levels": {
+      "newcomer": "Newcomer",
+      "reliable": "Reliable",
+      "trusted": "Trusted",
+      "premium": "Premium",
+      "gold": "Gold"
+    },
+    "limit": "Advisory limit (KZT)",
+    "discount": "Rate discount",
+    "discountValue": "{{value}} points lower",
+    "cleanLoans": "Clean loans",
+    "paused": "Benefits paused",
+    "pausedHelp": "You have an overdue payment. Pay it to get your benefits back.",
+    "nextLevel": "Next level",
+    "nextHelp": "Close 1 more loan without being late to reach level {{level}} ({{name}}).",
+    "top": "You are at the top level.",
+    "progress": "Progress on the ladder",
+    "why": "Why this level",
+    "ladder": "The ladder",
+    "here": "You are here",
+    "whatIf": "What if I close more loans on time?",
+    "whatIfLabel": "More loans closed on time",
+    "whatIfResult": "You would be level {{level}} ({{name}}): limit {{limit}} KZT, rate {{discount}} points lower.",
+    "advice": "The limit is advice only. It never blocks a loan.",
+    "open": "Open the trust ladder",
+    "staffTitle": "Trust ladder of the client",
+    "newLoanLine": "Trust level {{level}} ({{name}}): advisory limit {{limit}} KZT, rate {{discount}} points lower.",
+    "pausedStaff": "Benefits are paused: the client has an overdue payment.",
+    "overLimit": "The amount is above the advisory limit of {{limit}} KZT. You can still send the application."
+  },
+  "portal": {
+    "nextPayment": "Next payment",
+    "nextPaymentLine": "#{{number}} · due {{date}}",
+    "nothingToPay": "Nothing to pay.",
+    "overdueNotice": "Overdue: {{amount}} KZT",
+    "paidShare": "Paid {{percent}}%",
+    "progressLabel": "Share of the loan that is paid",
+    "dueOn": "due {{date}}",
+    "payTitle": "Pay the next payment",
+    "payHelp": "You pay what is overdue plus the next payment. You confirm it in the demo bank.",
+    "payAmount": "To pay now",
+    "payButton": "Pay in the demo bank",
+    "closeTitle": "Close the loan early",
+    "closeHelp": "You pay what is due now plus the unpaid principal. Interest of future payments is not charged. You confirm it in the demo bank.",
+    "closeButton": "Close the loan in the demo bank",
+    "demoNote": "Demo: no real money moves."
+  },
+  "bank": {
+    "title": "Demo bank",
+    "demo": "DEMO",
+    "notice": "This screen plays a bank for the demo. No real money moves.",
+    "loan": "Loan",
+    "amount": "Amount",
+    "what": "Payment for",
+    "kind": {
+      "installment": "Next payment",
+      "early_close": "Close the loan early"
+    },
+    "code": "Payment code",
+    "validUntil": "Valid until {{time}}",
+    "confirm": "Confirm payment",
+    "cancel": "Cancel payment",
+    "paidTitle": "Payment confirmed",
+    "paidText": "The bank accepted {{amount}} KZT.",
+    "expiredTitle": "Payment not made",
+    "cancelledTitle": "Payment cancelled",
+    "cancelledText": "The payment request was cancelled. Nothing was paid.",
+    "expiredText": "This payment request has expired. Nothing was paid. Start again from the loan page.",
+    "backToLoan": "Back to the loan",
+    "status": {
+      "pending": "Waiting for you",
+      "paid": "Paid",
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    },
+    "closedText": "The loan is closed."
+  },
+  "account": {
+    "title": "My account",
+    "open": "My account",
+    "name": "Name",
+    "login": "Login",
+    "role": "Role",
+    "passwordTitle": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "repeat": "Repeat the new password",
+    "submit": "Change password",
+    "done": "Your password was changed.",
+    "checklist": "The new password must have:",
+    "ruleLength": "At least 10 characters",
+    "ruleLetter": "A letter",
+    "ruleDigit": "A digit",
+    "ruleMatch": "The same text in both new password fields",
+    "checklistNote": "The server makes the final check.",
+    "prefs": "Language and theme"
   }
 }

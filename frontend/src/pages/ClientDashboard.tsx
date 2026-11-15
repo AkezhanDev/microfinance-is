@@ -1,0 +1,78 @@
+import { AlertTriangle } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+
+import { useMyTrust } from "../api/hooks";
+import type { ClientLoanCard } from "../api/types";
+import { StatusBadge } from "../components/Badge";
+import { TrustCard } from "../components/TrustCard";
+import { formatDate, formatMoney } from "../lib/format";
+
+/** The progress bar: how much of the loan is paid. The number comes from the server. */
+function Progress({ percent }: { percent: number }) {
+  const { t } = useTranslation();
+  return (
+    <div className="mt-3">
+      <div
+        role="progressbar" aria-label={t("portal.progressLabel")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}
+        className="h-2 overflow-hidden rounded-full bg-slate-200"
+      >
+        <div className="h-full bg-teal-700" style={{ width: `${percent}%` }} />
+      </div>
+      <p className="mt-1 text-xs text-slate-600">{t("portal.paidShare", { percent })}</p>
+    </div>
+  );
+}
+
+/** The whole card is one link to the loan page (keyboard focus and a visible focus ring come with the link). */
+function LoanCard({ loan }: { loan: ClientLoanCard }) {
+  const { t } = useTranslation();
+  const next = loan.next_payment?.next;
+  const overdue = loan.overdue_amount !== null && Number(loan.overdue_amount) > 0;
+  return (
+    <Link
+      to={`/loans/${loan.id}`}
+      data-testid="loan-card"
+      className="block rounded-lg border border-slate-200 bg-white p-4 shadow-sm hover:border-slate-400"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-semibold text-teal-800">{t("loan.number")} #{loan.id} · {loan.product}</span>
+        <StatusBadge status={loan.status} />
+      </div>
+      <p className="mt-2 text-sm text-slate-700">
+        {formatMoney(loan.amount_kzt)} {t("common.kzt")} · {loan.term_months} {t("common.months")}
+        {loan.balance !== null && <> · {t("dashboard.balance")}: <b>{formatMoney(loan.balance)} {t("common.kzt")}</b></>}
+      </p>
+      {(loan.status === "disbursed" || loan.status === "closed") && <Progress percent={loan.paid_percent} />}
+      {next && (
+        <p className="mt-2 text-sm">
+          {t("portal.nextPayment")}: <b>{formatMoney(next.amount_kzt)} {t("common.kzt")}</b> · {t("portal.dueOn", { date: formatDate(next.due_date) })}
+        </p>
+      )}
+      {overdue && (
+        <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-red-800">
+          <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
+          {t("portal.overdueNotice", { amount: formatMoney(loan.overdue_amount) })}
+          {!!loan.days_past_due && <span className="font-normal"> · {loan.days_past_due} {t("dashboard.daysLate")}</span>}
+        </p>
+      )}
+    </Link>
+  );
+}
+
+export function ClientDashboard({ loans }: { loans: ClientLoanCard[] }) {
+  const { t } = useTranslation();
+  const trust = useMyTrust(0);
+  return (
+    <div className="mb-5 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div>
+        <h2 className="mb-2 text-lg font-semibold">{t("dashboard.myLoans")}</h2>
+        {loans.length === 0 && <p className="text-sm text-slate-600">{t("dashboard.noLoans")}</p>}
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          {loans.map((loan) => <LoanCard key={loan.id} loan={loan} />)}
+        </div>
+      </div>
+      {trust.data && <TrustCard trust={trust.data} title={t("trust.title")} link="/trust" />}
+    </div>
+  );
+}

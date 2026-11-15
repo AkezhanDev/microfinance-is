@@ -35,7 +35,7 @@ export default function ReportsPage() {
                           <Td><StatusBadge status={row.status} /></Td>
                           <Td>
                             <div className="flex items-center gap-2">
-                              <div className="h-2 w-28 rounded bg-slate-200" aria-hidden="true"><div className="h-2 rounded bg-teal-600" style={{ width: `${(row.count / max) * 100}%` }} /></div>
+                              <div className="h-2 w-28 rounded bg-slate-200" aria-hidden="true"><div className="h-2 rounded bg-teal-700" style={{ width: `${(row.count / max) * 100}%` }} /></div>
                               {row.count}
                             </div>
                           </Td>

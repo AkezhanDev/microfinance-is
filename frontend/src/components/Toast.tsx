@@ -26,7 +26,7 @@ export function ToastHost() {
           >
             <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <p className="flex-1 break-words">{toast.text}</p>
-            <button type="button" onClick={() => dismissToast(toast.id)} aria-label={t("common.close")} className="rounded p-0.5 hover:bg-black/5">
+            <button type="button" onClick={() => dismissToast(toast.id)} aria-label={t("common.close")} className="rounded p-0.5 hover:bg-slate-900/10">
               <X className="size-4" aria-hidden="true" />
             </button>
           </div>

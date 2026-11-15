@@ -3,13 +3,14 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
-import { useClient, useDeleteClient } from "../api/hooks";
+import { useClient, useClientTrust, useDeleteClient } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { Button } from "../components/Button";
 import { Card, Facts } from "../components/Card";
 import { ConfirmModal } from "../components/Modal";
 import { PageHeader } from "../components/PageHeader";
 import { QueryBoundary } from "../components/States";
+import { TrustCard } from "../components/TrustCard";
 import { formatDate, formatMoney } from "../lib/format";
 import { showToast } from "../lib/toast";
 import { LoansTable } from "./LoansTable";
@@ -21,6 +22,7 @@ export default function ClientDetailPage() {
   const id = Number(useParams().id);
   const query = useClient(id);
   const remove = useDeleteClient();
+  const trust = useClientTrust(id);
   const [asking, setAsking] = useState(false);
   const isAdmin = user?.role === "admin";
 
@@ -55,7 +57,8 @@ export default function ClientDetailPage() {
               </div>
             }
           />
-          <Card className="mb-5 max-w-xl">
+          <div className="mb-5 grid gap-4 md:grid-cols-2">
+          <Card>
             <Facts rows={[
               [t("client.iin"), <span className="font-mono" key="iin">{c.iin}</span>],
               [t("client.phone"), c.phone],
@@ -64,6 +67,8 @@ export default function ClientDetailPage() {
               [t("client.created"), formatDate(c.created_at)],
             ]} />
           </Card>
+          {trust.data && <TrustCard trust={trust.data} title={t("trust.staffTitle")} />}
+          </div>
           <h2 className="mb-2 text-lg font-semibold">{t("common.loans")}</h2>
           <LoansTable loans={c.loans} />
           <ConfirmModal open={asking} title={t("common.delete")} text={t("client.deleteAsk")} loading={remove.isPending}

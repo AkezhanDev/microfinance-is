@@ -14,7 +14,7 @@ import { cn } from "../lib/cn";
 import { useUrlParams } from "../lib/forms";
 import { showToast } from "../lib/toast";
 
-const small = "min-h-8 rounded-md border border-slate-300 bg-white px-2 text-sm";
+const small = "min-h-8 rounded-md border border-slate-500 bg-white px-2 text-sm text-slate-900 placeholder:text-slate-500";
 
 function RowActions({ row }: { row: UnmatchedRow }) {
   const { t } = useTranslation();

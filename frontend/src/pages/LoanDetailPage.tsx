@@ -10,6 +10,7 @@ import { QueryBoundary } from "../components/States";
 import { formatDate, formatMoney } from "../lib/format";
 import { showToast } from "../lib/toast";
 import { ApprovalCard, ScoreCard } from "./loan/LoanApproval";
+import { LoanClientActions } from "./loan/LoanClientActions";
 import { LoanCloseEarly } from "./loan/LoanCloseEarly";
 import { HistoryTable, PendingChangeCard, RestructureForm } from "./loan/LoanRestructure";
 import { PaymentsTable, PlanTable } from "./loan/LoanTables";
@@ -78,6 +79,7 @@ export default function LoanDetailPage() {
             </div>
           )}
 
+          {isClient && <LoanClientActions loan={loan} />}
           <PendingChangeCard loan={loan} />
           <PlanTable loan={loan} />
           <PaymentsTable loan={loan} />

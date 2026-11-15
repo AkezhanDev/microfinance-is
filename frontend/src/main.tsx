@@ -10,6 +10,7 @@ import { ToastHost } from "./components/Toast";
 import i18n from "./i18n";
 import "./index.css";
 import { showToast } from "./lib/toast";
+import { ThemeProvider } from "./theme/ThemeProvider";
 
 // Central error handling: the server text ("detail") becomes a toast.
 // Field errors ("fields") are shown by each form under its inputs.
@@ -39,13 +40,15 @@ const queryClient: QueryClient = new QueryClient({
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AuthProvider>
-          <App />
-          <ToastHost />
-        </AuthProvider>
-      </BrowserRouter>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <AuthProvider>
+            <App />
+            <ToastHost />
+          </AuthProvider>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ThemeProvider>
   </StrictMode>,
 );

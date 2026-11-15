@@ -3,7 +3,7 @@
 export type Role = "loan_officer" | "risk_manager" | "collector" | "admin" | "client";
 export type MenuItem =
   | "dashboard" | "clients" | "loans" | "payments" | "import" | "unmatched"
-  | "collections" | "search" | "reports" | "backup" | "audit" | "users" | "products";
+  | "collections" | "search" | "reports" | "backup" | "audit" | "users" | "products" | "trust";
 export type LoanStatus = "applied" | "approved" | "rejected" | "disbursed" | "closed";
 
 export interface Me {
@@ -57,6 +57,12 @@ export interface LoanRow {
   balance: string | null;
   days_past_due: number | null;
 }
+/** A loan card on the client dashboard. */
+export interface ClientLoanCard extends LoanRow {
+  paid_percent: number;
+  overdue_amount: string | null;
+  next_payment: NextPayment | null;
+}
 export interface ShortLoan {
   id: number;
   client_name: string;
@@ -70,6 +76,12 @@ export interface Balance {
   balance: string;
   overdue_amount: string;
   days_past_due: number;
+  paid_percent: number;
+}
+export interface NextPayment {
+  total_kzt: string; // overdue + the next installment (what "Pay the next payment" costs)
+  overdue_kzt: string;
+  next: { number: number; due_date: string; amount_kzt: string } | null;
 }
 export interface Installment {
   number: number;
@@ -148,6 +160,9 @@ export interface LoanDetail {
   can_decide_change: boolean;
   can_close_early: boolean;
   payoff: Payoff | null;
+  next_payment: NextPayment | null;
+  can_pay_online: boolean;
+  can_close_online: boolean;
 }
 export interface LoanInput {
   client: number;
@@ -184,7 +199,7 @@ export interface Dashboard {
   today: string;
   role: Role;
   summary: Summary | null;
-  my_loans: LoanRow[] | null;
+  my_loans: ClientLoanCard[] | null;
   waiting: ShortLoan[] | null;
   to_disburse: ShortLoan[] | null;
   my_latest: ShortLoan[] | null;
@@ -240,10 +255,14 @@ export interface Product {
   min_term_months: number;
   max_term_months: number;
   is_active: boolean;
-  description: string;
+  description: string; // in the language of the request (English when that text is blank)
+  description_en: string;
+  description_ru: string;
+  description_kk: string;
   early_repayment_fee_percent: string;
 }
-export type ProductInput = Omit<Product, "id">;
+// To save a product, `description` is the English text (description_en is only for reading).
+export type ProductInput = Omit<Product, "id" | "description_en">;
 export interface UserRow {
   id: number;
   username: string;
@@ -257,4 +276,38 @@ export interface UserInput {
   role: string;
   password?: string;
   is_active: boolean;
+}
+
+export interface TrustStep {
+  level: number;
+  name: "newcomer" | "reliable" | "trusted" | "premium" | "gold";
+  limit_kzt: string;
+  discount_percent: number;
+}
+export interface Trust {
+  level: number;
+  name: TrustStep["name"];
+  effective_level: number;
+  clean_loans: number;
+  extra: number;
+  paused: boolean;
+  limit_kzt: string;
+  discount_percent: number;
+  next: (TrustStep & { clean_loans_needed: number }) | null;
+  ladder: TrustStep[];
+  lines: string[];
+}
+
+export interface PaymentIntent {
+  code: string;
+  kind: "installment" | "early_close";
+  status: "pending" | "paid" | "expired" | "cancelled";
+  amount_kzt: string;
+  expires_at: string | null;
+  paid_at: string | null;
+  loan: { id: number; product: string; client_name: string };
+}
+export interface IntentResult extends PaymentIntent {
+  result: "paid" | "expired";
+  reason: string;
 }

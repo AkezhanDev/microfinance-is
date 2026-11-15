@@ -4,6 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Sets the colour theme before the first paint, so the page never flashes the wrong colours.
+         Same key and media query as src/theme/theme.ts. -->
+    <script>
+      (function () {
+        var root = document.documentElement, mode = "system";
+        try {
+          var saved = localStorage.getItem("mf_theme");
+          if (saved === "light" || saved === "dark") mode = saved;
+        } catch (e) {}
+        var dark = mode === "dark" || (mode === "system" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+        var theme = dark ? "dark" : "light";
+        root.setAttribute("data-theme", theme);
+        root.setAttribute("data-theme-mode", mode);
+        root.style.setProperty("color-scheme", theme);
+      })();
+    </script>
     <title>Microfinance IS</title>
   </head>
   <body>

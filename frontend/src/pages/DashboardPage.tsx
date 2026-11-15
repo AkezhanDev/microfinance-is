@@ -12,6 +12,8 @@ import { Card, Stat } from "../components/Card";
 import { PageHeader } from "../components/PageHeader";
 import { QueryBoundary } from "../components/States";
 import { formatDate, formatDateTime, formatMoney } from "../lib/format";
+import { ActionLabel } from "./AuditTable";
+import { ClientDashboard } from "./ClientDashboard";
 
 function Row({ children }: { children: ReactNode }) {
   return <li className="flex items-center justify-between gap-3 py-1.5 text-sm">{children}</li>;
@@ -61,31 +63,7 @@ export default function DashboardPage() {
               <Stat value={`${d.summary.par30_percent}%`} label={`${t("dashboard.par30")} (${t("dashboard.par30Hint")})`} />
             </div>
           )}
-          {d.my_loans && (
-            <div className="mb-5">
-              <h2 className="mb-2 text-lg font-semibold">{t("dashboard.myLoans")}</h2>
-              {d.my_loans.length === 0 && <p className="text-sm text-slate-500">{t("dashboard.noLoans")}</p>}
-              <div className="grid gap-3 md:grid-cols-2">
-                {d.my_loans.map((loan) => (
-                  <Card key={loan.id}>
-                    <div className="flex items-center justify-between gap-2">
-                      <Link className="font-semibold text-teal-800 hover:underline" to={`/loans/${loan.id}`}>
-                        {t("loan.number")} #{loan.id} · {loan.product}
-                      </Link>
-                      <StatusBadge status={loan.status} />
-                    </div>
-                    <p className="mt-2 text-sm text-slate-700">
-                      {formatMoney(loan.amount_kzt)} {t("common.kzt")} · {loan.term_months} {t("common.months")}
-                      {loan.balance !== null && loan.status === "disbursed" && (
-                        <> · {t("dashboard.balance")}: <b>{formatMoney(loan.balance)} {t("common.kzt")}</b></>
-                      )}
-                      {!!loan.days_past_due && <> · <b className="text-red-700">{loan.days_past_due} {t("dashboard.daysLate")}</b></>}
-                    </p>
-                  </Card>
-                ))}
-              </div>
-            </div>
-          )}
+          {d.my_loans && <ClientDashboard loans={d.my_loans} />}
           <div className="grid gap-4 md:grid-cols-2">
             {d.waiting && <Card title={t("dashboard.waiting")}><LoanList loans={d.waiting} empty={t("dashboard.nothingWaiting")} /></Card>}
             {d.to_disburse && <Card title={t("dashboard.toDisburse")}><LoanList loans={d.to_disburse} empty={t("dashboard.nothingToDisburse")} /></Card>}
@@ -127,7 +105,7 @@ export default function DashboardPage() {
                 <ul className="space-y-1 text-xs">
                   {d.audit_rows.map((a) => (
                     <li key={a.id}>
-                      <span className="text-slate-500">{formatDateTime(a.created_at)}</span> · {a.user ?? "-"} · <span className="font-mono">{a.action}</span> {a.object_type} {a.object_id}
+                      <span className="text-slate-500">{formatDateTime(a.created_at)}</span> · {a.user ?? "-"} · <ActionLabel code={a.action} /> {a.object_type} {a.object_id}
                     </li>
                   ))}
                 </ul>

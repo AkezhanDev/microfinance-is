@@ -1,24 +1,46 @@
 @import "tailwindcss";
+@import "./theme-dark.css";
 
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* A little darker than the Tailwind value: muted text keeps 4.5:1 on tinted rows. */
+  --color-slate-500: #5b6d86;
+
+  /* Buttons look the same in both themes, so their colours do not change with the theme. */
+  --color-accent: #0f766e;
+  --color-accent-hover: #115e59;
+  --color-danger: #b91c1c;
+  --color-danger-hover: #991b1b;
+  --color-on-accent: #ffffff;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
+  --focus: #0f766e;
+}
+
+/* The theme script and ThemeProvider set data-theme. color-scheme restyles native controls and scrollbars. */
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {
   background: var(--color-slate-50);
   color: var(--color-slate-800);
   font-family: var(--font-sans);
-  overflow-x: hidden; /* the page never scrolls sideways; wide tables scroll inside their own box */
+  /* No overflow-x: hidden here. It would hide a page that is too wide instead of fixing it.
+     Wide tables scroll inside their own box (components/Table.tsx). */
 }
 
 /* Keyboard focus is always visible. */
 :focus-visible {
-  outline: 2px solid var(--color-teal-700);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 

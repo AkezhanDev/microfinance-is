@@ -18,7 +18,7 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
       aria-label={title}
       onClose={onClose}
       onClick={(event) => event.target === ref.current && onClose()}
-      className="m-auto w-[min(92vw,28rem)] rounded-lg border border-slate-200 p-0 shadow-xl"
+      className="m-auto w-[min(92vw,28rem)] rounded-lg border border-slate-400 bg-white p-0 text-slate-800 shadow-xl"
     >
       {open && (
         <div className="p-5">

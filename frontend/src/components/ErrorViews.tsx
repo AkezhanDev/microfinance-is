@@ -10,7 +10,7 @@ function Box({ code, text }: { code: string; text: string }) {
       <Card>
         <h1 className="text-4xl font-bold text-slate-900">{code}</h1>
         <p className="mt-2 text-slate-700">{text}</p>
-        <Link to="/" className="mt-4 inline-flex min-h-10 items-center rounded-md border border-slate-300 bg-white px-4 text-sm font-medium hover:bg-slate-100">
+        <Link to="/" className="mt-4 inline-flex min-h-10 items-center rounded-md border border-slate-500 bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-100">
           {t("error.toDashboard")}
         </Link>
       </Card>
