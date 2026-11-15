@@ -8,16 +8,20 @@ STAFF = {"officer1", "risk", "admin"}
 EVERYONE = STAFF | {"collector", "anna"}
 BANK = {"collector", "admin"}
 ADMIN = {"admin"}
+CLIENT = {"anna"}
 
 # (method, route as written in urls.py, url to call, roles that pass the role check)
 # For allowed roles the request may still fail with 400 or 404 (empty body, unknown id): never 403.
 MATRIX = [
     ("GET", "auth/me/", "auth/me/", EVERYONE),
+    ("POST", "auth/change-password/", "auth/change-password/", EVERYONE),
     ("GET", "dashboard/", "dashboard/", EVERYONE),
     ("GET", "clients/", "clients/", STAFF),
     ("POST", "clients/", "clients/", {"officer1", "admin"}),
     ("GET", "clients/options/", "clients/options/", STAFF),
     ("GET", "clients/<int:pk>/", "clients/{anna}/", STAFF),
+    ("GET", "clients/<int:pk>/trust/", "clients/{anna}/trust/", STAFF),
+    ("GET", "my/trust/", "my/trust/", CLIENT),
     ("PATCH", "clients/<int:pk>/", "clients/999999/", ADMIN),
     ("DELETE", "clients/<int:pk>/", "clients/999999/", ADMIN),
     ("GET", "loans/", "loans/", STAFF),
@@ -27,6 +31,10 @@ MATRIX = [
     ("POST", "loans/<int:pk>/disburse/", "loans/999999/disburse/", {"officer1", "admin"}),
     ("POST", "loans/<int:pk>/restructure/", "loans/999999/restructure/", {"officer1"}),
     ("POST", "loans/<int:pk>/close-early/", "loans/999999/close-early/", {"officer1"}),
+    ("POST", "loans/<int:pk>/pay-intent/", "loans/999999/pay-intent/", CLIENT),
+    ("GET", "mock-bank/<str:code>/", "mock-bank/MB-NONE/", CLIENT),
+    ("POST", "mock-bank/<str:code>/confirm/", "mock-bank/MB-NONE/confirm/", CLIENT),
+    ("POST", "mock-bank/<str:code>/cancel/", "mock-bank/MB-NONE/cancel/", CLIENT),
     ("POST", "restructure/<int:pk>/decide/", "restructure/999999/decide/", {"risk"}),
     ("GET", "payments/", "payments/", STAFF | {"collector"}),
     ("POST", "payments/import/", "payments/import/", BANK),

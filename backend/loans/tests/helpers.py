@@ -29,10 +29,10 @@ def make_staff():
     }
 
 
-def make_product(name="Standard", rate="24", lo=50_000, hi=5_000_000, tmin=1, tmax=36):
+def make_product(name="Standard", rate="24", lo=50_000, hi=5_000_000, tmin=1, tmax=36, fee="0"):
     return LoanProduct.objects.create(
         name=name, rate_percent=Decimal(rate), min_amount_kzt=lo, max_amount_kzt=hi,
-        min_term_months=tmin, max_term_months=tmax,
+        min_term_months=tmin, max_term_months=tmax, early_repayment_fee_percent=Decimal(fee),
     )
 
 
@@ -56,3 +56,20 @@ def make_active_loan(staff, client, product, amount=300_000, term=6, disbursed=N
 
 def ago(days):
     return timezone.localdate() - timedelta(days=days)
+
+
+def pay_off(loan, late=False, tag="PAY"):
+    """Pay every installment of a loan, one by one: on its due date, or (late=True) today.
+
+    A loan disbursed long ago, so all due dates are in the past. The loan is closed at the end.
+    """
+    for inst in list(loan.installments.order_by("number")):
+        day = timezone.localdate() if late else inst.due_date
+        services.post_payment(loan.pk, inst.amount_due_kzt, day, f"{tag}-{loan.pk}-{inst.number}", None, today=day)
+    return Loan.objects.get(pk=loan.pk)
+
+
+def closed_loan(staff, client, product, late=False, amount=200_000):
+    """A closed loan: 6 months, disbursed 250 days ago, paid on time (or late)."""
+    loan = make_active_loan(staff, client, product, amount, 6, disbursed=ago(250))
+    return pay_off(loan, late=late)
