@@ -27,7 +27,7 @@ class LoginTests(ApiBase):
     def test_menu_of_every_role(self):
         menus = {u: self.as_user(u).get("/api/auth/me/").json()["menu"]
                  for u in ("officer1", "risk", "collector", "admin", "anna")}
-        self.assertEqual(menus["anna"], ["dashboard"])
+        self.assertEqual(menus["anna"], ["dashboard", "trust"])
         self.assertEqual(menus["collector"], ["dashboard", "payments", "import", "unmatched", "collections"])
         self.assertNotIn("clients", menus["collector"])
         self.assertIn("reports", menus["risk"])

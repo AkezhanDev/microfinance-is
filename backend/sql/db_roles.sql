@@ -34,6 +34,9 @@ GRANT SELECT ON
     unmatched_payments, loan_changes, audit_log, loan_balances, collector_late_list
 TO mf_readonly;
 
+-- The table payment_intents (demo bank requests) is in no GRANT on purpose: neither role can read it.
+-- A later GRANT ON ALL TABLES would open it, so keep this list explicit.
+
 -- Example logins (remove the comments and set a real password):
 --   CREATE ROLE anna_collector LOGIN PASSWORD 'change-me' IN ROLE mf_collector;
 --   CREATE ROLE bi_reader     LOGIN PASSWORD 'change-me' IN ROLE mf_readonly;

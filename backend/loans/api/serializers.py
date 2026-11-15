@@ -13,6 +13,12 @@ class LoginSerializer(serializers.Serializer):
     password = serializers.CharField(trim_whitespace=False)
 
 
+class ChangePasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(trim_whitespace=False)
+    new_password = serializers.CharField(trim_whitespace=False)
+    repeat = serializers.CharField(trim_whitespace=False)
+
+
 class ClientSerializer(serializers.ModelSerializer):
     class Meta:
         model = Client
@@ -42,6 +48,10 @@ class CloseEarlySerializer(serializers.Serializer):
     bank_ref = serializers.CharField(max_length=60)
 
 
+class PayIntentSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=["installment", "early_close"])
+
+
 class RestructureDecisionSerializer(serializers.Serializer):
     decision = serializers.ChoiceField(choices=["approve", "reject"])
 
@@ -68,7 +78,7 @@ class ProductSerializer(serializers.ModelSerializer):
         model = LoanProduct
         fields = ["name", "rate_percent", "min_amount_kzt", "max_amount_kzt",
                   "min_term_months", "max_term_months", "is_active", "description",
-                  "early_repayment_fee_percent"]
+                  "description_ru", "description_kk", "early_repayment_fee_percent"]
 
     def validate(self, data):
         # Same two rules as the CHECK constraints in the database, so the user gets a clear text.
@@ -97,14 +107,18 @@ class UserSerializer(serializers.Serializer):
             raise serializers.ValidationError(_("A user with this login already exists."))
         return value
 
-    def validate_password(self, value):
-        try:
-            validate_password(value)
-        except DjangoValidationError as exc:
-            raise serializers.ValidationError(list(exc.messages))
-        return value
-
     def validate(self, data):
         if self.instance is None and not data.get("password"):
             raise serializers.ValidationError({"password": _("This field is required.")})
         return data
+
+    def validate_password(self, value):
+        # The policy (loans/password_rules.py + Django validators). The stand-in user is only used to
+        # compare the password with the login and the name.
+        username = str(self.initial_data.get("username") or getattr(self.instance, "username", ""))
+        who = get_user_model()(username=username)
+        try:
+            validate_password(value, who)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(" ".join(exc.messages))
+        return value

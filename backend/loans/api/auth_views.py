@@ -3,8 +3,10 @@ import hashlib
 import logging
 
 from django.conf import settings
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.contrib.auth.password_validation import validate_password
 from django.core.cache import cache
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.middleware.csrf import get_token
 from django.utils import translation
 from django.utils.decorators import method_decorator
@@ -12,15 +14,17 @@ from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_protect
 from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import AllowAny
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .. import services
 from ..models import Role
 from ..permissions import get_employee, get_role
 from .client_ip import client_ip, forwarded_for_header
 from .errors import body
 from .permissions import ALL_ROLES
-from .serializers import LoginSerializer
+from .serializers import ChangePasswordSerializer, LoginSerializer
 
 STAFF = {Role.LOAN_OFFICER, Role.RISK_MANAGER, Role.ADMIN}
 
@@ -44,10 +48,10 @@ def _wrong_ip_key(ip):
     return "wrong_ip:" + hashlib.sha256(ip.encode()).hexdigest()
 
 
-def _too_many(request, rule, ip):
+def _too_many(request, rule, ip, what="login"):
     """The 429 answer. One log line tells which rule blocked (never the username or the password)."""
     security_log.warning(
-        "login blocked by the %s rule: ip=%s x_forwarded_for=%r", rule, ip, forwarded_for_header(request)
+        "%s blocked by the %s rule: ip=%s x_forwarded_for=%r", what, rule, ip, forwarded_for_header(request)
     )
     return Response(
         body(_("Too many wrong attempts. Login is blocked for 5 minutes."), "too_many_attempts"),
@@ -58,6 +62,8 @@ def _too_many(request, rule, ip):
 def menu_for(role):
     """The menu items this role may open. The React menu shows exactly these."""
     items = ["dashboard"]
+    if role == Role.CLIENT:
+        items += ["trust"]
     if role in STAFF:
         items += ["clients", "loans"]
     if role in STAFF | {Role.COLLECTOR}:
@@ -150,3 +156,40 @@ class MeView(APIView):
     @extend_schema(responses={200: dict})
     def get(self, request):
         return Response(me_data(request.user))
+
+
+class ChangePasswordView(APIView):
+    """Change my own password. A wrong current password counts in the same counter as a wrong login."""
+
+    roles = ALL_ROLES
+
+    @extend_schema(request=ChangePasswordSerializer, responses={200: dict})
+    def post(self, request):
+        data = ChangePasswordSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        d = data.validated_data
+        user = request.user
+        key = _wrong_login_key(user.username)
+        wrong = cache.get(key, 0)
+        if wrong >= MAX_WRONG_LOGINS:
+            return _too_many(request, "username", client_ip(request), "change-password")
+        if not user.check_password(d["current_password"]):
+            cache.set(key, wrong + 1, LOCK_SECONDS)
+            if wrong + 1 >= MAX_WRONG_LOGINS:
+                return _too_many(request, "username", client_ip(request), "change-password")
+            text = _("The current password is wrong.")
+            return Response(body(text, "wrong_password", {"current_password": text}), status=400)
+        if d["new_password"] == d["current_password"]:
+            raise ValidationError({"new_password": [_("The new password must be different from the current one.")]})
+        if d["new_password"] != d["repeat"]:
+            raise ValidationError({"repeat": [_("The two new passwords are not the same.")]})
+        try:
+            validate_password(d["new_password"], user)
+        except DjangoValidationError as exc:
+            raise ValidationError({"new_password": [" ".join(exc.messages)]})
+        user.set_password(d["new_password"])
+        user.save(update_fields=["password"])
+        update_session_auth_hash(request, user)  # stay logged in
+        cache.delete(key)
+        services.audit(user, "user.password_change", user, user.username)  # never the password
+        return Response({"detail": _("Your password was changed.")})

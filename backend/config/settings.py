@@ -139,11 +139,14 @@ else:
         }
     }
 
+# Password policy: 10+ characters, not common, not only digits, not like the username,
+# at least one letter and one digit. Used by change-password and by the admin user form.
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 10}},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+    {"NAME": "loans.password_rules.LetterAndDigitValidator"},
 ]
 
 LANGUAGE_CODE = "en"
@@ -218,6 +221,9 @@ if SECURE_HSTS_SECONDS == 0:
 if len(SECRET_KEY) >= 40:
     # Render makes a 44-character key from 256 random bits. Django wants 50 characters.
     SILENCED_SYSTEM_CHECKS.append("security.W009")
+
+# Demo bank: the client can pay in a screen that plays the bank (no real money). 0 = off (the API answers 404).
+MOCK_BANK_ENABLED = os.environ.get("MOCK_BANK_ENABLED", "1") == "1"
 
 # Bank import limits
 MAX_IMPORT_BYTES = 2 * 1024 * 1024
