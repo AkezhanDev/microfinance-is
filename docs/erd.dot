@@ -11,7 +11,7 @@ digraph ERD {
     <tr><td align="left"><b>employee_id</b> PK<br align="left"/>user_id (login)<br align="left"/>full_name<br align="left"/>role<br align="left"/></td></tr></table>>];
   products [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef6f1">
     <tr><td bgcolor="#1f6f4a"><font color="white"><b>LOAN_PRODUCTS</b></font></td></tr>
-    <tr><td align="left"><b>product_id</b> PK<br align="left"/>name (unique)<br align="left"/>rate_percent<br align="left"/>min/max amount, min/max term<br align="left"/>is_active<br align="left"/>description, early_repayment_fee_percent<br align="left"/></td></tr></table>>];
+    <tr><td align="left"><b>product_id</b> PK<br align="left"/>name (unique)<br align="left"/>rate_percent<br align="left"/>min/max amount, min/max term<br align="left"/>is_active<br align="left"/>description (en, ru, kk), early_repayment_fee_percent<br align="left"/></td></tr></table>>];
   loans [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
     <tr><td bgcolor="#1f6f4a"><font color="white"><b>LOANS</b></font></td></tr>
     <tr><td align="left"><b>loan_id</b> PK<br align="left"/>client_id FK, officer_id FK, product_id FK<br align="left"/>amount_kzt, term_months, rate_percent<br align="left"/>status, applied_at, disbursed_at<br align="left"/>score, score_notes<br align="left"/></td></tr></table>>];
@@ -20,7 +20,7 @@ digraph ERD {
     <tr><td align="left"><b>decision_id</b> PK<br align="left"/>loan_id FK, employee_id FK<br align="left"/>decision, comment, decided_at<br align="left"/><i>locked by trigger (no UPDATE/DELETE)</i><br align="left"/></td></tr></table>>];
   installments [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
     <tr><td bgcolor="#1f6f4a"><font color="white"><b>INSTALLMENTS</b></font></td></tr>
-    <tr><td align="left"><b>installment_id</b> PK<br align="left"/>loan_id FK, number<br align="left"/>due_date<br align="left"/>principal, interest, amount_due, paid<br align="left"/>status<br align="left"/></td></tr></table>>];
+    <tr><td align="left"><b>installment_id</b> PK<br align="left"/>loan_id FK, number<br align="left"/>due_date<br align="left"/>principal, interest, amount_due, paid<br align="left"/>status, was_late <i>(sticky)</i><br align="left"/></td></tr></table>>];
   payments [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="white">
     <tr><td bgcolor="#1f6f4a"><font color="white"><b>PAYMENTS</b></font></td></tr>
     <tr><td align="left"><b>payment_id</b> PK<br align="left"/>loan_id FK<br align="left"/>amount_kzt, paid_at<br align="left"/>bank_ref (unique)<br align="left"/><i>locked by trigger</i><br align="left"/></td></tr></table>>];
@@ -30,6 +30,9 @@ digraph ERD {
   changes [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef6f1">
     <tr><td bgcolor="#1f6f4a"><font color="white"><b>LOAN_CHANGES</b></font></td></tr>
     <tr><td align="left"><b>change_id</b> PK<br align="left"/>loan_id FK<br align="left"/>requested_by FK, decided_by FK<br align="left"/>old/new term, remaining_kzt, status<br align="left"/><i>check: decided_by != requested_by</i><br align="left"/></td></tr></table>>];
+  intents [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef6f1">
+    <tr><td bgcolor="#1f6f4a"><font color="white"><b>PAYMENT_INTENTS</b></font></td></tr>
+    <tr><td align="left"><b>intent_id</b> PK<br align="left"/>loan_id FK, payment_id FK<br align="left"/>kind, amount_kzt<br align="left"/>code (unique), status<br align="left"/>expires_at, paid_at<br align="left"/><i>paid row locked by trigger</i><br align="left"/></td></tr></table>>];
   audit [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef6f1">
     <tr><td bgcolor="#1f6f4a"><font color="white"><b>AUDIT_LOG</b></font></td></tr>
     <tr><td align="left"><b>log_id</b> PK<br align="left"/>user_id, action<br align="left"/>object_type, object_id<br align="left"/>detail, created_at<br align="left"/></td></tr></table>>];
@@ -48,6 +51,8 @@ digraph ERD {
   loans -> installments [label="1 : N"];
   loans -> payments [label="1 : N"];
   unmatched -> payments [label="resolved_payment", style=dashed];
+  loans -> intents [label="1 : N"];
+  intents -> payments [label="code = bank_ref", style=dashed];
   loans -> changes [label="1 : N"];
   employees -> changes [label="2 people", style=dashed];
   installments -> balances [style=dotted, label="sum"];

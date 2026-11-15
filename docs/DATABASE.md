@@ -1,25 +1,28 @@
 # Database
 
 PostgreSQL 16. The tables are created by Django migrations
-(`backend/loans/migrations/0001_initial.py`). The triggers and views are in
-`backend/loans/migrations/0002_database_rules.py`. The picture is in `docs/erd.png`.
+(`backend/loans/migrations/0001_initial.py`). The first triggers and the views are in
+`backend/loans/migrations/0002_database_rules.py`. Later migrations: `0003` product details,
+`0004` product texts in Russian and Kazakh, `0005` `installments.was_late` (with its trigger),
+`0006` the table `payment_intents` (with its trigger). The picture is in `docs/erd.png`.
 
 The database protects the main rules by itself. A bug in the Python code cannot break them.
 
-## The 10 tables
+## The 11 tables
 
 | Table | What it holds | Key columns |
 |---|---|---|
 | `clients` | People who take loans. | `client_id` PK, `iin` (unique), `full_name`, `phone`, `monthly_income_kzt`, `user_id` (optional login) |
 | `employees` | Staff and their role (loan officer, risk manager, collector, admin). | `employee_id` PK, `user_id`, `role` |
-| `loan_products` | The loan products: rate, amount and term limits, a short description and the early repayment fee. | `product_id` PK, `name` (unique), `rate_percent`, `min/max_amount_kzt`, `min/max_term_months`, `is_active`, `description`, `early_repayment_fee_percent` |
+| `loan_products` | The loan products: rate, amount and term limits, a short description (English, Russian, Kazakh) and the early repayment fee. | `product_id` PK, `name` (unique), `rate_percent`, `min/max_amount_kzt`, `min/max_term_months`, `is_active`, `description`, `description_ru`, `description_kk`, `early_repayment_fee_percent` |
 | `loans` | One row = one loan. The center of the database. | `loan_id` PK, `client_id`, `officer_id`, `product_id`, `amount_kzt`, `term_months`, `status`, `score` |
 | `loan_decisions` | Every approve or reject. Never changed. | `decision_id` PK, `loan_id`, `employee_id`, `decision` |
-| `installments` | The payment plan: one row = one monthly payment. | `installment_id` PK, `loan_id`, `number`, `due_date`, `amount_due_kzt`, `paid_kzt`, `status` |
+| `installments` | The payment plan: one row = one monthly payment. | `installment_id` PK, `loan_id`, `number`, `due_date`, `amount_due_kzt`, `paid_kzt`, `status`, `was_late` (sticky: once true, never false again) |
 | `payments` | Money that came from the bank. Never changed. | `payment_id` PK, `loan_id`, `amount_kzt`, `paid_at`, `bank_ref` (unique) |
 | `unmatched_payments` | Bank rows that could not be posted. Staff check them by hand. | `unmatched_id` PK, `bank_ref` (unique), `reason`, `status`, `resolved_payment_id` |
 | `loan_changes` | Restructuring history. The loan keeps its `loan_id`. | `change_id` PK, `loan_id`, `requested_by_id`, `decided_by_id`, `old_term_months`, `new_term_months`, `status` |
 | `audit_log` | Who did what and when. | `log_id` PK, `user_id`, `action`, `object_type`, `object_id` |
+| `payment_intents` | "I want to pay" requests of clients, confirmed in the demo bank. A confirmed request creates a normal payment with `bank_ref` = `code`. | `intent_id` PK, `loan_id`, `kind` (`installment` or `early_close`), `amount_kzt`, `code` (unique, `MB-` + 12 characters), `status` (`pending`, `paid`, `expired`, `cancelled`), `created_by_id`, `expires_at`, `paid_at`, `payment_id` |
 
 Loan status values: `applied`, `approved`, `rejected`, `disbursed`, `closed`.
 
@@ -32,13 +35,15 @@ Django also creates its own tables (`auth_user`, sessions, and so on). They are 
 | `loan_balances` | For each loan: `total_due`, `total_paid`, `balance`, `overdue_amount`, `days_past_due`. The balance is **calculated** from `installments`. It is never stored. |
 | `collector_late_list` | Disbursed loans with late money: `loan_id`, `full_name`, `phone`, `overdue_amount`, `days_past_due`. Nothing else. |
 
-## The 3 triggers
+## The 5 triggers
 
 | Trigger | Table | What it does |
 |---|---|---|
 | `trg_decisions_locked` | `loan_decisions` | Refuses every UPDATE and DELETE: "Decisions cannot be changed or deleted". |
 | `trg_no_self_decision` | `loan_decisions` | Refuses an INSERT when the employee is the officer who created the loan (maker-checker). |
 | `trg_payments_locked` | `payments` | Refuses every UPDATE and DELETE: "Payments cannot be changed or deleted". The only exception: removing the link to a deleted user account. |
+| `trg_was_late_sticky` | `installments` | Refuses an UPDATE that changes `was_late` from true to false. A late payment cannot be forgotten. |
+| `trg_intents_paid_locked` | `payment_intents` | A row with status `paid` cannot be updated or deleted. The only exception: removing the link to a deleted user account. |
 
 To reset demo data, use `TRUNCATE` (or `manage.py seed_demo --reset`). Do not use DELETE.
 
@@ -58,6 +63,10 @@ To reset demo data, use `TRUNCATE` (or `manage.py seed_demo --reset`). Do not us
 | `payments` | `CHECK amount_kzt > 0` | Payments are positive. |
 | `unmatched_payments` | `UNIQUE bank_ref` | A bad bank row is listed only once. |
 | `loan_changes` | `CHECK decided_by <> requested_by` | Restructuring needs two different people. |
+| `payment_intents` | `UNIQUE code` | A demo bank code is used for one request only. Its code is also the `bank_ref` of the payment, so a double confirm cannot pay twice. |
+| `payment_intents` | `UNIQUE (loan_id, kind) WHERE status = 'pending'` | One open request per loan and kind. |
+| `payment_intents` | `CHECK amount_kzt > 0`, `CHECK status IN (...)`, `CHECK kind IN (...)` | Real amounts and known values only. |
+| `payment_intents` | `CHECK status <> 'paid' OR payment_id IS NOT NULL` | A paid request always points to its payment. |
 
 ## Database roles
 
@@ -70,7 +79,26 @@ Both roles are `NOLOGIN`. They are for people who connect to the database direct
 | `mf_readonly` | `SELECT` on business tables and on both views. | Read `auth_user` (passwords). INSERT, UPDATE or DELETE anything. |
 
 Check them with `docker compose exec backend python manage.py db_roles --check`.
-It shows two reads that work and three that are denied.
+It shows two reads that work and five that are denied (the last two: neither role can read `payment_intents`).
+
+## Trust ladder (a constant, not a table)
+
+The levels are a constant in `backend/loans/trust.py` (`LEVELS`). The only thing the database stores for the ladder
+is `installments.was_late`. A **clean loan** is a loan with status `closed` and no installment with `was_late = true`.
+Level = the number of clean loans, at most 4. An installment with status `late` right now pauses the benefits
+(limit and discount are 0). The limit is advice only: it never blocks a loan.
+
+| Level | Name | Advisory limit (KZT) | Discount (points off the annual rate) |
+|---|---|---|---|
+| 0 | newcomer | 300 000 | 0 |
+| 1 | reliable | 600 000 | 1 |
+| 2 | trusted | 1 000 000 | 2 |
+| 3 | premium | 2 000 000 | 3 |
+| 4 | gold | 3 000 000 | 4 |
+
+The discount is used when a loan is created: `rate = max(product rate - discount, min(product rate, 1))`.
+`was_late` is set when an installment becomes late (nightly job or any payment), when money for it arrives after its due date
+(paying on the due date is on time), and when a loan is closed early while the installment was overdue.
 
 ## 5 example queries
 
