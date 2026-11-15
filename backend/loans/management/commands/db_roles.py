@@ -18,6 +18,8 @@ CHECKS = [
     ("mf_readonly", "SELECT loan_id, status, amount_kzt FROM loans LIMIT 3", True),
     ("mf_readonly", "SELECT * FROM auth_user LIMIT 1", False),
     ("mf_readonly", "UPDATE loans SET amount_kzt = 1", False),
+    ("mf_readonly", "SELECT * FROM payment_intents LIMIT 1", False),
+    ("mf_collector", "SELECT * FROM payment_intents LIMIT 1", False),
 ]
 
 

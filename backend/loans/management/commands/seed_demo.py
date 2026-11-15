@@ -12,6 +12,8 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.core.management import BaseCommand, CommandError
 from django.core.management.color import no_style
 from django.db import connection, transaction
@@ -40,13 +42,19 @@ USERS = [
 ]
 
 PRODUCTS = [
-    # name, rate, min amount, max amount, min term, max term, early repayment fee (%), description
+    # name, rate, min amount, max amount, min term, max term, early repayment fee (%), description (en, ru, kk)
     ("Express", "30.00", 50_000, 500_000, 1, 6, "0.00",
-     "Small and fast. For urgent needs, short term."),
+     ("Small and fast. For urgent needs, short term.",
+      "Небольшая и быстрая. Для срочных нужд, короткий срок.",
+      "Шағын әрі жылдам. Шұғыл қажеттілікке, қысқа мерзімге.")),
     ("Standard", "24.00", 100_000, 2_000_000, 3, 24, "1.00",
-     "Main product for a salaried client. Equal monthly payments."),
+     ("Main product for a salaried client. Equal monthly payments.",
+      "Основной продукт для клиента с зарплатой. Равные ежемесячные платежи.",
+      "Жалақысы бар клиентке арналған негізгі өнім. Тең айлық төлемдер.")),
     ("Business", "20.00", 500_000, 10_000_000, 6, 36, "2.00",
-     "Larger amount and longer term for a small business."),
+     ("Larger amount and longer term for a small business.",
+      "Большая сумма и длинный срок для малого бизнеса.",
+      "Шағын бизнеске арналған үлкен сома және ұзақ мерзім.")),
 ]
 
 CLIENTS = [
@@ -55,6 +63,8 @@ CLIENTS = [
     ("880512400456", "Marat Seitkali", "+77025557788", "Astana", 600_000),
     ("950823500789", "Dana Omarova", "+77077771122", "Shymkent", 380_000),
     ("010315600321", "Nurlan Akhmetov", "+77471239900", "Karaganda", 120_000),
+    # Client id 5: two closed loans without a late payment = trust level 2 (user client2).
+    ("920714600555", "Madina Tokova", "+77015550123", "Almaty", 500_000),
 ]
 
 
@@ -90,19 +100,30 @@ class Command(BaseCommand):
         for username, name, role in USERS:
             self.stdout.write(f"  {username:10} {role:13} {name}")
         self.stdout.write("  client1    client        Aigerim Bekova (sees only her loans)")
+        self.stdout.write("  client2    client        Madina Tokova (trust level 2: two clean closed loans)")
+        self.warn_if_weak_password()
 
     # -------------------------------------------------------------- helpers
 
+    def warn_if_weak_password(self):
+        """The demo users are created with set_password (no policy). Only warn when the policy would refuse it."""
+        try:
+            validate_password(DEMO_PASSWORD)
+        except ValidationError:
+            self.stdout.write(self.style.WARNING(
+                "Warning: the demo password is weaker than the password policy (10+ characters, a letter and a digit)."
+            ))
+
     def reset(self):
         tables = [
-            "audit_log", "unmatched_payments", "loan_changes", "payments", "installments",
+            "audit_log", "unmatched_payments", "loan_changes", "payment_intents", "payments", "installments",
             "loan_decisions", "loans", "loan_products", "clients", "employees",
         ]
         with connection.cursor() as cur:
             # TRUNCATE is used because the database blocks DELETE on decisions and payments.
             cur.execute("TRUNCATE " + ", ".join(tables) + " RESTART IDENTITY CASCADE")
         get_user_model().objects.filter(
-            username__in=[u[0] for u in USERS] + ["client1"]
+            username__in=[u[0] for u in USERS] + ["client1", "client2"]
         ).delete()
 
     def make_user(self, username, full_name):
@@ -135,7 +156,8 @@ class Command(BaseCommand):
         )
 
     def pay(self, loan, amount, day, ref, user):
-        services.post_payment(loan.pk, Decimal(amount), day, ref, user)
+        # Old payments are posted as if it were their own day, so later installments are not marked late.
+        services.post_payment(loan.pk, Decimal(amount), day, ref, user, today=day)
 
     def pay_installments(self, loan, how_many, start_ref, user):
         """Client pays the first N installments exactly on the due date."""
@@ -154,11 +176,12 @@ class Command(BaseCommand):
         collector_user = emp["collector"].user
 
         prod = {}
-        for name, rate, lo, hi, tmin, tmax, fee, text in PRODUCTS:
+        for name, rate, lo, hi, tmin, tmax, fee, (text, text_ru, text_kk) in PRODUCTS:
             prod[name] = LoanProduct.objects.create(
                 name=name, rate_percent=Decimal(rate), min_amount_kzt=lo, max_amount_kzt=hi,
                 min_term_months=tmin, max_term_months=tmax,
                 early_repayment_fee_percent=Decimal(fee), description=text,
+                description_ru=text_ru, description_kk=text_kk,
             )
 
         cl = {}
@@ -169,6 +192,8 @@ class Command(BaseCommand):
         client_user = self.make_user("client1", "Aigerim Bekova")
         cl["Aigerim Bekova"].user = client_user
         cl["Aigerim Bekova"].save(update_fields=["user"])
+        cl["Madina Tokova"].user = self.make_user("client2", "Madina Tokova")
+        cl["Madina Tokova"].save(update_fields=["user"])
 
         o1, o2, risk = emp["officer1"], emp["officer2"], emp["risk"]
 
@@ -220,6 +245,21 @@ class Command(BaseCommand):
         self.decide_at(l106, o2, "approve", timezone.now() - timedelta(days=1), "Repeat client")
         l106.status = Loan.Status.APPROVED
         l106.save(update_fields=["status"])
+
+        # --- Loans 107 and 108: Madina closed both without a late payment (trust level 2).
+        # Her payments are older than all other payments, so the payment list pages stay the same.
+        for pk, product, amount, term, disbursed_months_ago in (
+            (107, "Express", 250_000, 6, 16), (108, "Standard", 400_000, 6, 11),
+        ):
+            disb = months_back(today, disbursed_months_ago)
+            loan = self.make_loan(pk, cl["Madina Tokova"], o1, prod[product], amount, term,
+                                  (today - disb).days + 2)
+            self.decide_at(loan, o2, "approve", timezone.now() - timedelta(days=(today - disb).days + 1),
+                           "Good repayment history" if pk == 108 else "")
+            loan.status = Loan.Status.APPROVED
+            loan.save(update_fields=["status"])
+            services.disburse(pk, admin_user, on_date=disb)
+            self.pay_installments(Loan.objects.get(pk=pk), term, f"KASPI-{pk}", collector_user)
 
         # --- Bank import leftovers: two rows nobody could match.
         from loans.models import UnmatchedPayment
