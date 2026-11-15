@@ -35,6 +35,8 @@ services:
         value: "1"
       - key: TRUSTED_PROXY_HOPS
         value: "1"
+      - key: MOCK_BANK_ENABLED
+        value: "1"
       # You type these in when you create the Blueprint (they are not in git):
       - key: DATABASE_URL # Neon DIRECT string, ends with ?sslmode=require
         sync: false

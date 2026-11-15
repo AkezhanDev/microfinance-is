@@ -64,7 +64,8 @@ All passwords are `Demo12345!` (demo only, never use it for real).
 | `risk`      | Risk manager           | approves big loans and restructuring, sees reports       |
 | `collector` | Collector / Operations | bank import, unmatched payments, late-clients list       |
 | `admin`     | Admin                  | users, products and clients (CRUD), backup, audit log    |
-| `client1`   | Client                 | sees only her own loans                                  |
+| `client1`   | Client                 | Aigerim: sees only her own loans, pays and closes them in the demo bank |
+| `client2`   | Client                 | Madina: two closed loans without delay = trust level 2   |
 
 ## Team
 
@@ -76,6 +77,63 @@ All passwords are `Demo12345!` (demo only, never use it for real).
 | Nassipkali Ayaulym | 24B031965 | Testing, Analytics & Integration |
 | Shirinbek Shugyla | 24B032116 | Application & Development |
 
+## Client portal and demo bank
+
+A client (`client1`, `client2`) sees a dashboard with one card per loan. A whole card is a link to the loan page.
+The card shows the status, the amount, the balance, a progress bar (how much is paid), the next payment and,
+if needed, a red "Overdue" notice with the amount.
+
+On the loan page of an active loan the client can:
+
+- **Pay the next payment.** The amount is what is overdue plus the next installment.
+- **Close the loan early.** The page shows the payoff quote (due now, future principal, fee, interest saved, total).
+
+Both buttons open the **Demo bank** screen (marked DEMO). The client presses **Confirm payment**, then sees the result
+and a link back to the loan. **No real money moves.** The demo bank only plays the bank for the demo.
+In real life the bank file (or a callback from the bank) with the same `bank_ref` would be posted by the bank import.
+Technical points:
+
+- A request is saved in the table `payment_intents` (valid 30 minutes, code `MB-` + 12 characters).
+- Confirm checks the amount again. If it changed, or the request is too old, nothing is paid and the page says why.
+- The payment is a normal row in `payments` with `bank_ref` = the code. The code is unique, so a double click or a second confirm cannot pay twice.
+- The officer keeps the old way to close a loan early: type the real bank reference by hand.
+- Switch the demo bank off with `MOCK_BANK_ENABLED=0`. The endpoints then answer 404 and the buttons are hidden.
+
+The rules for early repayment are in `docs/REQUIREMENTS_EARLY_REPAYMENT.md`.
+
+## Trust ladder
+
+The idea of Team 55: a client who closes loans **without being late** climbs a ladder and gets a bigger advisory limit
+and a lower rate. In one sentence: *every loan that was closed with no late installment lifts you one level (up to 4).*
+
+| Level | Name | Advisory limit | Rate discount |
+|---|---|---|---|
+| 0 | Newcomer | 300 000 KZT | 0 points |
+| 1 | Reliable | 600 000 KZT | 1 point |
+| 2 | Trusted | 1 000 000 KZT | 2 points |
+| 3 | Premium | 2 000 000 KZT | 3 points |
+| 4 | Gold | 3 000 000 KZT | 4 points |
+
+- The limit is **advice**. The New loan page shows it and a warning when the amount is higher. It never blocks a loan.
+- The discount is taken off the product rate when the loan is created (never below 1%). The score note says so.
+- An overdue payment right now **pauses** the benefits until it is paid. The level stays visible.
+- The client has the page **Trust ladder**: the steps, why this level, and a what-if control ("if I close 2 more loans on time").
+  Staff see the same card on the client page.
+- The database remembers late installments in `installments.was_late`. A trigger never lets it go back to false.
+
+## Passwords and account
+
+The policy: at least 10 characters, not a common password, not only digits, not like the login,
+and at least one letter and one digit. It is used when a user changes the own password and when an admin creates or edits a user.
+The page **My account** (click the name in the top bar, or the round button with the initials on a phone) has a change-password form
+with a live checklist. The server makes the final check. A wrong current password counts like a wrong login
+(after 5 the account is blocked for 5 minutes). The demo users are made without the policy; if `DEMO_PASSWORD` is weaker, the seed only prints a warning.
+
+## Themes
+
+Light, Dark and System (the default, it follows the device live). Choose it in the top bar or on My account.
+The choice is saved in the browser (`mf_theme`). Django admin and Swagger keep their own look.
+
 ## Project structure
 
 ```
@@ -83,8 +141,10 @@ backend/                 Django project
   config/                settings, urls
   loans/models.py        10 tables + 1 view model
   loans/services.py      business logic: score, approval, disburse, payments, import, restructuring, early closing
+  loans/trust.py         trust ladder (levels, limit, discount)
+  loans/mock_bank.py     demo bank: payment requests, confirm, cancel
   loans/api/             REST API: one file per area, role checks, error shape
-  loans/migrations/      0001 tables, 0002 triggers and views
+  loans/migrations/      0001 tables, 0002 triggers and views, 0003-0006 products, was_late, payment_intents
   loans/tests/           service, database and API tests (with the role matrix)
   sql/, demo/, locale/   database roles, CSV demo files, RU and KK texts
   Dockerfile, docker/    image (gunicorn) and start script
@@ -96,7 +156,7 @@ frontend/                React app
   src/pages/             one file per page
   nginx.conf, Dockerfile build the app and serve it
 e2e/                     Playwright tests (TypeScript)
-docs/                    DATABASE.md, ARCHITECTURE.md, erd.png, screens/
+docs/                    DATABASE.md, ARCHITECTURE.md, erd.png, REQUIREMENTS_EARLY_REPAYMENT.md, TEST_CASES.md, screens/
 docker-compose.yml       db + backend + frontend
 render.yaml              Render Blueprint: API service + React static site (free hosting)
 .github/workflows/       CI: backend tests, frontend checks, end-to-end
@@ -192,6 +252,7 @@ Changing `DEMO_PASSWORD` later does not change users that already exist. Change 
 | `SECURE_COOKIES` | api | `1`: cookies only over HTTPS |
 | `BEHIND_HTTPS_PROXY` | api | `1`: trust `X-Forwarded-Proto` from the Render proxy |
 | `TRUSTED_PROXY_HOPS` | api | how many proxies we trust to find the client IP (start with `1`) |
+| `MOCK_BANK_ENABLED` | api | `1`: clients can pay in the demo bank, `0`: off (the API answers 404). Default `1` |
 | `DATABASE_URL` | api | Neon DIRECT string (keep it secret) |
 | `ALLOWED_HOSTS` | api | the API host and the static-site host |
 | `CSRF_TRUSTED_ORIGINS` | api | `https://` and the static-site host |

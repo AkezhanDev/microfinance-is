@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import type { FieldErrors } from "../api/client";
-import { useClientOptions, useCreateLoan, useProducts } from "../api/hooks";
+import { useClientOptions, useClientTrust, useCreateLoan, useProducts } from "../api/hooks";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Input, Select } from "../components/Input";
@@ -27,6 +27,9 @@ export default function LoanNewPage() {
   const [term, setTerm] = useState("");
   const [fields, setFields] = useState<FieldErrors>({});
   const chosen = products.data?.find((p) => String(p.id) === product);
+  const trust = useClientTrust(Number(client));
+  // Advice only: the server never blocks a loan because of the limit. React just shows the warning.
+  const overLimit = !!trust.data && /^\d+$/.test(amount) && Number(amount) > Number(trust.data.limit_kzt);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -60,7 +63,21 @@ export default function LoanNewPage() {
                 {chosen.description} {t("product.feeNote", { fee: chosen.early_repayment_fee_percent })}
               </p>
             )}
+            {trust.data && (
+              <p className="-mt-2 text-sm text-slate-700" data-testid="trust-line">
+                {t("trust.newLoanLine", {
+                  level: trust.data.level, name: t(`trust.levels.${trust.data.name}`),
+                  limit: formatMoney(trust.data.limit_kzt), discount: trust.data.discount_percent,
+                })}
+                {trust.data.paused && <> {t("trust.pausedStaff")}</>}
+              </p>
+            )}
             <Input label={t("loan.amount")} value={amount} onChange={(e) => setAmount(e.target.value)} error={fields.amount_kzt} inputMode="decimal" />
+            {overLimit && trust.data && (
+              <p role="status" className="-mt-2 text-sm font-medium text-amber-900" data-testid="over-limit">
+                {t("trust.overLimit", { limit: formatMoney(trust.data.limit_kzt) })}
+              </p>
+            )}
             <Input label={t("loan.term")} value={term} onChange={(e) => setTerm(e.target.value)} error={fields.term_months} inputMode="numeric" />
             <div className="flex gap-2">
               <Button type="submit" loading={create.isPending}>{t("common.save")}</Button>
