@@ -29,6 +29,27 @@ Demo users: `officer1`, `officer2`, `risk`, `collector`, `admin`, `client1` (pas
 | 19 | Early closing is refused when wrong | Wrong amount, repeated bank reference, other role, pending restructuring | Rule error or 403, loan stays active | `test_early_close.test_wrong_amount_is_refused`, `test_only_the_loan_officer_can_do_it`, `test_bank_reference_is_required_and_unique`, `test_pending_restructuring_blocks_it` |
 | 20 | Language switch EN / RU / KK | Change language, trigger an error | Error text follows the chosen language | `test_api_more.test_error_text_follows_accept_language`, `test_forbidden_text_in_three_languages` |
 
+## Early repayment tests (ER-T01 ... ER-T10)
+
+Requirements: `docs/REQUIREMENTS_EARLY_REPAYMENT.md`. File: `backend/loans/tests/test_early_repayment.py`.
+Browser test: `e2e/tests/09-early-repayment.spec.ts` (client1 pays the next payment, then closes loan 101 in the demo bank; officer1 sees it closed).
+
+| Id | Scenario | Steps | Expected result | Automated test |
+|---|---|---|---|---|
+| ER-T01 | Quote on a fresh loan | Disburse a loan today (product fee 1%) and ask for the payoff quote | Due now 0; future principal = loan amount; fee = 1% of it; saved interest = all interest of the plan | `test_er_t01_quote_on_a_fresh_loan` |
+| ER-T02 | Quote with overdue installments | Loan disbursed 70 days ago: two installments are due | Due now = both installments in full (with interest); future installments count only principal | `test_er_t02_quote_with_overdue_installments` |
+| ER-T03 | Fee by product | Quote for a 0% product, a 1.5% product (333 333 KZT) and a 2% product | 0.00; 5 000.00 (4 999.995 rounds half up); 6 000.00 | `test_er_t03_fee_by_product` |
+| ER-T04 | Wrong amount is refused | Officer sends the payoff total minus 1 KZT | Rule error 400; no payment, no audit row, installments and status unchanged | `test_er_t04_wrong_amount_is_refused_and_nothing_is_saved` |
+| ER-T05 | Bank reference is required and unique | Empty reference, spaces only, a reference that came from the bank import, then a fresh one | 400, 400, "already used", then 200 | `test_er_t05_bank_ref_is_required_and_unique` |
+| ER-T06 | Loan cannot be closed | Loan not disbursed; already closed loan; loan with a pending restructuring | Rule error 400 each time | `test_er_t06_refused_when_the_loan_cannot_be_closed` |
+| ER-T07 | Success in one transaction | Officer closes a loan with the exact total | One payment, all installments paid, future interest removed, status closed, balance 0, one audit row | `test_er_t07_success_in_one_transaction` |
+| ER-T08 | Role matrix of the officer endpoint | Risk manager, admin, collector and a client call it; then the officer | 403 for the first four (nothing saved); 200 for the officer | `test_er_t08_only_the_loan_officer_may_use_the_officer_endpoint` |
+| ER-T09 | Client pays the next payment | Client asks for a request for the own loan and for another client's loan; confirms twice | Other loan: 403. Own loan: one payment with `bank_ref` = code, second confirm gives the same result | `test_er_t09_client_pays_the_next_payment_once` |
+| ER-T10 | Client closes the loan in the demo bank | Client asks for an early close request and confirms; second case: the quote changes before the confirm; third case: demo bank switched off | Loan closed, audit text "via demo bank". Changed quote: request expired, nothing paid. Switched off: 404, buttons hidden | `test_er_t10_client_closes_the_loan_early_through_the_demo_bank`, `test_er_t10_changed_quote_expires_the_request_and_nothing_is_paid`, `test_er_t10_demo_bank_switched_off_answers_404` |
+
+More tests for the same area: `test_mock_bank.py` (23 tests: expiry, cancel, owner only, locks in the database), `test_trust.py` (24 tests: levels, pause, `was_late`, rate discount, API),
+`test_passwords.py` (password policy and change-password), `test_audit_labels.py`, `test_product_translations.py`, `test_seed_portal.py`.
+
 ## Result of the last run
 
 Backend: 162 automated tests, all passed (11 Nov 2026).

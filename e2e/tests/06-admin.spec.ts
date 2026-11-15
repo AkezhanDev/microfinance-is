@@ -15,7 +15,7 @@ test("6. admin: backup, audit log, users, products, client form", async ({ brows
   expect(data.some((r) => r.model === "loans.loan")).toBe(true);
 
   await admin.goto("/audit");
-  await expect(admin.getByRole("region", { name: "Audit log" })).toContainText("backup.download");
+  await expect(admin.getByRole("region", { name: "Audit log" })).toContainText("Backup downloaded");
 
   await admin.goto("/users");
   const users = admin.getByRole("region", { name: "Users" });
