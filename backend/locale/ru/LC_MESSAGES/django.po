@@ -21,8 +21,28 @@ msgid "You cannot delete your own account."
 msgstr "Нельзя удалить свою учётную запись."
 
 #: loans/api/auth_views.py
+msgid "Too many wrong attempts. Login is blocked for 5 minutes."
+msgstr "Слишком много неверных попыток. Вход заблокирован на 5 минут."
+
+#: loans/api/auth_views.py
+msgid "The current password is wrong."
+msgstr "Текущий пароль неверный."
+
+#: loans/api/auth_views.py
+msgid "Your password was changed."
+msgstr "Пароль изменён."
+
+#: loans/api/auth_views.py
 msgid "Wrong username or password."
 msgstr "Неверный логин или пароль."
+
+#: loans/api/auth_views.py
+msgid "The new password must be different from the current one."
+msgstr "Новый пароль должен отличаться от текущего."
+
+#: loans/api/auth_views.py
+msgid "The two new passwords are not the same."
+msgstr "Два новых пароля не совпадают."
 
 #: loans/api/errors.py
 msgid "Your session is not valid. Reload the page and try again."
@@ -68,41 +88,37 @@ msgstr "Мин. срок не может быть больше макс. сро�
 msgid "This field is required."
 msgstr "Обязательное поле."
 
-#: loans/forms.py
-msgid "Client"
-msgstr "Клиент"
+#: loans/api/trust_views.py
+msgid "Enter a number from 0 to 4."
+msgstr "Введите число от 0 до 4."
 
-#: loans/forms.py
-msgid "Product"
-msgstr "Продукт"
+#: loans/mock_bank.py
+msgid "This payment request has expired."
+msgstr "Срок этого запроса на оплату истёк."
 
-#: loans/forms.py
-msgid "Amount (KZT)"
-msgstr "Сумма (KZT)"
+#: loans/mock_bank.py
+msgid "The amount to pay has changed. Please start again."
+msgstr "Сумма к оплате изменилась. Начните заново."
 
-#: loans/forms.py
-msgid "Term (months)"
-msgstr "Срок (мес.)"
+#: loans/mock_bank.py
+msgid "Only an active loan can be paid."
+msgstr "Платить можно только по действующему кредиту."
 
-#: loans/forms.py
-msgid "Comment"
-msgstr "Комментарий"
+#: loans/mock_bank.py
+msgid "There is nothing to pay on this loan."
+msgstr "По этому кредиту платить нечего."
 
-#: loans/forms.py
-msgid "New term (months left)"
-msgstr "Новый срок (осталось мес.)"
+#: loans/mock_bank.py
+msgid "This loan has a pending restructuring request."
+msgstr "По этому кредиту есть заявка на реструктуризацию."
 
-#: loans/forms.py
-msgid "Reason"
-msgstr "Причина"
+#: loans/mock_bank.py
+msgid "This payment request was cancelled."
+msgstr "Этот запрос на оплату отменён."
 
-#: loans/forms.py
-msgid "Bank file (CSV)"
-msgstr "Банковский файл (CSV)"
-
-#: loans/forms.py
-msgid "Loan number"
-msgstr "Номер кредита"
+#: loans/mock_bank.py
+msgid "This payment request is already paid."
+msgstr "Этот запрос на оплату уже оплачен."
 
 #: loans/models.py
 msgid "IIN must have exactly 12 digits."
@@ -149,10 +165,6 @@ msgid "Rate per year (%)"
 msgstr "Ставка в год (%)"
 
 #: loans/models.py
-msgid "Rate per year (%%)"
-msgstr "Ставка в год (%%)"
-
-#: loans/models.py
 msgid "Min amount (KZT)"
 msgstr "Мин. сумма (KZT)"
 
@@ -171,6 +183,30 @@ msgstr "Макс. срок (мес.)"
 #: loans/models.py
 msgid "Active"
 msgstr "Активен"
+
+#: loans/models.py
+msgid "Description"
+msgstr "Описание"
+
+#: loans/models.py
+msgid "Description (Russian)"
+msgstr "Описание (русский)"
+
+#: loans/models.py
+msgid "Description (Kazakh)"
+msgstr "Описание (казахский)"
+
+#: loans/models.py
+msgid "Early repayment fee (%)"
+msgstr "Комиссия за досрочное погашение (%)"
+
+#: loans/models.py
+msgid "Amount (KZT)"
+msgstr "Сумма (KZT)"
+
+#: loans/models.py
+msgid "Term (months)"
+msgstr "Срок (мес.)"
 
 #: loans/models.py
 msgid "Status"
@@ -193,6 +229,10 @@ msgid "Score explanation"
 msgstr "Пояснение к оценке"
 
 #: loans/models.py
+msgid "Comment"
+msgstr "Комментарий"
+
+#: loans/models.py
 msgid "Due date"
 msgstr "Срок платежа"
 
@@ -213,6 +253,10 @@ msgid "Bank reference"
 msgstr "Номер в банке"
 
 #: loans/models.py
+msgid "Reason"
+msgstr "Причина"
+
+#: loans/models.py
 msgid "Loan officer"
 msgstr "Кредитный инспектор"
 
@@ -227,6 +271,10 @@ msgstr "Взыскатель / Операции"
 #: loans/models.py
 msgid "Admin"
 msgstr "Администратор"
+
+#: loans/models.py
+msgid "Client"
+msgstr "Клиент"
 
 #: loans/models.py
 msgid "Approved"
@@ -276,6 +324,34 @@ msgstr "Решено"
 msgid "Dismissed"
 msgstr "Отклонено"
 
+#: loans/models.py
+msgid "Next payment"
+msgstr "Следующий платёж"
+
+#: loans/models.py
+msgid "Close the loan early"
+msgstr "Закрыть кредит досрочно"
+
+#: loans/models.py
+msgid "Expired"
+msgstr "Истёк"
+
+#: loans/models.py
+msgid "Cancelled"
+msgstr "Отменён"
+
+#: loans/password_rules.py
+msgid "Your password must contain at least one letter and one digit."
+msgstr "Пароль должен содержать хотя бы одну букву и одну цифру."
+
+#: loans/password_rules.py
+msgid "The password must contain at least one letter."
+msgstr "Пароль должен содержать хотя бы одну букву."
+
+#: loans/password_rules.py
+msgid "The password must contain at least one digit."
+msgstr "Пароль должен содержать хотя бы одну цифру."
+
 #: loans/services.py
 msgid "Date is not valid (use YYYY-MM-DD)"
 msgstr "Дата неверная (формат ГГГГ-ММ-ДД)"
@@ -301,6 +377,22 @@ msgid "File is too big (limit 2 MB)."
 msgstr "Файл слишком большой (лимит 2 МБ)."
 
 #: loans/services.py
+msgid "Only a loan officer can close a loan early."
+msgstr "Только кредитный специалист может закрыть кредит досрочно."
+
+#: loans/services.py
+msgid "Bank reference is required."
+msgstr "Нужен номер в банке."
+
+#: loans/services.py
+msgid "Only an active loan can be closed early."
+msgstr "Досрочно можно закрыть только действующий кредит."
+
+#: loans/services.py
+msgid "This bank reference is already used."
+msgstr "Этот номер в банке уже использован."
+
+#: loans/services.py
 msgid "Only a loan officer can ask for a restructuring."
 msgstr "Просить о реструктуризации может только кредитный инспектор."
 
@@ -313,32 +405,44 @@ msgid "Only a risk manager can decide on a restructuring."
 msgstr "Решение по реструктуризации принимает только риск-менеджер."
 
 #: loans/services.py
-msgid "Monthly income is not filled in: -%(points)s"
-msgstr "Месячный доход не заполнен: -%(points)s"
+msgid "Monthly income is not filled in: -%(points)s points"
+msgstr "Месячный доход не заполнен: -%(points)s баллов"
 
 #: loans/services.py
-msgid "Monthly payment is %(pct)s%% of income (ok): 0"
-msgstr "Ежемесячный платёж: %(pct)s%% от дохода (нормально): 0"
+msgid "Monthly payment is %(pct)s%% of income (ok, 0 points lost)"
+msgstr ""
+"Ежемесячный платёж: %(pct)s%% от дохода (нормально, потеряно 0 баллов)"
 
 #: loans/services.py
-msgid "Monthly payment is %(pct)s%% of income (over 20%%): -%(points)s"
-msgstr "Ежемесячный платёж: %(pct)s%% от дохода (больше 20%%): -%(points)s"
+msgid "Monthly payment is %(pct)s%% of income (over 20%%): -%(points)s points"
+msgstr ""
+"Ежемесячный платёж: %(pct)s%% от дохода (больше 20%%): -%(points)s баллов"
 
 #: loans/services.py
-msgid "Monthly payment is %(pct)s%% of income (over 35%%): -%(points)s"
-msgstr "Ежемесячный платёж: %(pct)s%% от дохода (больше 35%%): -%(points)s"
+msgid "Monthly payment is %(pct)s%% of income (over 35%%): -%(points)s points"
+msgstr ""
+"Ежемесячный платёж: %(pct)s%% от дохода (больше 35%%): -%(points)s баллов"
 
 #: loans/services.py
-msgid "Monthly payment is %(pct)s%% of income (over 50%%): -%(points)s"
-msgstr "Ежемесячный платёж: %(pct)s%% от дохода (больше 50%%): -%(points)s"
+msgid "Monthly payment is %(pct)s%% of income (over 50%%): -%(points)s points"
+msgstr ""
+"Ежемесячный платёж: %(pct)s%% от дохода (больше 50%%): -%(points)s баллов"
 
 #: loans/services.py
-msgid "%(count)s late payment(s) in the history: -%(points)s"
-msgstr "Просроченных платежей в истории: %(count)s: -%(points)s"
+msgid "%(count)s late payment(s) in the history: -%(points)s points"
+msgstr "Просроченных платежей в истории: %(count)s: -%(points)s баллов"
 
 #: loans/services.py
-msgid "%(count)s active loans already: -%(points)s"
-msgstr "Уже есть активных кредитов: %(count)s: -%(points)s"
+msgid "%(count)s active loans already: -%(points)s points"
+msgstr "Уже есть активных кредитов: %(count)s: -%(points)s баллов"
+
+#: loans/services.py
+msgid ""
+"Trust ladder level %(level)s: the rate is %(discount)s points lower than the"
+" product rate."
+msgstr ""
+"Уровень лестницы доверия %(level)s: ставка ниже ставки продукта на "
+"%(discount)s п.п."
 
 #: loans/services.py
 msgid "Amount for this product must be from %(min)s to %(max)s KZT."
@@ -401,6 +505,10 @@ msgid "Loan not found."
 msgstr "Кредит не найден."
 
 #: loans/services.py
+msgid "The amount must be exactly %(total)s KZT."
+msgstr "Сумма должна быть ровно %(total)s KZT."
+
+#: loans/services.py
 msgid "Only an active loan can be restructured."
 msgstr "Реструктуризировать можно только активный кредит."
 
@@ -432,664 +540,64 @@ msgstr "Не указан номер кредита"
 msgid "Loan not found"
 msgstr "Кредит не найден"
 
-#: loans/views.py
-msgid "Client was added."
-msgstr "Клиент добавлен."
+#: loans/trust.py
+msgid "Newcomer"
+msgstr "Новичок"
 
-#: loans/views.py
-msgid "New client"
-msgstr "Новый клиент"
+#: loans/trust.py
+msgid "Reliable"
+msgstr "Надёжный"
 
-#: loans/views.py
-msgid "New loan application"
-msgstr "Новая заявка на кредит"
+#: loans/trust.py
+msgid "Trusted"
+msgstr "Проверенный"
 
-#: loans/views.py
-msgid "Your decision was saved."
-msgstr "Ваше решение сохранено."
+#: loans/trust.py
+msgid "Premium"
+msgstr "Премиум"
 
-#: loans/views.py
-msgid "Loan was disbursed. The payment plan is ready."
-msgstr "Кредит выдан. График платежей готов."
+#: loans/trust.py
+msgid "Gold"
+msgstr "Золотой"
 
-#: loans/views.py
-msgid "Request was sent to the risk manager."
-msgstr "Запрос отправлен риск-менеджеру."
+#: loans/trust.py
+msgid "You closed %(count)s loan(s) without being late."
+msgstr "Закрыто кредитов без просрочек: %(count)s."
 
-#: loans/views.py
-msgid "Enter a loan number."
-msgstr "Введите номер кредита."
-
-#: loans/views.py
-msgid "Row was dismissed."
-msgstr "Строка отклонена."
-
-#: loans/views.py
-msgid "Application was created."
-msgstr "Заявка создана."
-
-#: loans/views.py
-msgid "Restructuring was approved."
-msgstr "Реструктуризация одобрена."
-
-#: loans/views.py
-msgid "Request was rejected."
-msgstr "Запрос отклонён."
-
-#: loans/views.py
-msgid "File was processed."
-msgstr "Файл обработан."
-
-#: loans/views.py
-msgid "Payment was posted to the loan."
-msgstr "Платёж проведён по кредиту."
-
-#: loans/templates/403.html
-msgid "Back to the dashboard"
-msgstr "Назад на главную"
-
-#: loans/templates/404.html
-msgid "This page or record does not exist."
-msgstr "Такой страницы или записи нет."
-
-#: loans/templates/loans/_loan_table.html
-msgid "Balance"
-msgstr "Остаток"
-
-#: loans/templates/loans/_loan_table.html
-msgid "Days late"
-msgstr "Дней просрочки"
-
-#: loans/templates/loans/_loan_table.html
-msgid "Nothing found."
-msgstr "Ничего не найдено."
-
-#: loans/templates/loans/_pager.html
-msgid "Previous"
-msgstr "Назад"
-
-#: loans/templates/loans/_pager.html
-msgid "Next"
-msgstr "Вперёд"
-
-#: loans/templates/loans/audit_log.html
-msgid "Audit log"
-msgstr "Журнал действий"
-
-#: loans/templates/loans/audit_log.html
-msgid "Who did what and when. The log is only for reading."
-msgstr "Кто, что и когда сделал. Журнал только для чтения."
-
-#: loans/templates/loans/audit_log.html
-msgid "Time"
-msgstr "Время"
-
-#: loans/templates/loans/audit_log.html
-msgid "User"
-msgstr "Пользователь"
-
-#: loans/templates/loans/audit_log.html
-msgid "Action"
-msgstr "Действие"
-
-#: loans/templates/loans/audit_log.html
-msgid "Object"
-msgstr "Объект"
-
-#: loans/templates/loans/audit_log.html
-msgid "Details"
-msgstr "Детали"
-
-#: loans/templates/loans/audit_log.html
-msgid "Nothing yet."
-msgstr "Пока ничего."
-
-#: loans/templates/loans/backup.html
-msgid "Backup"
-msgstr "Резервная копия"
-
-#: loans/templates/loans/backup.html
-msgid "Offline data backup"
-msgstr "Офлайн-резервная копия данных"
-
-#: loans/templates/loans/backup.html
-msgid "Download a backup"
-msgstr "Скачать резервную копию"
-
-#: loans/templates/loans/backup.html
+#: loans/trust.py
 msgid ""
-"One JSON file with users, clients, loans, decisions, installments, payments "
-"and the audit log. Keep it on a safe disk."
+"Level %(level)s of %(max)s (%(name)s): advisory limit %(limit)s KZT, rate "
+"%(discount)s points lower."
 msgstr ""
-"Один JSON-файл: пользователи, клиенты, кредиты, решения, графики, платежи и "
-"журнал. Храните его на надёжном диске."
+"Уровень %(level)s из %(max)s (%(name)s): рекомендуемый лимит %(limit)s KZT, "
+"ставка ниже на %(discount)s п.п."
 
-#: loans/templates/loans/backup.html
-msgid "Download JSON backup"
-msgstr "Скачать JSON-копию"
-
-#: loans/templates/loans/backup.html
-msgid "Restore"
-msgstr "Восстановление"
-
-#: loans/templates/loans/backup.html
+#: loans/trust.py
 msgid ""
-"Restore is a server command, not a button. This keeps it away from daily "
-"work."
+"You have an overdue payment. Your benefits are paused until you pay it."
 msgstr ""
-"Восстановление — это команда на сервере, а не кнопка. Так её не нажмут "
-"случайно."
+"У вас есть просроченный платёж. Преимущества приостановлены, пока вы его не "
+"оплатите."
 
-#: loans/templates/loans/backup.html
-msgid "Last actions"
-msgstr "Последние действия"
+#: loans/trust.py
+msgid "You are at the top level."
+msgstr "Вы на самом высоком уровне."
 
-#: loans/templates/loans/backup.html
-msgid "Open the full audit log"
-msgstr "Открыть весь журнал"
+#: loans/trust.py
+msgid "%(count)s closed loan(s) had a late payment and do not count."
+msgstr "Закрытых кредитов с просрочкой (не учитываются): %(count)s."
 
-#: loans/templates/loans/base.html
-msgid "Microfinance IS"
-msgstr "Микрофинансовая ИС"
-
-#: loans/templates/loans/base.html
-msgid "Dashboard"
-msgstr "Главная"
-
-#: loans/templates/loans/base.html
-msgid "Clients"
-msgstr "Клиенты"
-
-#: loans/templates/loans/base.html
-msgid "Loans"
-msgstr "Кредиты"
-
-#: loans/templates/loans/base.html
-msgid "Payments"
-msgstr "Платежи"
-
-#: loans/templates/loans/base.html
-msgid "Bank import"
-msgstr "Импорт из банка"
-
-#: loans/templates/loans/base.html
-msgid "Unmatched"
-msgstr "Нераспознанные"
-
-#: loans/templates/loans/base.html
-msgid "Late clients"
-msgstr "Клиенты с просрочкой"
-
-#: loans/templates/loans/base.html
-msgid "Search"
-msgstr "Поиск"
-
-#: loans/templates/loans/base.html
-msgid "Reports"
-msgstr "Отчёты"
-
-#: loans/templates/loans/base.html
-msgid "Users & CRUD"
-msgstr "Пользователи и справочники"
-
-#: loans/templates/loans/base.html
-msgid "Log out"
-msgstr "Выйти"
-
-#: loans/templates/loans/client_list.html
-msgid "Name, IIN or phone"
-msgstr "Имя, ИИН или телефон"
-
-#: loans/templates/loans/collections.html
+#: loans/trust.py
 msgid ""
-"Only name, phone and the late amount. This is the list for the collector."
-msgstr "Только имя, телефон и сумма просрочки. Это список для взыскателя."
-
-#: loans/templates/loans/collections.html
-msgid "Download CSV"
-msgstr "Скачать CSV"
-
-#: loans/templates/loans/collections.html
-msgid "Min days late"
-msgstr "Мин. дней просрочки"
-
-#: loans/templates/loans/collections.html
-msgid "Filter"
-msgstr "Фильтр"
-
-#: loans/templates/loans/collections.html
-msgid "Loan"
-msgstr "Кредит"
-
-#: loans/templates/loans/collections.html
-msgid "Overdue amount (KZT)"
-msgstr "Просроченная сумма (KZT)"
-
-#: loans/templates/loans/collections.html
-msgid "No late payments."
-msgstr "Просрочек нет."
-
-#: loans/templates/loans/dashboard.html
-msgid "Active loans"
-msgstr "Активные кредиты"
-
-#: loans/templates/loans/dashboard.html
-msgid "Money still owed (KZT)"
-msgstr "Остаток долга (KZT)"
-
-#: loans/templates/loans/dashboard.html
-msgid "loans more than 30 days late"
-msgstr "кредиты с просрочкой больше 30 дней"
-
-#: loans/templates/loans/dashboard.html
-msgid "My loans"
-msgstr "Мои кредиты"
-
-#: loans/templates/loans/dashboard.html
-msgid "months"
-msgstr "мес."
-
-#: loans/templates/loans/dashboard.html
-msgid "days late"
-msgstr "дн. просрочки"
-
-#: loans/templates/loans/dashboard.html
-msgid "You have no loans yet."
-msgstr "У вас пока нет кредитов."
-
-#: loans/templates/loans/dashboard.html
-msgid "Waiting for your decision"
-msgstr "Ждут вашего решения"
-
-#: loans/templates/loans/dashboard.html
-msgid "Nothing is waiting."
-msgstr "Ничего не ждёт."
-
-#: loans/templates/loans/dashboard.html
-msgid "Approved, ready to disburse"
-msgstr "Одобрены, готовы к выдаче"
-
-#: loans/templates/loans/dashboard.html
-msgid "Nothing to disburse."
-msgstr "Выдавать нечего."
-
-#: loans/templates/loans/dashboard.html
-msgid "Restructuring requests"
-msgstr "Запросы на реструктуризацию"
-
-#: loans/templates/loans/dashboard.html
-msgid "No requests."
-msgstr "Запросов нет."
-
-#: loans/templates/loans/dashboard.html
-msgid "See all"
-msgstr "Показать все"
-
-#: loans/templates/loans/dashboard.html
-msgid "loan"
-msgstr "кредит"
-
-#: loans/templates/loans/dashboard.html
-msgid "days"
-msgstr "дн."
-
-#: loans/templates/loans/dashboard.html
-msgid "Unmatched bank payments"
-msgstr "Нераспознанные банковские платежи"
-
-#: loans/templates/loans/dashboard.html
-msgid "rows need a manual check."
-msgstr "строк нужно проверить вручную."
-
-#: loans/templates/loans/dashboard.html
-msgid "Open the list"
-msgstr "Открыть список"
-
-#: loans/templates/loans/dashboard.html
-msgid "My latest applications"
-msgstr "Мои последние заявки"
-
-#: loans/templates/loans/dashboard.html
-msgid "Latest actions"
-msgstr "Последние действия"
-
-#: loans/templates/loans/form.html
-msgid "Save"
-msgstr "Сохранить"
-
-#: loans/templates/loans/form.html
-msgid "Cancel"
-msgstr "Отмена"
-
-#: loans/templates/loans/form.html
-msgid "Loan products"
-msgstr "Кредитные продукты"
-
-#: loans/templates/loans/form.html
-msgid "The rate comes from the product. You do not type it."
-msgstr "Ставка берётся из продукта. Вводить её не нужно."
-
-#: loans/templates/loans/loan_detail.html
-msgid "Disburse the loan"
-msgstr "Выдать кредит"
-
-#: loans/templates/loans/loan_detail.html
-msgid "Loan terms"
-msgstr "Условия кредита"
-
-#: loans/templates/loans/loan_detail.html
-msgid "Balance (calculated by the database)"
-msgstr "Остаток (считает база данных)"
-
-#: loans/templates/loans/loan_detail.html
-msgid "Total to pay"
-msgstr "Всего к оплате"
-
-#: loans/templates/loans/loan_detail.html
-msgid "low risk"
-msgstr "низкий риск"
-
-#: loans/templates/loans/loan_detail.html
-msgid "medium risk"
-msgstr "средний риск"
-
-#: loans/templates/loans/loan_detail.html
-msgid "high risk"
-msgstr "высокий риск"
-
-#: loans/templates/loans/loan_detail.html
-msgid "Approval"
-msgstr "Одобрение"
-
-#: loans/templates/loans/loan_detail.html
-msgid "Approvals"
-msgstr "Одобрений"
-
-#: loans/templates/loans/loan_detail.html
-msgid "Over 1 000 000 KZT: two approvers, one of them the Risk manager."
-msgstr "Больше 1 000 000 KZT: два одобряющих, один из них риск-менеджер."
-
-#: loans/templates/loans/loan_detail.html
-msgid "Risk manager approval is still missing"
-msgstr "Одобрения риск-менеджера ещё нет"
-
-#: loans/templates/loans/loan_detail.html
-msgid "No decisions yet."
-msgstr "Решений пока нет."
-
-#: loans/templates/loans/loan_detail.html
-msgid ""
-"You created this loan. Another employee must decide (maker-checker rule)."
+"If you close %(extra)s more loan(s) on time you reach level %(level)s "
+"(%(name)s)."
 msgstr ""
-"Вы создали этот кредит. Решение должен принять другой сотрудник (правило "
-"maker-checker)."
+"Если закроете ещё кредитов вовремя: %(extra)s, вы достигнете уровня "
+"%(level)s (%(name)s)."
 
-#: loans/templates/loans/loan_detail.html
-msgid "Restructuring request"
-msgstr "Запрос на реструктуризацию"
-
-#: loans/templates/loans/loan_detail.html
-msgid "months left"
-msgstr "мес. осталось"
-
-#: loans/templates/loans/loan_detail.html
-msgid "debt"
-msgstr "долг"
-
-#: loans/templates/loans/loan_detail.html
-msgid "Payment plan"
-msgstr "График платежей"
-
-#: loans/templates/loans/loan_detail.html
-msgid "Principal"
-msgstr "Основной долг"
-
-#: loans/templates/loans/loan_detail.html
-msgid "Interest"
-msgstr "Проценты"
-
-#: loans/templates/loans/loan_detail.html
-msgid "Restructuring"
-msgstr "Реструктуризация"
-
-#: loans/templates/loans/loan_detail.html
+#: loans/trust.py
 msgid ""
-"The loan keeps its number. Open installments are replaced by new ones. A "
-"risk manager must approve."
+"To reach level %(level)s (%(name)s) close 1 more loan without being late."
 msgstr ""
-"Номер кредита не меняется. Неоплаченные платежи заменяются новыми. Нужно "
-"одобрение риск-менеджера."
-
-#: loans/templates/loans/loan_detail.html
-msgid "Send request"
-msgstr "Отправить запрос"
-
-#: loans/templates/loans/loan_detail.html
-msgid "Restructuring history"
-msgstr "История реструктуризации"
-
-#: loans/templates/loans/loan_detail.html
-msgid "Date"
-msgstr "Дата"
-
-#: loans/templates/loans/loan_detail.html
-msgid "Requested by"
-msgstr "Запросил"
-
-#: loans/templates/loans/loan_detail.html
-msgid "Decided by"
-msgstr "Решил"
-
-#: loans/templates/loans/loan_detail.html
-msgid "Months left"
-msgstr "Осталось мес."
-
-#: loans/templates/loans/loan_detail.html
-msgid "Debt"
-msgstr "Долг"
-
-#: loans/templates/loans/loan_list.html
-msgid "Loan number or client name"
-msgstr "Номер кредита или имя клиента"
-
-#: loans/templates/loans/loan_list.html
-msgid "All statuses"
-msgstr "Все статусы"
-
-#: loans/templates/loans/payment_import.html
-msgid "Import"
-msgstr "Импортировать"
-
-#: loans/templates/loans/payment_import.html
-msgid "File format"
-msgstr "Формат файла"
-
-#: loans/templates/loans/payment_import.html
-msgid ""
-"The same bank reference is never saved twice. You can import the same file "
-"again safely."
-msgstr ""
-"Один и тот же номер банка не сохраняется дважды. Один файл можно загрузить "
-"повторно без риска."
-
-#: loans/templates/loans/payment_import.html
-msgid ""
-"Rows with a problem (no loan, bad amount, future date) go to the Unmatched "
-"list."
-msgstr ""
-"Строки с проблемой (нет кредита, плохая сумма, дата в будущем) попадают в "
-"список нераспознанных."
-
-#: loans/templates/loans/payment_import.html
-msgid "Result"
-msgstr "Результат"
-
-#: loans/templates/loans/payment_import.html
-msgid "Posted"
-msgstr "Проведено"
-
-#: loans/templates/loans/payment_import.html
-msgid "Duplicates skipped"
-msgstr "Дублей пропущено"
-
-#: loans/templates/loans/payment_import.html
-msgid "Sent to Unmatched"
-msgstr "Отправлено в нераспознанные"
-
-#: loans/templates/loans/payment_import.html
-msgid "Invalid rows"
-msgstr "Неверных строк"
-
-#: loans/templates/loans/payment_import.html
-msgid "Line"
-msgstr "Строка"
-
-#: loans/templates/loans/payment_import.html
-msgid "Outcome"
-msgstr "Итог"
-
-#: loans/templates/loans/payment_import.html
-msgid "posted"
-msgstr "проведено"
-
-#: loans/templates/loans/payment_import.html
-msgid "duplicate"
-msgstr "дубль"
-
-#: loans/templates/loans/payment_import.html
-msgid "unmatched"
-msgstr "не распознано"
-
-#: loans/templates/loans/payment_import.html
-msgid "invalid"
-msgstr "ошибка"
-
-#: loans/templates/loans/payment_import.html
-msgid "Open the Unmatched list"
-msgstr "Открыть список нераспознанных"
-
-#: loans/templates/loans/payment_list.html
-msgid ""
-"Payments come only from the bank import. They cannot be edited or deleted."
-msgstr ""
-"Платежи приходят только из банковского импорта. Их нельзя менять или "
-"удалять."
-
-#: loans/templates/loans/payment_list.html
-msgid "Bank reference or loan number"
-msgstr "Номер в банке или номер кредита"
-
-#: loans/templates/loans/reports.html
-msgid "Numbers are calculated by the database from installments and payments."
-msgstr "Цифры считает база данных по графикам и платежам."
-
-#: loans/templates/loans/reports.html
-msgid "Late loans"
-msgstr "Просроченные кредиты"
-
-#: loans/templates/loans/reports.html
-msgid "Loans by status"
-msgstr "Кредиты по статусам"
-
-#: loans/templates/loans/reports.html
-msgid "No data yet."
-msgstr "Данных пока нет."
-
-#: loans/templates/loans/reports.html
-msgid "Loans by officer"
-msgstr "Кредиты по инспекторам"
-
-#: loans/templates/loans/reports.html
-msgid "Officer"
-msgstr "Инспектор"
-
-#: loans/templates/loans/reports.html
-msgid "Late loans by officer"
-msgstr "Просроченные кредиты по инспекторам"
-
-#: loans/templates/loans/search.html
-msgid "One search over clients, loans and payments."
-msgstr "Один поиск по клиентам, кредитам и платежам."
-
-#: loans/templates/loans/search.html
-msgid "Name, IIN, phone, loan number or bank reference"
-msgstr "Имя, ИИН, телефон, номер кредита или номер в банке"
-
-#: loans/templates/loans/unmatched_list.html
-msgid ""
-"Money came, but the system could not post it. A person checks each row, then"
-" posts it to a loan or dismisses it."
-msgstr ""
-"Деньги пришли, но система не смогла их провести. Человек проверяет каждую "
-"строку и проводит её по кредиту или отклоняет."
-
-#: loans/templates/loans/unmatched_list.html
-msgid "All"
-msgstr "Все"
-
-#: loans/templates/loans/unmatched_list.html
-msgid "Amount"
-msgstr "Сумма"
-
-#: loans/templates/loans/unmatched_list.html
-msgid "Loan #"
-msgstr "Кредит №"
-
-#: loans/templates/loans/unmatched_list.html
-msgid "Post"
-msgstr "Провести"
-
-#: loans/templates/loans/unmatched_list.html
-msgid "Note"
-msgstr "Заметка"
-
-#: loans/templates/loans/unmatched_list.html
-msgid "Dismiss"
-msgstr "Отклонить"
-
-#: loans/templates/loans/unmatched_list.html
-msgid "Nothing to check."
-msgstr "Проверять нечего."
-
-#: loans/templates/registration/login.html
-msgid "Log in"
-msgstr "Войти"
-
-#: loans/templates/registration/login.html
-msgid "Use the account that your administrator gave you."
-msgstr "Используйте учётную запись, которую выдал администратор."
-
-#: loans/templates/registration/login.html
-msgid "Username"
-msgstr "Логин"
-
-#: loans/templates/registration/login.html
-msgid "Password"
-msgstr "Пароль"
-
-msgid "Too many wrong attempts. Login is blocked for 5 minutes."
-msgstr "Слишком много неверных попыток. Вход заблокирован на 5 минут."
-
-msgid "Description"
-msgstr "Описание"
-
-msgid "Early repayment fee (%)"
-msgstr "Комиссия за досрочное погашение (%)"
-
-msgid "Only a loan officer can close a loan early."
-msgstr "Только кредитный специалист может закрыть кредит досрочно."
-
-msgid "Bank reference is required."
-msgstr "Нужен номер в банке."
-
-msgid "Only an active loan can be closed early."
-msgstr "Досрочно можно закрыть только действующий кредит."
-
-msgid "This loan has a pending restructuring request."
-msgstr "По этому кредиту есть заявка на реструктуризацию."
-
-msgid "This bank reference is already used."
-msgstr "Этот номер в банке уже использован."
-
-msgid "The amount must be exactly %(total)s KZT."
-msgstr "Сумма должна быть ровно %(total)s KZT."
+"Чтобы достичь уровня %(level)s (%(name)s), закройте ещё один кредит без "
+"просрочек."

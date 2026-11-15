@@ -42,19 +42,19 @@ class ScoringTests(TestCase):
         client = make_client(income=1_000_000)
         score, notes = services.score_application(client, Decimal("100000"), 12, Decimal("24"))
         self.assertEqual(score, 100)
-        self.assertIn("(ok)", services.explain_notes(notes)[0])
+        self.assertIn("(ok, 0 points lost)", services.explain_notes(notes)[0])
 
     def test_heavy_payment_loses_points_and_explains(self):
         client = make_client(income=100_000)
         score, notes = services.score_application(client, Decimal("1000000"), 12, Decimal("24"))
         self.assertEqual(score, 60)
-        self.assertIn("(over 50%): -40", services.explain_notes(notes)[0])
+        self.assertIn("(over 50%): -40 points", services.explain_notes(notes)[0])
 
     def test_no_income(self):
         client = make_client(income=0)
         score, notes = services.score_application(client, Decimal("100000"), 12, Decimal("24"))
         self.assertEqual(score, 70)
-        self.assertEqual(services.explain_notes(notes), ["Monthly income is not filled in: -30"])
+        self.assertEqual(services.explain_notes(notes), ["Monthly income is not filled in: -30 points"])
 
     def test_risk_band(self):
         self.assertEqual(services.risk_band(90), "low")

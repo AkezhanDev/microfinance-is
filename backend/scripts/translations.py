@@ -100,23 +100,29 @@ T = {
         "Решение по реструктуризации принимает только риск-менеджер.",
         "Қайта құрылымдау бойынша шешімді тек тәуекел менеджері қабылдайды.",
     ),
-    "Monthly income is not filled in: -%(points)s": (
-        "Месячный доход не заполнен: -%(points)s", "Айлық табыс толтырылмаған: -%(points)s"),
-    "Monthly payment is %(pct)s%% of income (ok): 0": (
-        "Ежемесячный платёж: %(pct)s%% от дохода (нормально): 0", "Айлық төлем табыстың %(pct)s%% (қалыпты): 0"),
-    "Monthly payment is %(pct)s%% of income (over 20%%): -%(points)s": (
-        "Ежемесячный платёж: %(pct)s%% от дохода (больше 20%%): -%(points)s",
-        "Айлық төлем табыстың %(pct)s%% (20%%-дан көп): -%(points)s"),
-    "Monthly payment is %(pct)s%% of income (over 35%%): -%(points)s": (
-        "Ежемесячный платёж: %(pct)s%% от дохода (больше 35%%): -%(points)s",
-        "Айлық төлем табыстың %(pct)s%% (35%%-дан көп): -%(points)s"),
-    "Monthly payment is %(pct)s%% of income (over 50%%): -%(points)s": (
-        "Ежемесячный платёж: %(pct)s%% от дохода (больше 50%%): -%(points)s",
-        "Айлық төлем табыстың %(pct)s%% (50%%-дан көп): -%(points)s"),
-    "%(count)s late payment(s) in the history: -%(points)s": (
-        "Просроченных платежей в истории: %(count)s: -%(points)s", "Тарихтағы кешіккен төлемдер: %(count)s: -%(points)s"),
-    "%(count)s active loans already: -%(points)s": (
-        "Уже есть активных кредитов: %(count)s: -%(points)s", "Белсенді несиелер бар: %(count)s: -%(points)s"),
+    "Monthly income is not filled in: -%(points)s points": (
+        "Месячный доход не заполнен: -%(points)s баллов", "Айлық табыс толтырылмаған: -%(points)s ұпай"),
+    "Monthly payment is %(pct)s%% of income (ok, 0 points lost)": (
+        "Ежемесячный платёж: %(pct)s%% от дохода (нормально, потеряно 0 баллов)",
+        "Айлық төлем табыстың %(pct)s%% (қалыпты, 0 ұпай жоғалды)"),
+    "Monthly payment is %(pct)s%% of income (over 20%%): -%(points)s points": (
+        "Ежемесячный платёж: %(pct)s%% от дохода (больше 20%%): -%(points)s баллов",
+        "Айлық төлем табыстың %(pct)s%% (20%%-дан көп): -%(points)s ұпай"),
+    "Monthly payment is %(pct)s%% of income (over 35%%): -%(points)s points": (
+        "Ежемесячный платёж: %(pct)s%% от дохода (больше 35%%): -%(points)s баллов",
+        "Айлық төлем табыстың %(pct)s%% (35%%-дан көп): -%(points)s ұпай"),
+    "Monthly payment is %(pct)s%% of income (over 50%%): -%(points)s points": (
+        "Ежемесячный платёж: %(pct)s%% от дохода (больше 50%%): -%(points)s баллов",
+        "Айлық төлем табыстың %(pct)s%% (50%%-дан көп): -%(points)s ұпай"),
+    "%(count)s late payment(s) in the history: -%(points)s points": (
+        "Просроченных платежей в истории: %(count)s: -%(points)s баллов",
+        "Тарихтағы кешіккен төлемдер: %(count)s: -%(points)s ұпай"),
+    "%(count)s active loans already: -%(points)s points": (
+        "Уже есть активных кредитов: %(count)s: -%(points)s баллов",
+        "Белсенді несиелер бар: %(count)s: -%(points)s ұпай"),
+    "Trust ladder level %(level)s: the rate is %(discount)s points lower than the product rate.": (
+        "Уровень лестницы доверия %(level)s: ставка ниже ставки продукта на %(discount)s п.п.",
+        "Сенім сатысының %(level)s деңгейі: мөлшерлеме өнім мөлшерлемесінен %(discount)s п.т. төмен."),
     "Amount for this product must be from %(min)s to %(max)s KZT.": (
         "Сумма для этого продукта: от %(min)s до %(max)s KZT.", "Бұл өнім үшін сома: %(min)s – %(max)s KZT."),
     "Term for this product must be from %(min)s to %(max)s months.": (
@@ -356,3 +362,8 @@ T = {
         "Мин. срок не может быть больше макс. срока.", "Ең аз мерзім ең ұзақ мерзімнен үлкен болмауы керек."),
     "This field is required.": ("Обязательное поле.", "Міндетті өріс."),
 }
+
+# Texts added for the client portal, trust ladder, demo bank and passwords live in the next file.
+from translations_portal import T_PORTAL  # noqa: E402
+
+T.update(T_PORTAL)

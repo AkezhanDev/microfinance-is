@@ -14,11 +14,12 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from django.conf import settings
 from django.core.management import call_command
 from django.db import transaction
-from django.db.models import F, Sum
+from django.db.models import F, Q, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 
+from . import trust
 from .models import (
     TWO_APPROVER_LIMIT,
     AuditLog,
@@ -111,17 +112,22 @@ def annuity_schedule(amount, annual_rate, term, start):
 # only when a page is shown. This way every user reads it in their own language.
 def _score_line(code, *args):
     texts = {
-        "no_income": lambda p: _("Monthly income is not filled in: -%(points)s") % {"points": p},
-        "ratio_ok": lambda pct, p: _("Monthly payment is %(pct)s%% of income (ok): 0") % {"pct": pct},
-        "ratio_20": lambda pct, p: _("Monthly payment is %(pct)s%% of income (over 20%%): -%(points)s")
+        "no_income": lambda p: _("Monthly income is not filled in: -%(points)s points") % {"points": p},
+        "ratio_ok": lambda pct, p: _("Monthly payment is %(pct)s%% of income (ok, 0 points lost)") % {"pct": pct},
+        "ratio_20": lambda pct, p: _("Monthly payment is %(pct)s%% of income (over 20%%): -%(points)s points")
         % {"pct": pct, "points": p},
-        "ratio_35": lambda pct, p: _("Monthly payment is %(pct)s%% of income (over 35%%): -%(points)s")
+        "ratio_35": lambda pct, p: _("Monthly payment is %(pct)s%% of income (over 35%%): -%(points)s points")
         % {"pct": pct, "points": p},
-        "ratio_50": lambda pct, p: _("Monthly payment is %(pct)s%% of income (over 50%%): -%(points)s")
+        "ratio_50": lambda pct, p: _("Monthly payment is %(pct)s%% of income (over 50%%): -%(points)s points")
         % {"pct": pct, "points": p},
-        "late": lambda n, p: _("%(count)s late payment(s) in the history: -%(points)s")
+        "late": lambda n, p: _("%(count)s late payment(s) in the history: -%(points)s points")
         % {"count": n, "points": p},
-        "active": lambda n, p: _("%(count)s active loans already: -%(points)s") % {"count": n, "points": p},
+        "active": lambda n, p: _("%(count)s active loans already: -%(points)s points")
+        % {"count": n, "points": p},
+        # Trust ladder: only a note (0 points), the discount is in the rate. Args: level, discount, points.
+        "trust": lambda level, discount, p: _(
+            "Trust ladder level %(level)s: the rate is %(discount)s points lower than the product rate."
+        ) % {"level": level, "discount": discount},
     }
     return texts[code](*args)
 
@@ -201,14 +207,19 @@ def create_loan(client, officer, product, amount, term):
             % {"min": product.min_term_months, "max": product.max_term_months}
         )
     with transaction.atomic():
-        score, notes = score_application(client, amount, term, product.rate_percent)
+        # Trust ladder: a client with clean closed loans gets a lower rate (see loans/trust.py).
+        trust_now = trust.trust_summary(client)
+        rate = trust.discounted_rate(product.rate_percent, trust_now["discount_percent"])
+        score, notes = score_application(client, amount, term, rate)
+        if trust_now["effective_level"] > 0:  # old scores keep their text: no note for level 0
+            notes += f"\ntrust|{trust_now['effective_level']}|{trust_now['discount_percent']}|0"
         loan = Loan.objects.create(
             client=client,
             officer=officer,
             product=product,
             amount_kzt=amount,
             term_months=term,
-            rate_percent=product.rate_percent,
+            rate_percent=rate,
             score=score,
             score_notes=notes,
         )
@@ -253,7 +264,11 @@ def decide(loan_id, employee, decision, comment=""):
             if state["have"] >= state["need"] and not state["missing_risk"]:
                 loan.status = Loan.Status.APPROVED
         loan.save(update_fields=["status"])
-        audit(employee.user, f"loan.{decision}", loan, f"now {loan.status}")
+        # Two plain action codes (a test checks that every code has a label in the React app).
+        if decision == LoanDecision.Decision.APPROVE:
+            audit(employee.user, "loan.approve", loan, f"now {loan.status}")
+        else:
+            audit(employee.user, "loan.reject", loan, f"now {loan.status}")
     return loan
 
 
@@ -333,13 +348,19 @@ def refresh_installment_statuses(today=None, loan=None):
     S = Installment.Status
     qs.filter(paid_kzt__gte=F("amount_due_kzt")).exclude(status=S.PAID).update(status=S.PAID)
     not_paid = qs.filter(paid_kzt__lt=F("amount_due_kzt"))
-    not_paid.filter(due_date__lt=today).exclude(status=S.LATE).update(status=S.LATE)
+    # was_late is sticky: it is set here and never cleared (the database trigger forbids it).
+    not_paid.filter(due_date__lt=today).filter(~Q(status=S.LATE) | Q(was_late=False)).update(
+        status=S.LATE, was_late=True
+    )
     not_paid.filter(due_date__gte=today).exclude(status=S.PENDING).update(status=S.PENDING)
     return qs.filter(status=S.LATE).count()
 
 
-def _allocate(loan, amount):
-    """Oldest installment first (payment allocation)."""
+def _allocate(loan, amount, paid_at, today=None):
+    """Oldest installment first (payment allocation).
+
+    Money that arrives after the due date marks the installment as was_late. Paying on the due date is on time.
+    """
     left = Decimal(amount)
     installments = (
         loan.installments.select_for_update()
@@ -352,18 +373,25 @@ def _allocate(loan, amount):
             continue
         take = min(owed, left)
         inst.paid_kzt += take
-        inst.save(update_fields=["paid_kzt"])
+        fields = ["paid_kzt"]
+        if paid_at > inst.due_date:
+            inst.was_late = True
+            fields.append("was_late")
+        inst.save(update_fields=fields)
         left -= take
         if left <= 0:
             break
-    refresh_installment_statuses(loan=loan)
+    refresh_installment_statuses(today=today, loan=loan)
     if not loan.installments.filter(paid_kzt__lt=F("amount_due_kzt")).exists():
         loan.status = Loan.Status.CLOSED
         loan.save(update_fields=["status"])
 
 
-def post_payment(loan_id, amount, paid_at, bank_ref, user=None):
-    """Save one real payment and apply it to the payment plan, in one transaction."""
+def post_payment(loan_id, amount, paid_at, bank_ref, user=None, today=None):
+    """Save one real payment and apply it to the payment plan, in one transaction.
+
+    `today` is only for the demo data: old payments are posted as if it were their own day.
+    """
     amount = money(amount)
     if amount <= 0:
         raise ServiceError(_("Amount must be more than zero."))
@@ -383,7 +411,7 @@ def post_payment(loan_id, amount, paid_at, bank_ref, user=None):
         payment = Payment.objects.create(
             loan=loan, amount_kzt=amount, paid_at=paid_at, bank_ref=bank_ref, posted_by=user
         )
-        _allocate(loan, amount)
+        _allocate(loan, amount, paid_at, today)
         audit(user, "payment.post", payment, f"loan {loan.pk}, {amount} KZT")
     return payment
 
@@ -597,33 +625,42 @@ def close_early(loan_id, employee, amount, paid_at, bank_ref):
         raise ServiceError(_("Payment date is in the future."))
     with transaction.atomic():
         loan = Loan.objects.select_for_update().select_related("product").get(pk=loan_id)
-        if loan.status != Loan.Status.DISBURSED:
-            raise ServiceError(_("Only an active loan can be closed early."))
-        if loan.changes.filter(status=LoanChange.Status.PENDING).exists():
-            raise ServiceError(_("This loan has a pending restructuring request."))
-        if Payment.objects.filter(bank_ref=bank_ref).exists():
-            raise ServiceError(_("This bank reference is already used."))
-        quote = payoff_quote(loan, paid_at)
-        if amount != quote["total_kzt"]:
-            raise ServiceError(
-                _("The amount must be exactly %(total)s KZT.") % {"total": quote["total_kzt"]}
-            )
-        payment = Payment.objects.create(
-            loan=loan, amount_kzt=amount, paid_at=paid_at, bank_ref=bank_ref, posted_by=employee.user
-        )
-        for inst in loan.installments.select_for_update().exclude(status=Installment.Status.RESTRUCTURED):
-            if inst.due_date <= paid_at:
-                inst.paid_kzt = inst.amount_due_kzt
-            else:
-                inst.paid_kzt = max(inst.paid_kzt, inst.principal_kzt)
-                inst.amount_due_kzt = inst.paid_kzt
-                inst.interest_kzt = inst.amount_due_kzt - inst.principal_kzt
-            inst.status = Installment.Status.PAID
-            inst.save(update_fields=["paid_kzt", "amount_due_kzt", "interest_kzt", "status"])
-        loan.status = Loan.Status.CLOSED
-        loan.save(update_fields=["status"])
-        audit(employee.user, "loan.close_early", loan,
-              f"paid {amount} KZT, fee {quote['fee_kzt']}, interest saved {quote['saved_interest_kzt']}")
+        return _close_early_locked(loan, amount, paid_at, bank_ref, employee.user)
+
+
+def _close_early_locked(loan, amount, paid_at, bank_ref, user, note=""):
+    """The work of closing a loan early. No role check: the caller decides who may do it.
+
+    The caller must already be inside transaction.atomic() with the loan row locked.
+    Used by the loan officer (close_early) and by the demo bank (confirm of an early_close request).
+    """
+    if loan.status != Loan.Status.DISBURSED:
+        raise ServiceError(_("Only an active loan can be closed early."))
+    if loan.changes.filter(status=LoanChange.Status.PENDING).exists():
+        raise ServiceError(_("This loan has a pending restructuring request."))
+    if Payment.objects.filter(bank_ref=bank_ref).exists():
+        raise ServiceError(_("This bank reference is already used."))
+    quote = payoff_quote(loan, paid_at)
+    if amount != quote["total_kzt"]:
+        raise ServiceError(_("The amount must be exactly %(total)s KZT.") % {"total": quote["total_kzt"]})
+    payment = Payment.objects.create(
+        loan=loan, amount_kzt=amount, paid_at=paid_at, bank_ref=bank_ref, posted_by=user
+    )
+    for inst in loan.installments.select_for_update().exclude(status=Installment.Status.RESTRUCTURED):
+        if inst.due_date <= paid_at:
+            if inst.due_date < paid_at and inst.paid_kzt < inst.amount_due_kzt:
+                inst.was_late = True  # it was already overdue when the money came
+            inst.paid_kzt = inst.amount_due_kzt
+        else:
+            inst.paid_kzt = max(inst.paid_kzt, inst.principal_kzt)
+            inst.amount_due_kzt = inst.paid_kzt
+            inst.interest_kzt = inst.amount_due_kzt - inst.principal_kzt
+        inst.status = Installment.Status.PAID
+        inst.save(update_fields=["paid_kzt", "amount_due_kzt", "interest_kzt", "status", "was_late"])
+    loan.status = Loan.Status.CLOSED
+    loan.save(update_fields=["status"])
+    audit(user, "loan.close_early", loan,
+          f"paid {amount} KZT, fee {quote['fee_kzt']}, interest saved {quote['saved_interest_kzt']}{note}")
     return payment
 
 
