@@ -22,7 +22,7 @@ export interface AiSuggestion {
 }
 export interface AiBatch {
   suggestions: Record<string, AiSuggestion>;
-  stopped: "" | "budget" | "time";
+  stopped: "" | "budget" | "time" | "limit";
 }
 export interface AiRun {
   run_id: number;

@@ -122,6 +122,7 @@
     "installment": "Payment {{n}}",
     "progressLabel": "Principal paid: {{paid}} of {{total}} KZT ({{percent}}%)",
     "fallback": "The same numbers are in the payment plan table below.",
+    "keys": "Use the left and right arrow keys to move between payments.",
     "empty": "There is no schedule yet."
   },
   "ai": {
@@ -141,10 +142,11 @@
     "checked": "What the agent checked",
     "noTools": "No tools were used. This text comes from fixed templates.",
     "applied": "The payment was posted to loan {{loan}}.",
-    "batchDone": "{{count}} rows were checked.",
+    "batchDone": "Rows checked: {{count}}.",
     "batchNone": "Nothing new to check.",
     "stopped": "The daily AI budget is used. The rest were not checked.",
-    "stoppedTime": "{{count}} rows were checked. Press the button again for the rest.",
+    "stoppedTime": "Rows checked: {{count}}. Press the button again for the rest.",
+    "stoppedLimit": "The hourly limit of AI calls is reached. Rows checked: {{count}}. Try again later.",
     "action": {
       "post_to_loan": "Post to the loan",
       "needs_human": "A person must decide",
@@ -168,7 +170,16 @@
       "bad_output": "The AI answer could not be used. Template text is shown.",
       "unverified_text": "Some AI text was removed because it could not be verified.",
       "language": "AI is not switched on for this language yet. Template text is shown.",
-      "mode_off": "The AI helper is switched off. Template text is shown."
+      "mode_off": "The AI helper is switched off. Template text is shown.",
+      "injection": "The bank text looks like an instruction, so only the fixed rules were used."
+    },
+    "tool": {
+      "find_clients": "Searched clients by the name in the text",
+      "get_loan": "Looked at the loan",
+      "get_unpaid_installments": "Looked at the unpaid installments",
+      "get_payoff_quote": "Looked at the payoff amount",
+      "find_similar_payments": "Looked for similar payments",
+      "unknown": "Asked for something that does not exist"
     },
     "log": {
       "title": "AI run log (last 30)",
@@ -347,7 +358,7 @@
       }
     },
     "stateShort": {
-      "applied": "Under review · {{have}} of {{need}} approvals",
+      "applied": "Under review · approvals: {{have}} of {{need}}",
       "approved": "Approved · waiting for disbursement",
       "rejected": "Not approved"
     },

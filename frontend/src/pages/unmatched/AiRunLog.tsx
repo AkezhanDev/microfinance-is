@@ -27,7 +27,10 @@ export function AiRunLog() {
               {runs.data.map((run) => (
                 <Tr key={run.run_id}>
                   <Td>{formatDateTime(run.created_at)}</Td><Td>{run.user ?? "-"}</Td><Td mono>{run.bank_ref}</Td>
-                  <Td title={run.error || undefined}>{t(`ai.source.${run.mode}`)}{run.provider ? ` · ${run.provider}` : ""}{run.fallback_reason ? ` (${run.fallback_reason})` : ""}</Td>
+                  <Td title={run.error || undefined}>
+                    {t(`ai.source.${run.mode}`)}{run.provider ? ` · ${run.provider}` : ""}
+                    {run.fallback_reason && <span className="block text-xs text-slate-600">{t(`ai.fallback.${run.fallback_reason}`, { defaultValue: run.fallback_reason })}</span>}
+                  </Td>
                   <Td>{t(`ai.action.${run.rule_action}`)}</Td>
                   <Td>{t(`ai.action.${run.action}`)}{run.loan_id !== null ? ` #${run.loan_id}` : ""}</Td>
                   <Td num>{run.tokens}</Td><Td num>{run.latency_ms}</Td>

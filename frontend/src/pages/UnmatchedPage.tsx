@@ -81,6 +81,7 @@ export default function UnmatchedPage() {
       const count = Object.keys(result.suggestions).length;
       if (result.stopped === "budget") showToast("info", t("ai.stopped"));
       else if (result.stopped === "time") showToast("info", t("ai.stoppedTime", { count }));
+      else if (result.stopped === "limit") showToast("info", t("ai.stoppedLimit", { count }));
       else showToast(count ? "success" : "info", count ? t("ai.batchDone", { count }) : t("ai.batchNone"));
     } catch {
       /* the error (for example 429) is shown as a toast */
