@@ -9,6 +9,7 @@ from . import dashboard_views as d
 from . import loan_views as lv
 from . import mock_bank_views as mb
 from . import payment_views as p
+from . import reconcile_views as rc
 from . import report_views as r
 from . import trust_views as t
 
@@ -40,6 +41,9 @@ urlpatterns = [
     path("payments/unmatched/", p.UnmatchedListView.as_view()),
     path("payments/unmatched/<int:pk>/resolve/", p.UnmatchedResolveView.as_view()),
     path("payments/unmatched/<int:pk>/dismiss/", p.UnmatchedDismissView.as_view()),
+    path("payments/unmatched/<int:pk>/ai-suggest/", rc.AiSuggestView.as_view()),
+    path("payments/unmatched/ai-suggest-batch/", rc.AiSuggestBatchView.as_view()),
+    path("ai-runs/", rc.AiRunsView.as_view()),
     path("collections/", r.CollectionsView.as_view()),
     path("collections/export.csv", r.CollectionsCsvView.as_view()),
     path("search/", r.SearchView.as_view()),

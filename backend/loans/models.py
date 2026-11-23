@@ -297,6 +297,8 @@ class UnmatchedPayment(models.Model):
         _("Status"), max_length=10, choices=Status.choices, default=Status.OPEN
     )
     note = models.CharField(max_length=300, blank=True)
+    # The bank "purpose of payment" (free text from the optional CSV column). Untrusted: it is data, never instructions.
+    description = models.CharField(max_length=300, blank=True, default="")
     created_at = models.DateTimeField(default=timezone.now)
     resolved_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
@@ -420,6 +422,54 @@ class AuditLog(models.Model):
     class Meta:
         db_table = "audit_log"
         ordering = ["-created_at", "-log_id"]
+
+
+class AiReconcileRun(models.Model):
+    """AI_RECONCILE_RUNS: one suggestion for one unmatched bank row (template or model).
+
+    A run only suggests. It never changes payments, installments, loans or the unmatched row.
+    Prompts, answers and keys are not stored: only the tool names, times, token counts and the result.
+    """
+
+    class Mode(models.TextChoices):
+        STUB = "stub", _("Template")
+        LIVE = "live", _("AI")
+
+    run_id = models.AutoField(primary_key=True)
+    unmatched = models.ForeignKey(UnmatchedPayment, on_delete=models.PROTECT, related_name="ai_runs")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
+    )
+    created_at = models.DateTimeField(default=timezone.now)
+    language = models.CharField(max_length=2)
+    input_hash = models.CharField(max_length=64)
+    mode = models.CharField(max_length=4, choices=Mode.choices)
+    fallback_reason = models.CharField(max_length=20, blank=True)
+    provider = models.CharField(max_length=30, blank=True)
+    model = models.CharField(max_length=60, blank=True)
+    prompt_tokens = models.IntegerField(default=0)
+    completion_tokens = models.IntegerField(default=0)
+    latency_ms = models.IntegerField(default=0)
+    rule_action = models.CharField(max_length=20)
+    rule_confidence = models.CharField(max_length=6)
+    action = models.CharField(max_length=20)
+    loan_id = models.IntegerField(null=True, blank=True)  # a plain number on purpose: no link to the loans table
+    confidence = models.CharField(max_length=6)
+    steps = models.JSONField(default=list)
+    result = models.JSONField(default=dict)
+    error = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        db_table = "ai_reconcile_runs"
+        ordering = ["-created_at", "-run_id"]
+        indexes = [models.Index(fields=["unmatched", "input_hash"], name="ai_run_unmatched_hash")]
+        constraints = [
+            models.CheckConstraint(condition=Q(mode__in=["stub", "live"]), name="ai_run_mode_values"),
+            models.CheckConstraint(
+                condition=Q(prompt_tokens__gte=0, completion_tokens__gte=0, latency_ms__gte=0),
+                name="ai_run_numbers_not_negative",
+            ),
+        ]
 
 
 class LoanBalance(models.Model):

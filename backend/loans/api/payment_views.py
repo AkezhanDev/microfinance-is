@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from .. import services
 from ..models import Payment, Role, UnmatchedPayment
 from ..permissions import get_role
+from ..reconcile import service as reconcile
 from . import present
 from .helpers import paginate, text_param
 from .permissions import BANK_ROLES, STAFF_OR_COLLECTOR
@@ -51,7 +52,11 @@ class UnmatchedListView(APIView):
         items = UnmatchedPayment.objects.select_related("resolved_payment")
         if request.query_params.get("show", "open") == "open":
             items = items.filter(status=UnmatchedPayment.Status.OPEN)
-        return Response(paginate(request, items, lambda rows: [present.unmatched(u) for u in rows]))
+        def shape(rows):
+            found = reconcile.latest_results(u.pk for u in rows)  # the last AI suggestion of each row, in one query
+            return [present.unmatched(u, found.get(u.pk)) for u in rows]
+
+        return Response(paginate(request, items, shape))
 
 
 class UnmatchedResolveView(APIView):

@@ -121,9 +121,11 @@ def payment(p, with_client=True):
             "client_name": p.loan.client.full_name if with_client else None, "amount_kzt": m(p.amount_kzt)}
 
 
-def unmatched(u):
+def unmatched(u, suggestion=None):
+    """`suggestion` is the last saved AI suggestion of the row (or None)."""
     return {"id": u.pk, "bank_ref": u.bank_ref, "raw_loan_ref": u.raw_loan_ref, "raw_amount": u.raw_amount,
             "raw_date": u.raw_date, "reason": translated(u.reason), "status": u.status, "note": u.note,
+            "description": u.description, "suggestion": suggestion,
             "posted_to_loan": u.resolved_payment.loan_id if u.resolved_payment_id else None}
 
 

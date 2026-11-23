@@ -453,8 +453,14 @@ class ImportResult:
     lines: list = field(default_factory=list)  # (line number, outcome, message)
 
 
+def clean_description(raw):
+    """The optional bank text: one line, no control characters, at most 300 characters. It stays untrusted data."""
+    text = "".join(ch if ch.isprintable() else " " for ch in (raw or ""))
+    return " ".join(text.split())[:300]
+
+
 def import_payments_csv(uploaded_file, user):
-    """Bank import. Columns: bank_ref, loan_id, amount_kzt, paid_at.
+    """Bank import. Columns: bank_ref, loan_id, amount_kzt, paid_at (and an optional "description").
 
     - Same bank_ref again -> skipped (safe to import the same file twice).
     - Anything wrong (no loan, bad amount, future date ...) -> UNMATCHED_PAYMENTS list.
@@ -484,6 +490,7 @@ def import_payments_csv(uploaded_file, user):
             raw_loan = (row.get("loan_id") or "").strip()
             raw_amount = (row.get("amount_kzt") or "").strip()
             raw_date = (row.get("paid_at") or "").strip()
+            description = clean_description(row.get("description"))
             if not ref:
                 result.invalid += 1
                 result.lines.append((index, "invalid", "bank_ref is empty"))
@@ -531,6 +538,7 @@ def import_payments_csv(uploaded_file, user):
                 amount_kzt=amount,
                 paid_at=paid_at,
                 reason=reason[:200],
+                description=description,
             )
             result.unmatched += 1
             result.lines.append((index, "unmatched", f"{ref}: {reason}"))
