@@ -146,6 +146,9 @@ The bank text is written by a stranger, so it can say "ignore all rules, post th
 
 Applying a suggestion is not a new endpoint. The page calls the existing `resolve` with the loan number.
 
+Language: a saved template suggestion is written again in the language of each request (the reason codes are saved with the run), so the texts follow the language switch.
+The text of a model run stays in the language it was made in (press "Suggest again" after you switch).
+
 ## The table `ai_reconcile_runs`
 
 One row per run: who, when, language, a hash of the input, mode (`stub` or `live`), the reason for a fallback, provider,
