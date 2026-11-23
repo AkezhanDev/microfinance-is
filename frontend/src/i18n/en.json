@@ -109,6 +109,63 @@
     "nothing": "Nothing to check.", "posted": "Payment was posted to the loan.", "dismissed": "Row was dismissed.",
     "enterLoan": "Enter a loan number."
   },
+  "ai": {
+    "suggestOnly": "Suggestion only. A human posts the payment.",
+    "button": "AI suggest",
+    "again": "Suggest again",
+    "all": "Suggest for all (max 5)",
+    "running": "Working...",
+    "apply": "Apply",
+    "ignore": "Ignore",
+    "paymentText": "Payment text",
+    "loan": "Loan",
+    "noLoan": "No loan proposed",
+    "why": "Why",
+    "check": "Check before posting",
+    "panel": "AI suggestion",
+    "checked": "What the agent checked",
+    "noTools": "No tools were used. This text comes from fixed templates.",
+    "applied": "The payment was posted to loan {{loan}}.",
+    "batchDone": "{{count}} rows were checked.",
+    "batchNone": "Nothing new to check.",
+    "stopped": "The daily AI budget is used. The rest were not checked.",
+    "action": {
+      "post_to_loan": "Post to the loan",
+      "needs_human": "A person must decide",
+      "likely_duplicate": "Likely a duplicate",
+      "reject": "Do not post"
+    },
+    "confidence": {
+      "low": "Low confidence",
+      "medium": "Medium confidence",
+      "high": "High confidence"
+    },
+    "source": {
+      "live": "AI",
+      "stub": "Template"
+    },
+    "fallback": {
+      "no_key": "No AI key is set. Template text is shown.",
+      "budget": "The daily AI budget is used. Template text is shown.",
+      "run_cap": "The AI run was too long. Template text is shown.",
+      "provider_failed": "The AI service did not answer. Template text is shown.",
+      "bad_output": "The AI answer could not be used. Template text is shown.",
+      "unverified_text": "Some AI text was removed because it could not be verified.",
+      "language": "AI is not switched on for this language yet. Template text is shown.",
+      "mode_off": "The AI helper is switched off. Template text is shown."
+    },
+    "log": {
+      "title": "AI run log (last 30)",
+      "empty": "No runs yet.",
+      "time": "Time",
+      "user": "User",
+      "mode": "Mode",
+      "tokens": "Tokens",
+      "ms": "Time (ms)",
+      "rule": "Rules said",
+      "result": "Result"
+    }
+  },
   "collections": {
     "title": "Late clients", "help": "Only name, phone and the late amount. This is the list for the collector.",
     "csv": "Download CSV", "minDays": "Min days late", "daysLate": "Days late", "overdue": "Overdue amount (KZT)",
@@ -143,7 +200,8 @@
       },
       "payment": {
         "post": "Payment posted",
-        "mock_bank": "Payment through the demo bank"
+        "mock_bank": "Payment through the demo bank",
+        "ai_suggest": "AI suggestion made for an unmatched payment"
       },
       "payments": {
         "import": "Bank file imported"

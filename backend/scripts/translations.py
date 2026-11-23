@@ -367,3 +367,8 @@ T = {
 from translations_portal import T_PORTAL  # noqa: E402
 
 T.update(T_PORTAL)
+
+# Texts of the bank reconciliation helper live in the third file.
+from translations_reconcile import T_RECONCILE  # noqa: E402
+
+T.update(T_RECONCILE)

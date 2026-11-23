@@ -341,6 +341,14 @@ msgstr "Мерзімі өтті"
 msgid "Cancelled"
 msgstr "Бас тартылды"
 
+#: loans/models.py
+msgid "Template"
+msgstr "Үлгі"
+
+#: loans/models.py
+msgid "AI"
+msgstr "ЖИ"
+
 #: loans/password_rules.py
 msgid "Your password must contain at least one letter and one digit."
 msgstr "Құпиясөзде кемінде бір әріп пен бір сан болуы керек."
@@ -352,6 +360,114 @@ msgstr "Құпиясөзде кемінде бір әріп болуы кере�
 #: loans/password_rules.py
 msgid "The password must contain at least one digit."
 msgstr "Құпиясөзде кемінде бір сан болуы керек."
+
+#: loans/reconcile/memo.py
+msgid "The bank row names loan %(loan)s."
+msgstr "Банк жолында %(loan)s несиесі көрсетілген."
+
+#: loans/reconcile/memo.py
+msgid "The loan number in the bank row looks like a typo of loan %(loan)s."
+msgstr "Банк жолындағы несие нөмірі %(loan)s нөміріндегі қате болуы мүмкін."
+
+#: loans/reconcile/memo.py
+msgid "The payment text names loan %(loan)s."
+msgstr "Төлем мәтінінде %(loan)s несиесі көрсетілген."
+
+#: loans/reconcile/memo.py
+msgid "The name in the payment text matches the client of loan %(loan)s."
+msgstr "Төлем мәтініндегі аты %(loan)s несиесінің клиентімен сәйкес келеді."
+
+#: loans/reconcile/memo.py
+msgid "This client has one active loan: %(loan)s."
+msgstr "Бұл клиенттің бір белсенді несиесі бар: %(loan)s."
+
+#: loans/reconcile/memo.py
+msgid "The amount fits the balance of loan %(loan)s."
+msgstr "Сома %(loan)s несиесінің қалдығынан аспайды."
+
+#: loans/reconcile/memo.py
+msgid "The amount equals an unpaid installment of loan %(loan)s."
+msgstr "Сома %(loan)s несиесінің төленбеген жарнасына тең."
+
+#: loans/reconcile/memo.py
+msgid "The amount equals the payoff of loan %(loan)s."
+msgstr "Сома %(loan)s несиесін толық өтеу сомасына тең."
+
+#: loans/reconcile/memo.py
+msgid "The amount does not equal an unpaid installment."
+msgstr "Сома төленбеген жарнаға тең емес."
+
+#: loans/reconcile/memo.py
+msgid "A payment of the same amount was posted to the loan within 3 days."
+msgstr "Осы несиеге 3 күн ішінде дәл осындай сомада төлем өткізілген."
+
+#: loans/reconcile/memo.py
+msgid "The amount is bigger than the balance of loan %(loan)s."
+msgstr "Сома %(loan)s несиесінің қалдығынан көп."
+
+#: loans/reconcile/memo.py
+msgid "Loan %(loan)s is not active yet, so it cannot take a payment now."
+msgstr "%(loan)s несиесі әлі белсенді емес, қазір төлем қабылдай алмайды."
+
+#: loans/reconcile/memo.py
+msgid "Loan %(loan)s is closed or rejected and cannot take a payment."
+msgstr ""
+"%(loan)s несиесі жабылған немесе қабылданбаған, төлем қабылдай алмайды."
+
+#: loans/reconcile/memo.py
+msgid "Several clients or loans fit this text. A person must choose."
+msgstr ""
+"Бұл мәтінге бірнеше клиент немесе несие сәйкес келеді. Таңдауды адам жасауы "
+"керек."
+
+#: loans/reconcile/memo.py
+msgid "No client or loan could be found from this row."
+msgstr "Бұл жол бойынша клиент немесе несие табылмады."
+
+#: loans/reconcile/memo.py
+msgid "The client has no active loan."
+msgstr "Клиентте белсенді несие жоқ."
+
+#: loans/reconcile/memo.py
+msgid "The loan number and the name in the text point to different clients."
+msgstr "Несие нөмірі мен мәтіндегі аты әртүрлі клиенттерді көрсетеді."
+
+#: loans/reconcile/memo.py
+msgid ""
+"The payment text looks like an instruction. It was read as plain text only."
+msgstr "Төлем мәтіні нұсқауға ұқсайды. Ол тек қарапайым мәтін ретінде оқылды."
+
+#: loans/reconcile/memo.py
+msgid "The amount or the date of the row cannot be read."
+msgstr "Жолдың сомасын немесе күнін оқу мүмкін емес."
+
+#: loans/reconcile/memo.py
+msgid "The payment date is in the future."
+msgstr "Төлем күні болашақта."
+
+#: loans/reconcile/memo.py
+msgid ""
+"The checks did not confirm the choice of the model. A person must choose."
+msgstr "Тексерулер модельдің таңдауын растамады. Таңдауды адам жасауы керек."
+
+#: loans/reconcile/memo.py
+msgid ""
+"The model and the rules point to different loans. A person must choose."
+msgstr ""
+"Модель мен ережелер әртүрлі несиелерді көрсетеді. Таңдауды адам жасауы "
+"керек."
+
+#: loans/reconcile/memo.py
+msgid "A detail written by the model could not be verified and was removed."
+msgstr "Модель жазған бір мәлімет тексеруден өтпей, жойылды."
+
+#: loans/reconcile/service.py
+msgid "This row is already closed."
+msgstr "Бұл жол бұрын жабылған."
+
+#: loans/reconcile/service.py
+msgid "Too many AI suggestions. Try again in a while."
+msgstr "ИИ кеңестері тым көп. Сәл кейін қайталап көріңіз."
 
 #: loans/services.py
 msgid "Date is not valid (use YYYY-MM-DD)"
@@ -488,10 +604,6 @@ msgstr "CSV-де мына бағандар болуы керек: %(cols)s."
 #: loans/services.py
 msgid "Date is in the future"
 msgstr "Күн болашақта"
-
-#: loans/services.py
-msgid "This row is already closed."
-msgstr "Бұл жол бұрын жабылған."
 
 #: loans/services.py
 msgid "Amount or date is not valid. Dismiss this row instead."

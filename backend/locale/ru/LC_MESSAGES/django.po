@@ -340,6 +340,14 @@ msgstr "Истёк"
 msgid "Cancelled"
 msgstr "Отменён"
 
+#: loans/models.py
+msgid "Template"
+msgstr "Шаблон"
+
+#: loans/models.py
+msgid "AI"
+msgstr "ИИ"
+
 #: loans/password_rules.py
 msgid "Your password must contain at least one letter and one digit."
 msgstr "Пароль должен содержать хотя бы одну букву и одну цифру."
@@ -351,6 +359,114 @@ msgstr "Пароль должен содержать хотя бы одну бу
 #: loans/password_rules.py
 msgid "The password must contain at least one digit."
 msgstr "Пароль должен содержать хотя бы одну цифру."
+
+#: loans/reconcile/memo.py
+msgid "The bank row names loan %(loan)s."
+msgstr "В банковской строке указан кредит %(loan)s."
+
+#: loans/reconcile/memo.py
+msgid "The loan number in the bank row looks like a typo of loan %(loan)s."
+msgstr ""
+"Номер кредита в банковской строке похож на опечатку в номере %(loan)s."
+
+#: loans/reconcile/memo.py
+msgid "The payment text names loan %(loan)s."
+msgstr "В тексте платежа указан кредит %(loan)s."
+
+#: loans/reconcile/memo.py
+msgid "The name in the payment text matches the client of loan %(loan)s."
+msgstr "Имя в тексте платежа совпадает с клиентом кредита %(loan)s."
+
+#: loans/reconcile/memo.py
+msgid "This client has one active loan: %(loan)s."
+msgstr "У этого клиента один действующий кредит: %(loan)s."
+
+#: loans/reconcile/memo.py
+msgid "The amount fits the balance of loan %(loan)s."
+msgstr "Сумма не превышает остаток по кредиту %(loan)s."
+
+#: loans/reconcile/memo.py
+msgid "The amount equals an unpaid installment of loan %(loan)s."
+msgstr "Сумма равна неоплаченному взносу по кредиту %(loan)s."
+
+#: loans/reconcile/memo.py
+msgid "The amount equals the payoff of loan %(loan)s."
+msgstr "Сумма равна сумме полного погашения кредита %(loan)s."
+
+#: loans/reconcile/memo.py
+msgid "The amount does not equal an unpaid installment."
+msgstr "Сумма не равна неоплаченному взносу."
+
+#: loans/reconcile/memo.py
+msgid "A payment of the same amount was posted to the loan within 3 days."
+msgstr ""
+"На этот кредит в течение 3 дней уже проведён платёж на такую же сумму."
+
+#: loans/reconcile/memo.py
+msgid "The amount is bigger than the balance of loan %(loan)s."
+msgstr "Сумма больше остатка по кредиту %(loan)s."
+
+#: loans/reconcile/memo.py
+msgid "Loan %(loan)s is not active yet, so it cannot take a payment now."
+msgstr "Кредит %(loan)s ещё не действует, платёж сейчас принять нельзя."
+
+#: loans/reconcile/memo.py
+msgid "Loan %(loan)s is closed or rejected and cannot take a payment."
+msgstr "Кредит %(loan)s закрыт или отклонён, платёж принять нельзя."
+
+#: loans/reconcile/memo.py
+msgid "Several clients or loans fit this text. A person must choose."
+msgstr ""
+"Под этот текст подходит несколько клиентов или кредитов. Выбрать должен "
+"человек."
+
+#: loans/reconcile/memo.py
+msgid "No client or loan could be found from this row."
+msgstr "По этой строке не удалось найти клиента или кредит."
+
+#: loans/reconcile/memo.py
+msgid "The client has no active loan."
+msgstr "У клиента нет действующего кредита."
+
+#: loans/reconcile/memo.py
+msgid "The loan number and the name in the text point to different clients."
+msgstr "Номер кредита и имя в тексте указывают на разных клиентов."
+
+#: loans/reconcile/memo.py
+msgid ""
+"The payment text looks like an instruction. It was read as plain text only."
+msgstr ""
+"Текст платежа похож на инструкцию. Он прочитан только как обычный текст."
+
+#: loans/reconcile/memo.py
+msgid "The amount or the date of the row cannot be read."
+msgstr "Сумму или дату строки прочитать нельзя."
+
+#: loans/reconcile/memo.py
+msgid "The payment date is in the future."
+msgstr "Дата платежа в будущем."
+
+#: loans/reconcile/memo.py
+msgid ""
+"The checks did not confirm the choice of the model. A person must choose."
+msgstr "Проверки не подтвердили выбор модели. Выбрать должен человек."
+
+#: loans/reconcile/memo.py
+msgid ""
+"The model and the rules point to different loans. A person must choose."
+msgstr "Модель и правила указывают на разные кредиты. Выбрать должен человек."
+
+#: loans/reconcile/memo.py
+msgid "A detail written by the model could not be verified and was removed."
+msgstr "Деталь, написанная моделью, не прошла проверку и удалена."
+
+#: loans/reconcile/service.py
+msgid "This row is already closed."
+msgstr "Эта строка уже закрыта."
+
+#: loans/reconcile/service.py
+msgid "Too many AI suggestions. Try again in a while."
+msgstr "Слишком много подсказок ИИ. Попробуйте позже."
 
 #: loans/services.py
 msgid "Date is not valid (use YYYY-MM-DD)"
@@ -491,10 +607,6 @@ msgstr "В CSV должны быть колонки: %(cols)s."
 #: loans/services.py
 msgid "Date is in the future"
 msgstr "Дата в будущем"
-
-#: loans/services.py
-msgid "This row is already closed."
-msgstr "Эта строка уже закрыта."
 
 #: loans/services.py
 msgid "Amount or date is not valid. Dismiss this row instead."
