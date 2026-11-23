@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { useMyTrust } from "../api/hooks";
 import type { ClientLoanCard } from "../api/types";
 import { StatusBadge } from "../components/Badge";
+import { DueNote } from "../components/DueNote";
 import { TrustCard } from "../components/TrustCard";
 import { formatDate, formatMoney } from "../lib/format";
 import { stateShortKey } from "../lib/loanState";
@@ -56,11 +57,11 @@ function LoanCard({ loan }: { loan: ClientLoanCard }) {
           {t("portal.nextPayment")}: <b>{formatMoney(next.amount_kzt)} {t("common.kzt")}</b> · {t("portal.dueOn", { date: formatDate(next.due_date) })}
         </p>
       )}
+      <DueNote days={loan.days_to_next_payment} className="mt-2" />
       {overdue && (
         <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-red-800">
           <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
           {t("portal.overdueNotice", { amount: formatMoney(loan.overdue_amount) })}
-          {!!loan.days_past_due && <span className="font-normal"> · {loan.days_past_due} {t("dashboard.daysLate")}</span>}
         </p>
       )}
     </Link>
@@ -74,7 +75,12 @@ export function ClientDashboard({ loans }: { loans: ClientLoanCard[] }) {
     <div className="mb-5 grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <div>
         <h2 className="mb-2 text-lg font-semibold">{t("dashboard.myLoans")}</h2>
-        {loans.length === 0 && <p className="text-sm text-slate-600">{t("dashboard.noLoans")}</p>}
+        {loans.length === 0 && (
+          <div className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-700" data-testid="no-loans">
+            <p className="font-medium">{t("dashboard.noLoans")}</p>
+            <p className="mt-1 text-slate-600">{t("portal.noLoansHelp")}</p>
+          </div>
+        )}
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           {loans.map((loan) => <LoanCard key={loan.id} loan={loan} />)}
         </div>

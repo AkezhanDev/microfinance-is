@@ -6,6 +6,7 @@ import { usePayIntent } from "../../api/hooks";
 import type { LoanDetail, PaymentIntent } from "../../api/types";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
+import { DueNote } from "../../components/DueNote";
 import { formatDate, formatMoney2 } from "../../lib/format";
 import { PayoffHowTo } from "./PayoffHowTo";
 
@@ -39,6 +40,7 @@ export function LoanClientActions({ loan }: { loan: LoanDetail }) {
                 <b>{formatMoney2(next.next.amount_kzt)} {t("common.kzt")}</b>
               </p>
             )}
+            <DueNote days={loan.days_to_next_payment} className="mt-1" />
             {overdue && (
               <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-red-800">
                 <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />

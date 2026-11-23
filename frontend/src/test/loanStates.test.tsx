@@ -21,7 +21,7 @@ function card(patch: Partial<ClientLoanCard>): ClientLoanCard {
   return {
     id: 109, client_id: 5, client_name: "Madina", product: "Standard", amount_kzt: "300000.00", term_months: 6,
     status: "applied", balance: null, days_past_due: null, paid_percent: 0, overdue_amount: null, next_payment: null,
-    review_progress: null, awaiting_disbursement: false, ...patch,
+    review_progress: null, awaiting_disbursement: false, days_to_next_payment: null, next_payment_due_date: null, ...patch,
   };
 }
 

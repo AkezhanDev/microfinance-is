@@ -64,6 +64,8 @@ export interface ClientLoanCard extends LoanRow {
   next_payment: NextPayment | null;
   review_progress: ReviewProgress | null; // only while the loan is under review
   awaiting_disbursement: boolean; // approved, not paid out yet
+  days_to_next_payment: number | null; // negative = overdue
+  next_payment_due_date: string | null;
 }
 export interface ShortLoan {
   id: number;
@@ -125,6 +127,12 @@ export interface ReviewProgress {
   have: number;
   need: number;
 }
+/** Paid and left principal of a loan (for the progress chart). */
+export interface PrincipalProgress {
+  total_kzt: string;
+  paid_kzt: string;
+  left_kzt: string;
+}
 export interface Approval {
   have: number;
   need: number;
@@ -161,6 +169,9 @@ export interface LoanDetail {
   approval: Approval | null;
   review_progress: ReviewProgress | null;
   awaiting_disbursement: boolean;
+  days_to_next_payment: number | null;
+  next_payment_due_date: string | null;
+  principal: PrincipalProgress | null;
   decisions: Decision[];
   can_decide: boolean;
   creator_blocked: boolean;

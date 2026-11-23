@@ -109,6 +109,21 @@
     "nothing": "Nothing to check.", "posted": "Payment was posted to the loan.", "dismissed": "Row was dismissed.",
     "enterLoan": "Enter a loan number."
   },
+  "charts": {
+    "progressTitle": "Repayment progress",
+    "scheduleTitle": "Payment schedule",
+    "paidPrincipal": "Principal paid",
+    "leftPrincipal": "Principal left",
+    "principal": "Principal",
+    "interest": "Interest",
+    "paid": "Paid",
+    "late": "Overdue",
+    "upcoming": "Upcoming",
+    "installment": "Payment {{n}}",
+    "progressLabel": "Principal paid: {{paid}} of {{total}} KZT ({{percent}}%)",
+    "fallback": "The same numbers are in the payment plan table below.",
+    "empty": "There is no schedule yet."
+  },
   "ai": {
     "suggestOnly": "Suggestion only. A human posts the payment.",
     "button": "AI suggest",
@@ -337,6 +352,14 @@
     },
     "approvedStaffTitle": "Approved. Next step: disburse the loan",
     "approvedStaffText": "Disbursing creates the payment plan. Until then the client cannot pay.",
+    "due": {
+      "today": "Due today",
+      "in_one": "Next payment in {{count}} day",
+      "in_other": "Next payment in {{count}} days",
+      "late_one": "Overdue by {{count}} day",
+      "late_other": "Overdue by {{count}} days"
+    },
+    "noLoansHelp": "You have no loans yet. A loan officer makes the application for you.",
     "how": {
       "title": "How is it calculated",
       "one": "You pay what is already due, plus the unpaid principal, plus a small fee on that principal. Interest of future months is not charged.",

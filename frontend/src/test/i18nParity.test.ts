@@ -4,10 +4,14 @@ import en from "../i18n/en.json";
 import kk from "../i18n/kk.json";
 import ru from "../i18n/ru.json";
 
+/** Plural forms depend on the language (Russian has one, few, many; English has one, other): compare the base key. */
+const PLURAL = /_(zero|one|two|few|many|other)$/;
+
 function keys(data: Record<string, unknown>, prefix = ""): string[] {
-  return Object.entries(data).flatMap(([key, value]) =>
-    value !== null && typeof value === "object" ? keys(value as Record<string, unknown>, `${prefix}${key}.`) : [`${prefix}${key}`],
+  const all = Object.entries(data).flatMap(([key, value]) =>
+    value !== null && typeof value === "object" ? keys(value as Record<string, unknown>, `${prefix}${key}.`) : [`${prefix}${key.replace(PLURAL, "")}`],
   );
+  return [...new Set(all)];
 }
 
 describe("language files", () => {
@@ -20,8 +24,15 @@ describe("language files", () => {
 
   it("no text is empty", () => {
     for (const data of [en, ru, kk]) {
-      const text = (key: string) => key.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], data);
-      expect(keys(data).filter((k) => text(k) === "")).toEqual([]);
+      const empty: string[] = [];
+      const walk = (node: Record<string, unknown>, path: string) => {
+        for (const [key, value] of Object.entries(node)) {
+          if (value !== null && typeof value === "object") walk(value as Record<string, unknown>, `${path}${key}.`);
+          else if (value === "") empty.push(path + key);
+        }
+      };
+      walk(data, "");
+      expect(empty).toEqual([]);
     }
   });
 });
