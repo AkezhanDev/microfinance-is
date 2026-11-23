@@ -130,7 +130,14 @@ export default function UnmatchedPage() {
                       <Td><RowActions row={row} /></Td>
                     </Tr>
                     {row.status === "open" && row.suggestion && (
-                      <Tr><Td colSpan={7}><SuggestionPanel row={row} suggestion={row.suggestion} /></Td></Tr>
+                      <Tr>
+                        <Td colSpan={7}>
+                          {/* sticky and as wide as the screen: on a phone the panel stays in view while the table scrolls */}
+                          <div className="sticky left-0 max-w-[calc(100vw-3rem)]">
+                            <SuggestionPanel row={row} suggestion={row.suggestion} />
+                          </div>
+                        </Td>
+                      </Tr>
                     )}
                   </Fragment>
                 ))}

@@ -14,6 +14,7 @@ export interface AiSuggestion {
   provider: string;
   model: string;
   steps: Array<{ tool: string; ms: number }>;
+  codes?: string[]; // reason codes of a template run (the server writes the texts again in the language of the request)
   rules: { action: AiAction; confidence: AiConfidence };
   run_id: number;
   created_at: string;
