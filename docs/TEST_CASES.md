@@ -106,6 +106,62 @@ Description: `docs/AI_RECONCILIATION.md`. Files: `backend/loans/tests/test_recon
 
 The panel on the page: Vitest `unmatched.test.tsx` (template, AI, fallback hint, Apply, Ignore, no Apply for other actions, 429, batch, run log for the admin only).
 
+## Client side: days to the next payment and charts (DP-01 ... DP-20)
+
+The API gives `days_to_next_payment` (a whole number, negative = overdue), `next_payment_due_date` and `principal`
+(total, paid and left principal). Two charts (SVG, no library) show the progress and the schedule.
+Files: `backend/loans/tests/test_client_dates.py`, `frontend/src/test/dueAndCharts.test.tsx`, `e2e/tests/16-client-days-charts.spec.ts`.
+
+| Id | Scenario | Expected result | Automated test |
+|---|---|---|---|
+| DP-01 | Next installment in 9 days | `9` and its date | `test_a_payment_in_the_future_counts_the_days` |
+| DP-02 | Due today | `0` | `test_due_today_is_zero` |
+| DP-03 | Loan disbursed 70 days ago, nothing paid | negative number: the oldest unpaid installment | `test_an_overdue_installment_gives_negative_days` |
+| DP-04 | One day late | `-1` | `test_one_day_late_is_minus_one` |
+| DP-05 | The overdue installments are paid | the next installment, positive days | `test_paying_the_overdue_installments_moves_to_the_next_one` |
+| DP-06 | Half of an installment is paid | the same installment stays the next one | `test_a_part_payment_keeps_the_same_installment` |
+| DP-07 | Only the last installment is left | its date | `test_the_last_installment_is_the_next_payment_when_the_others_are_paid` |
+| DP-08 | Restructured installments | skipped | `test_restructured_installments_are_skipped` |
+| DP-09 | Closed loan, applied loan, approved loan (no plan) | no days, no date | `test_a_closed_loan_or_a_loan_without_a_plan_has_nothing_due`, `test_loans_that_are_not_active_have_null_fields_in_the_api` |
+| DP-10 | Loan page, dashboard card and staff page | the same numbers (int and text) | `test_the_api_gives_the_same_values_on_the_loan_page_the_dashboard_and_for_staff` |
+| DP-11 | Principal progress of a new loan | paid 0.00, left = loan amount | `test_a_loan_with_no_payment_has_everything_left`, `test_total_is_the_loan_amount` |
+| DP-12 | Interest is paid first inside an installment | interest + 1 000 paid = 1 000 principal paid; only interest = 0 | `test_inside_one_installment_the_interest_is_paid_first`, `test_only_interest_paid_means_no_principal_paid` |
+| DP-13 | Full installment, closed loan, early closed loan | full principal of the installment; nothing left | `test_a_full_installment_pays_its_whole_principal`, `test_a_closed_loan_has_nothing_left`, `test_an_early_closed_loan_has_nothing_left` |
+| DP-14 | Due note in English: today, singular, plural, overdue | "Due today", "in 1 day", "in 5 days", "Overdue by 12 days" | `dueAndCharts.test.tsx` (days to the next payment) |
+| DP-15 | Russian plural forms 1, 2, 4, 5, 11, 21, 22, 25 and Kazakh text | день, дня, дня, дней, дней, день, дня, дней | `Russian plural for %i days`, `Kazakh text` |
+| DP-16 | Dashboard card and loan page show the note; a loan that is not active shows nothing | one note on the active card | `the dashboard card shows it...`, e2e 16a |
+| DP-17 | Progress chart: 25% paid, nothing paid, closed, zero total | bar width 150 / 0 / 600 / no division by zero; the numbers are also written as text | `progress chart` (3 tests), e2e 16b |
+| DP-18 | Schedule chart: one bar per installment, status marks ✓ ! ○, dashed frame for overdue | 12 bars, 4 paid and 8 upcoming for loan 101 | `schedule chart` tests, e2e 16b |
+| DP-19 | Schedule chart: text for a screen reader on every bar; the bars are reached with Tab and show a focus frame | `Payment 2: date, Principal, Interest, Paid` | `every bar has a full text...`, `bars can be reached with the keyboard`, e2e 16b |
+| DP-20 | Schedule chart edge cases: empty, restructured, 24 installments, taller bar for a bigger installment | message; not drawn; at most 12 numbers; height follows the amount | `an empty schedule says so...`, `with many installments...`, `a bigger installment is a taller bar` |
+
+## Client side: UX polish (UX-01 ... UX-20)
+
+Files: `frontend/src/test/uxClient.test.tsx` and the files named in the table. "manual" means a person looks at the screenshots in `docs/screens/`.
+
+| Id | Case | Expected result | Automated test |
+|---|---|---|---|
+| UX-01 | A client without loans opens the dashboard | A clear message and a hint who makes the application | `a client without loans gets a clear empty state` |
+| UX-02 | The data is still loading | A "Loading" message (live region), no empty page | `shows a loading message while the data comes` |
+| UX-03 | The server answers with an error | The server text and a "Try again" button that asks again | `shows the server text on an error and lets the person try again` |
+| UX-04 | The network is down | A plain message, no raw error | `shows a plain message when the network is down` |
+| UX-05 | A client opens a page of another role, or a page that does not exist | The 403 page or the "not found" page | `a 403 and a 404 have their own pages...`, e2e 07 |
+| UX-06 | The data arrives | The page shows it | `shows the data when it is there` |
+| UX-07 | Every loan and installment status in en, ru, kk | A translated word, never the raw code | `every loan status has a translated badge in %s` |
+| UX-08 | A status card (under review, approved...) appears | It is a live region (`role=status`) for a screen reader | `the status cards are a live region...` |
+| UX-09 | Tab on the dashboard | The loan card is one link and gets the focus | `a dashboard card is one link that the Tab key reaches` |
+| UX-10 | A screen reader meets the progress chart | The chart has a label and a title with the numbers | `the progress chart has a text version...` |
+| UX-11 | Tab through the schedule chart | Each column gets the focus; the focused one has a visible frame, the others have none | e2e 16b, `bars can be reached with the keyboard` |
+| UX-12 | Colour is never the only signal | Due note: icon and words. Chart: ✓ ! ○ and a dashed frame | `has an icon and words...`, `marks paid, overdue and upcoming with a symbol...` |
+| UX-13 | Client pages in light and dark mode | Text contrast at least 4.5:1 (large text 3:1) on the dashboard, trust page, loan pages | e2e 10 (client1 pages incl. loans 101 and 106), e2e 16d |
+| UX-14 | Client pages at 390 px | No sideways scroll of the page, also with the charts | e2e 12 (client1, client2), e2e 16d |
+| UX-15 | The language is switched to Russian or Kazakh | The due note and the cards follow the language | `Russian overdue and today`, `Kazakh text` |
+| UX-16 | The language files are edited | en, ru, kk have the same keys and no empty text (plural forms are compared by base key) | `i18nParity.test.ts` |
+| UX-17 | A client clicks "Confirm payment" twice | Only one payment is made | `portal.test.tsx` (double click) |
+| UX-18 | A button is disabled or loading | It is grey with readable text, not faded | e2e 10 (the contrast check includes disabled text) |
+| UX-19 | A card with an overdue payment | The amount is written once and the days once | `an overdue card shows the amount once and the days once` |
+| UX-20 | Spacing, card style and focus rings look the same on every client screen | Looks consistent in light, dark and on a phone | manual: `docs/screens/theme-*` and the walk-through in the weekly check |
+
 ## Result of the last run
 
 Backend: 162 automated tests, all passed (11 Nov 2026).

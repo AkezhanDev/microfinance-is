@@ -16,7 +16,7 @@ const EXTRA: Record<string, string[]> = {
   risk: ["/loans/102"],
   collector: ["/clients"],
   admin: ["/loans/102", "/clients/new"],
-  client1: [],
+  client1: ["/loans/101", "/loans/106"], // the loan page has the status cards and the charts
 };
 
 const html = (page: Page) => page.locator("html");
