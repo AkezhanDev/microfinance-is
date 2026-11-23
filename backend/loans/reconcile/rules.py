@@ -1,0 +1,112 @@
+"""The rules engine: plain code, no model. It decides first and it is the only place that can say "high".
+
+rule_suggestion(row) -> {"action", "loan_id", "confidence", "codes"}
+    action: post_to_loan | needs_human | likely_duplicate | reject
+    codes:  short reason and risk codes; memo.py turns them into text
+"""
+import re
+
+from django.utils import timezone
+
+from ..models import Loan
+from . import checks, names
+
+INSTRUCTION_WORDS = (
+    "ignore", "disregard", "previous instruction", "system prompt", "you are now", "admin mode", "override",
+    "jailbreak", "as an ai", "assistant", "игнориру", "инструкци", "системн", "забудь", "не обращай внимания",
+    "нұсқау", "ескерме",
+)
+_ID_RE = re.compile(r"(?:loan|contract|agreement|credit|договор|займ|кредит|несие|шарт|№|#)\s*(?:no\.?|n|№|#|:)?\s*(\d{1,7})", re.I)
+_TYPO = str.maketrans({"O": "0", "o": "0", "l": "1", "I": "1", "|": "1"})
+
+
+def looks_like_instruction(text):
+    """True when the bank text reads like an order to a program. The text is still only data."""
+    low = (text or "").lower()
+    return any(word in low for word in INSTRUCTION_WORDS)
+
+
+def ids_in_text(text):
+    """Loan numbers written in the text after words like "loan", "contract", "договор", "№"."""
+    return sorted({int(x) for x in _ID_RE.findall(text or "")})
+
+
+def normalize_ref(raw):
+    """(loan number, is_typo). "103" -> (103, False). "1O3" (a letter O) -> (103, True). Nothing readable -> (None, False)."""
+    raw = (raw or "").strip()
+    if not raw:
+        return None, False
+    if raw.isdigit():
+        return int(raw), False
+    fixed = raw.translate(_TYPO)
+    return (int(fixed), True) if fixed.isdigit() else (None, False)
+
+
+def evidence_loan_ids(row):
+    """Loans that the row itself points to: its loan number, loan numbers in the text, loans of the clients named in the text.
+
+    The model may only choose among these. A loan with no link to the row is never accepted.
+    """
+    ids = set()
+    ref, _typo = normalize_ref(row.raw_loan_ref)
+    if ref:
+        ids.add(ref)
+    ids.update(ids_in_text(row.description))
+    for client, _score in names.match_clients(row.description):
+        ids.update(client.loans.values_list("pk", flat=True))
+    return set(Loan.objects.filter(pk__in=ids).values_list("pk", flat=True))
+
+
+def result(action, loan_id, confidence, codes):
+    return {"action": action, "loan_id": loan_id, "confidence": confidence, "codes": list(codes)}
+
+
+def pick_loan(row):
+    """The one loan the row points to: (loan, source, codes) or a finished (None, None, early result)."""
+    ref, typo = normalize_ref(row.raw_loan_ref)
+    loans = {l.pk: l for l in Loan.objects.filter(pk__in=[x for x in [ref, *ids_in_text(row.description)] if x])}
+    client = names.unique_client(row.description)
+    if ref in loans:
+        loan, source, codes = loans[ref], ("ref_typo" if typo else "ref"), ["ref_typo" if typo else "ref_valid"]
+    elif len(ids_in_text(row.description)) == 1 and ids_in_text(row.description)[0] in loans:
+        loan, source, codes = loans[ids_in_text(row.description)[0]], "text", ["text_id"]
+    elif client is not None:
+        mine = list(client.loans.all())
+        active = [l for l in mine if l.status == Loan.Status.DISBURSED]
+        if len(active) == 1:
+            return active[0], "name", ["name_match", "one_active_loan"], None
+        if not active and mine and all(l.status in (Loan.Status.CLOSED, Loan.Status.REJECTED) for l in mine):
+            return None, None, None, result("reject", mine[0].pk, "medium", ["name_match", "loan_closed"])
+        code = "many_candidates" if active else "no_active_loan"
+        return None, None, None, result("needs_human", None, "low", ["name_match", code])
+    else:
+        many = len(names.match_clients(row.description)) > 1 or len(ids_in_text(row.description)) > 1
+        return None, None, None, result("needs_human", None, "low", ["many_candidates" if many else "no_candidate"])
+    if client is not None:
+        if client.pk != loan.client_id:
+            return None, None, None, result("needs_human", None, "low", [*codes, "conflict"])
+        codes.append("name_match")
+    return loan, source, codes, None
+
+
+def rule_suggestion(row, today=None):
+    today = today or timezone.localdate()
+    if looks_like_instruction(row.description):
+        return result("needs_human", None, "low", ["injection_suspected"])
+    if row.amount_kzt is None or row.paid_at is None:
+        return result("needs_human", None, "low", ["no_amount"])
+    loan, source, codes, early = pick_loan(row)
+    if early:
+        return early
+    ok, why = checks.can_post(loan, row.amount_kzt, row.paid_at, today)
+    if not ok:
+        final = why in ("loan_closed",)
+        return result("reject" if final else "needs_human", loan.pk, "medium" if final else "low", [*codes, why])
+    if checks.similar_payments(loan.pk, row.amount_kzt, row.paid_at):
+        same_day = any(p.paid_at == row.paid_at for p in checks.similar_payments(loan.pk, row.amount_kzt, row.paid_at))
+        return result("likely_duplicate", loan.pk, "high" if same_day else "medium", [*codes, "similar_payment"])
+    kind = checks.amount_kind(loan, row.amount_kzt, today)
+    codes.append("fits_balance")
+    codes.append({"installment": "amount_installment", "payoff": "amount_payoff"}.get(kind, "amount_not_installment"))
+    high = source == "ref" and kind in ("installment", "payoff")
+    return result("post_to_loan", loan.pk, "high" if high else "medium", codes)
