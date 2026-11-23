@@ -70,5 +70,6 @@ React shows `detail` as a red toast.
 | **backend container stops** | nginx shows `502 Bad Gateway` for `/api/`. The React files still load. `restart: unless-stopped` starts the container again. | Data is in PostgreSQL. |
 | **Connection between Django and PostgreSQL breaks** | The request ends with an error and the transaction is rolled back. After the database is back, the next request works (Django opens a new connection). | A change is saved fully or not at all, because each action is one transaction. |
 | **db container stops** | `backend` cannot answer API calls. Data stays in the volume `mf_data`. | When `db` is healthy again, everything continues. |
+| **AI provider down, no key, or the daily budget used** | The suggestion panel shows template text and says why (the badge says Template). | The helper only suggests. It never writes to payments, installments or loans. |
 | **Same bank file twice** | Second time: Posted 0, Duplicates skipped 3. | `UNIQUE bank_ref` in the database. |
 | **Two people press Approve at the same time** | The second one gets "You already decided" or "This loan is not waiting for a decision". | The loan row is locked during the decision. |

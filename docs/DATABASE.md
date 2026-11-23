@@ -4,11 +4,12 @@ PostgreSQL 16. The tables are created by Django migrations
 (`backend/loans/migrations/0001_initial.py`). The first triggers and the views are in
 `backend/loans/migrations/0002_database_rules.py`. Later migrations: `0003` product details,
 `0004` product texts in Russian and Kazakh, `0005` `installments.was_late` (with its trigger),
-`0006` the table `payment_intents` (with its trigger). The picture is in `docs/erd.png`.
+`0006` the table `payment_intents` (with its trigger), `0007` the table `ai_reconcile_runs` and the column
+`unmatched_payments.description` (only new objects: nothing old is changed). The picture is in `docs/erd.png`.
 
 The database protects the main rules by itself. A bug in the Python code cannot break them.
 
-## The 11 tables
+## The 12 tables
 
 | Table | What it holds | Key columns |
 |---|---|---|
@@ -19,10 +20,11 @@ The database protects the main rules by itself. A bug in the Python code cannot 
 | `loan_decisions` | Every approve or reject. Never changed. | `decision_id` PK, `loan_id`, `employee_id`, `decision` |
 | `installments` | The payment plan: one row = one monthly payment. | `installment_id` PK, `loan_id`, `number`, `due_date`, `amount_due_kzt`, `paid_kzt`, `status`, `was_late` (sticky: once true, never false again) |
 | `payments` | Money that came from the bank. Never changed. | `payment_id` PK, `loan_id`, `amount_kzt`, `paid_at`, `bank_ref` (unique) |
-| `unmatched_payments` | Bank rows that could not be posted. Staff check them by hand. | `unmatched_id` PK, `bank_ref` (unique), `reason`, `status`, `resolved_payment_id` |
+| `unmatched_payments` | Bank rows that could not be posted. Staff check them by hand. | `unmatched_id` PK, `bank_ref` (unique), `reason`, `description` (the bank text, optional, at most 300 characters, untrusted), `status`, `resolved_payment_id` |
 | `loan_changes` | Restructuring history. The loan keeps its `loan_id`. | `change_id` PK, `loan_id`, `requested_by_id`, `decided_by_id`, `old_term_months`, `new_term_months`, `status` |
 | `audit_log` | Who did what and when. | `log_id` PK, `user_id`, `action`, `object_type`, `object_id` |
 | `payment_intents` | "I want to pay" requests of clients, confirmed in the demo bank. A confirmed request creates a normal payment with `bank_ref` = `code`. | `intent_id` PK, `loan_id`, `kind` (`installment` or `early_close`), `amount_kzt`, `code` (unique, `MB-` + 12 characters), `status` (`pending`, `paid`, `expired`, `cancelled`), `created_by_id`, `expires_at`, `paid_at`, `payment_id` |
+| `ai_reconcile_runs` | One AI (or template) suggestion for one unmatched row. It only suggests: it never changes payments or loans. It keeps no prompt, no raw answer and no key. | `run_id` PK, `unmatched_id` FK, `created_by_id`, `mode` (`stub` or `live`), `fallback_reason`, `provider`, `model`, `prompt_tokens`, `completion_tokens`, `latency_ms`, `rule_action`, `rule_confidence`, `action`, `loan_id` (a plain number, no link), `confidence`, `steps` (tool names and times), `result`, `error`, `input_hash` |
 
 Loan status values: `applied`, `approved`, `rejected`, `disbursed`, `closed`.
 
@@ -67,6 +69,8 @@ To reset demo data, use `TRUNCATE` (or `manage.py seed_demo --reset`). Do not us
 | `payment_intents` | `UNIQUE (loan_id, kind) WHERE status = 'pending'` | One open request per loan and kind. |
 | `payment_intents` | `CHECK amount_kzt > 0`, `CHECK status IN (...)`, `CHECK kind IN (...)` | Real amounts and known values only. |
 | `payment_intents` | `CHECK status <> 'paid' OR payment_id IS NOT NULL` | A paid request always points to its payment. |
+| `ai_reconcile_runs` | `CHECK mode IN ('stub', 'live')`, `CHECK prompt_tokens >= 0 AND completion_tokens >= 0 AND latency_ms >= 0` | Known values and real numbers only. |
+| `ai_reconcile_runs` | `FOREIGN KEY unmatched_id` (protect), index on `(unmatched_id, input_hash)` | A row with runs cannot be deleted. The same input finds its saved answer fast. |
 
 ## Database roles
 
@@ -79,7 +83,7 @@ Both roles are `NOLOGIN`. They are for people who connect to the database direct
 | `mf_readonly` | `SELECT` on business tables and on both views. | Read `auth_user` (passwords). INSERT, UPDATE or DELETE anything. |
 
 Check them with `docker compose exec backend python manage.py db_roles --check`.
-It shows two reads that work and five that are denied (the last two: neither role can read `payment_intents`).
+It shows two reads that work and seven that are denied (the last four: neither role can read `payment_intents` or `ai_reconcile_runs`).
 
 ## Trust ladder (a constant, not a table)
 

@@ -26,13 +26,16 @@ digraph ERD {
     <tr><td align="left"><b>payment_id</b> PK<br align="left"/>loan_id FK<br align="left"/>amount_kzt, paid_at<br align="left"/>bank_ref (unique)<br align="left"/><i>locked by trigger</i><br align="left"/></td></tr></table>>];
   unmatched [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef6f1">
     <tr><td bgcolor="#1f6f4a"><font color="white"><b>UNMATCHED_PAYMENTS</b></font></td></tr>
-    <tr><td align="left"><b>unmatched_id</b> PK<br align="left"/>bank_ref (unique)<br align="left"/>raw loan / amount / date<br align="left"/>reason, status<br align="left"/>resolved_payment_id FK<br align="left"/></td></tr></table>>];
+    <tr><td align="left"><b>unmatched_id</b> PK<br align="left"/>bank_ref (unique)<br align="left"/>raw loan / amount / date<br align="left"/>description (bank text)<br align="left"/>reason, status<br align="left"/>resolved_payment_id FK<br align="left"/></td></tr></table>>];
   changes [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef6f1">
     <tr><td bgcolor="#1f6f4a"><font color="white"><b>LOAN_CHANGES</b></font></td></tr>
     <tr><td align="left"><b>change_id</b> PK<br align="left"/>loan_id FK<br align="left"/>requested_by FK, decided_by FK<br align="left"/>old/new term, remaining_kzt, status<br align="left"/><i>check: decided_by != requested_by</i><br align="left"/></td></tr></table>>];
   intents [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef6f1">
     <tr><td bgcolor="#1f6f4a"><font color="white"><b>PAYMENT_INTENTS</b></font></td></tr>
     <tr><td align="left"><b>intent_id</b> PK<br align="left"/>loan_id FK, payment_id FK<br align="left"/>kind, amount_kzt<br align="left"/>code (unique), status<br align="left"/>expires_at, paid_at<br align="left"/><i>paid row locked by trigger</i><br align="left"/></td></tr></table>>];
+  airuns [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef6f1">
+    <tr><td bgcolor="#1f6f4a"><font color="white"><b>AI_RECONCILE_RUNS</b></font></td></tr>
+    <tr><td align="left"><b>run_id</b> PK<br align="left"/>unmatched_id FK, created_by<br align="left"/>mode (stub / live), fallback_reason<br align="left"/>provider, model, tokens, latency<br align="left"/>rule_action, action, loan_id (number), confidence<br align="left"/>steps, result<br align="left"/><i>suggests only, stores no prompt</i><br align="left"/></td></tr></table>>];
   audit [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef6f1">
     <tr><td bgcolor="#1f6f4a"><font color="white"><b>AUDIT_LOG</b></font></td></tr>
     <tr><td align="left"><b>log_id</b> PK<br align="left"/>user_id, action<br align="left"/>object_type, object_id<br align="left"/>detail, created_at<br align="left"/></td></tr></table>>];
@@ -51,6 +54,7 @@ digraph ERD {
   loans -> installments [label="1 : N"];
   loans -> payments [label="1 : N"];
   unmatched -> payments [label="resolved_payment", style=dashed];
+  unmatched -> airuns [label="1 : N"];
   loans -> intents [label="1 : N"];
   intents -> payments [label="code = bank_ref", style=dashed];
   loans -> changes [label="1 : N"];
