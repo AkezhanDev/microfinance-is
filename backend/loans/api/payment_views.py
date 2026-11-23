@@ -1,5 +1,6 @@
 """Payments, bank import and the unmatched list."""
 from django.db.models import Q
+from django.utils import translation
 from drf_spectacular.utils import extend_schema
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
@@ -53,7 +54,7 @@ class UnmatchedListView(APIView):
         if request.query_params.get("show", "open") == "open":
             items = items.filter(status=UnmatchedPayment.Status.OPEN)
         def shape(rows):
-            found = reconcile.latest_results(u.pk for u in rows)  # the last AI suggestion of each row, in one query
+            found = reconcile.latest_results((u.pk for u in rows), language=(translation.get_language() or "en")[:2])  # the last AI suggestion of each row, in one query
             return [present.unmatched(u, found.get(u.pk)) for u in rows]
 
         return Response(paginate(request, items, shape))

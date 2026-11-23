@@ -49,20 +49,27 @@ def check_role(user):
         raise PermissionDenied(_("Your role has no access to this page."))
 
 
-def payload(run, cached=False):
-    """What the API returns for a saved run."""
-    return {**run.result, "run_id": run.pk, "created_at": run.created_at.isoformat(), "cached": cached}
+def payload(run, cached=False, language=None):
+    """What the API returns for a saved run.
+
+    A template run is written again in the language of the request (the codes are saved with it), so the texts
+    follow the language switch. The text of a model run stays in the language it was made in.
+    """
+    result = dict(run.result)
+    if language and language != run.language and run.mode == "stub" and "codes" in result:
+        result["reasons"], result["risks"] = memo.render(result["codes"], result["loan_id"], language)
+    return {**result, "run_id": run.pk, "created_at": run.created_at.isoformat(), "cached": cached}
 
 
 def latest(row):
     return AiReconcileRun.objects.filter(unmatched=row).first()
 
 
-def latest_results(ids):
+def latest_results(ids, language=None):
     """{unmatched id: payload} for a page of rows, in one query."""
     found = {}
     for run in AiReconcileRun.objects.filter(unmatched_id__in=list(ids)).order_by("unmatched_id", "-created_at", "-run_id"):
-        found.setdefault(run.unmatched_id, payload(run, cached=True))
+        found.setdefault(run.unmatched_id, payload(run, cached=True, language=language))
     return found
 
 
@@ -82,7 +89,7 @@ def live_ready(language, chain):
 def stub_result(rule, language):
     reasons, risks = memo.render(rule["codes"], rule["loan_id"], language)
     return {"action": rule["action"], "loan_id": rule["loan_id"], "confidence": rule["confidence"],
-            "reasons": reasons, "risks": risks}
+            "reasons": reasons, "risks": risks, "codes": list(rule["codes"])}
 
 
 def as_texts(value):
@@ -132,7 +139,7 @@ def suggest(user, unmatched_id, language, force=False, provider_chain=None, toda
     fallback = live_ready(language, chain)  # why the model cannot be used now (None: it can)
     previous = AiReconcileRun.objects.filter(unmatched=row, input_hash=digest).first()
     if previous and not force and (previous.mode == "live" or (previous.fallback_reason in STABLE and previous.fallback_reason == fallback)):
-        return payload(previous, cached=True)
+        return payload(previous, cached=True, language=language)
     if fallback is None:
         check_rate(user)
     started = time.monotonic()
@@ -155,4 +162,4 @@ def suggest(user, unmatched_id, language, force=False, provider_chain=None, toda
         result=result, error=(outcome.error if outcome else "")[:200],
     )
     services.audit(user, "payment.ai_suggest", row, f"{result['mode']} {result['action']} loan {result['loan_id']}")
-    return payload(run)
+    return payload(run, language=language)

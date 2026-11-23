@@ -29,7 +29,7 @@ class AiSuggestView(APIView):
         """The last saved suggestion. This call never asks a model."""
         row = get_object_or_404(UnmatchedPayment, pk=pk)
         run = service.latest(row)
-        return Response({"suggestion": service.payload(run, cached=True) if run else None})
+        return Response({"suggestion": service.payload(run, cached=True, language=language_of(request)) if run else None})
 
     @extend_schema(request=SuggestSerializer, responses={200: dict})
     def post(self, request, pk):
