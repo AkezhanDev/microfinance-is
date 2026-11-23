@@ -34,7 +34,7 @@ class AiApiTests(ReconcileBase):
         data = response.json()["suggestion"]
         self.assertEqual((data["action"], data["loan_id"], data["mode"], data["fallback_reason"]), ("post_to_loan", self.l_aig.pk, "stub", "mode_off"))
         self.assertEqual(set(data), {"action", "loan_id", "confidence", "reasons", "risks", "mode", "fallback_reason", "provider",
-                                     "model", "steps", "rules", "run_id", "created_at", "cached"})
+                                     "model", "steps", "rules", "run_id", "created_at", "cached", "codes"})  # codes: for the template text
         self.assertEqual(AiReconcileRun.objects.count(), 1)
 
     def test_get_returns_the_last_saved_result_and_never_asks_a_model(self):
@@ -56,6 +56,23 @@ class AiApiTests(ReconcileBase):
         self.assertIn("кредит", " ".join(data["reasons"]))
         data = self.as_user("collector", lang="kk").post(self.url, {"force": True}, format="json").json()["suggestion"]
         self.assertIn("несие", " ".join(data["reasons"]))
+
+    def test_a_saved_template_follows_the_language_switch(self):
+        self.as_user("collector", lang="en").post(self.url, {}, format="json")
+        for lang, word in (("ru", "кредит"), ("kk", "несие")):
+            got = self.as_user("collector", lang=lang).get(self.url).json()["suggestion"]
+            self.assertIn(word, " ".join(got["reasons"]), lang)
+            row = self.as_user("collector", lang=lang).get("/api/payments/unmatched/").json()["results"][0]
+            self.assertIn(word, " ".join(row["suggestion"]["reasons"]), lang)
+        back = self.as_user("collector", lang="en").get(self.url).json()["suggestion"]
+        self.assertIn("The bank row names loan", " ".join(back["reasons"]))
+        self.assertEqual(AiReconcileRun.objects.count(), 1)  # reading in another language saves nothing
+
+    def test_the_text_of_a_model_run_keeps_its_language(self):
+        with live_env(), mock.patch.object(providers, "default_chain", side_effect=self.fake_chain):
+            self.as_user("collector").post(self.url, {}, format="json")
+        got = self.as_user("collector", lang="ru").get(self.url).json()["suggestion"]
+        self.assertEqual(got["reasons"], [f"The row names loan {self.l_aig.pk}."])
 
     def test_an_unknown_row_is_404_and_a_closed_row_is_400(self):
         c = self.as_user("collector")
