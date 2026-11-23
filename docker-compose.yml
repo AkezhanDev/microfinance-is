@@ -40,6 +40,8 @@ services:
       - "8000"
     volumes:
       - ./backend/backups:/app/backups
+      # Read-only. Only the test "every audit code has a label" reads it. The image does not copy the frontend.
+      - ./frontend/src/i18n:/frontend/src/i18n:ro
 
   frontend:
     build: ./frontend
