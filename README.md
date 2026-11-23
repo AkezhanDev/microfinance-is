@@ -15,6 +15,12 @@ restructuring, early loan closing, reports and backup.
 | Unmatched | ![](docs/screens/unmatched-en.png) | ![](docs/screens/unmatched-ru.png) | ![](docs/screens/unmatched-kk.png) |
 | Reports | ![](docs/screens/reports-en.png) | ![](docs/screens/reports-ru.png) | ![](docs/screens/reports-kk.png) |
 
+New in the AI week: an AI suggestion for an unmatched row (left), the client page with the two charts (middle), and the card a client sees while an approved loan waits for disbursement (right).
+
+| AI suggestion | Charts | Waiting for disbursement |
+|---|---|---|
+| ![](docs/screens/unmatched-ai-en.png) | ![](docs/screens/client-loan-charts-en.png) | ![](docs/screens/client-loan-waiting-en.png) |
+
 ## Architecture
 
 ```
