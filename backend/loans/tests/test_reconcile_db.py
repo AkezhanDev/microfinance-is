@@ -71,3 +71,14 @@ class MigrationTests(TransactionTestCase):
                 self.assertIsNotNone(cur.fetchone()[0])
         finally:
             MigrationExecutor(connection).migrate(MigrationExecutor(connection).loader.graph.leaf_nodes())  # leave the database up to date
+
+
+class OldCodeSafetyTests(TransactionTestCase):
+    """During a deploy, and after a rollback, the old code runs on the new database. It does not know the new column."""
+
+    def test_a_row_can_be_inserted_without_the_description_column(self):
+        with connection.cursor() as cur:
+            cur.execute("INSERT INTO unmatched_payments (bank_ref, raw_loan_ref, raw_amount, raw_date, reason, status, note, created_at) "
+                        "VALUES ('OLD-CODE-1', '', '', '', 'Loan not found', 'open', '', now())")
+            cur.execute("SELECT description FROM unmatched_payments WHERE bank_ref = 'OLD-CODE-1'")
+            self.assertEqual(cur.fetchone()[0], "")

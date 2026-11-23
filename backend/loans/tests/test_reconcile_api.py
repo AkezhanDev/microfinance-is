@@ -1,8 +1,10 @@
 """The API of the AI suggestions and the import column "description"."""
+from datetime import timedelta
 from decimal import Decimal
 from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.utils import timezone
 
 from loans.models import AiReconcileRun, Payment, UnmatchedPayment
 from loans.reconcile import providers
@@ -188,9 +190,41 @@ class ImportDescriptionTests(ReconcileBase):
         self.assertEqual(UnmatchedPayment.objects.get(bank_ref="CLEAN-1").description, "line one line two tab bell")
         self.assertEqual(len(UnmatchedPayment.objects.get(bank_ref="CLEAN-2").description), 300)
 
+    def test_a_loan_number_with_an_unusual_digit_is_an_unmatched_row_not_a_crash(self):
+        day = ago(3).isoformat()
+        response = self.upload(f"bank_ref,loan_id,amount_kzt,paid_at\nSUP-1,²,500,{day}\nSUP-2,１２,500,{day}\n")
+        self.assertEqual((response.status_code, response.json()["unmatched"]), (200, 2))
+
     def test_importing_the_same_file_twice_adds_nothing(self):
         text = "bank_ref,loan_id,amount_kzt,paid_at,description\nTWICE-1,,500,%s,\"Aigerim\"\n" % ago(3).isoformat()
         self.upload(text)
         count = UnmatchedPayment.objects.count()
         self.assertEqual(self.upload(text).json()["duplicates"], 1)
         self.assertEqual(UnmatchedPayment.objects.count(), count)
+
+
+class BatchLimitTests(ReconcileBase):
+    def test_the_hourly_limit_in_the_middle_of_a_batch_keeps_the_rows_that_were_done(self):
+        for i in range(4):
+            make_row(raw_loan_ref=str(self.l_aig.pk), description=f"batch {i}")
+        old = make_row(description="old runs")
+        for i in range(8):  # eight model calls in the last hour: two more are allowed
+            AiReconcileRun.objects.create(unmatched=old, created_by=self.collector, language="en", input_hash=f"h{i}", mode="live",
+                                          rule_action="a", rule_confidence="low", action="needs_human", confidence="low")
+        fake = lambda *a, **k: Chain([FakeProvider([tool_call("get_loan", {"loan_id": self.l_aig.pk}), final("needs_human", None, "low")])])  # noqa: E731
+        with live_env(), mock.patch.object(providers, "default_chain", side_effect=fake):
+            response = self.as_user("collector").post("/api/payments/unmatched/ai-suggest-batch/", {}, format="json")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual((len(data["suggestions"]), data["stopped"]), (2, "limit"))
+        self.assertEqual(AiReconcileRun.objects.filter(created_at__gte=timezone.now() - timedelta(minutes=5)).count(), 10)
+
+    def test_a_person_already_at_the_limit_still_gets_the_plain_429(self):
+        make_row(description="first")
+        old = make_row(description="old runs")
+        for i in range(10):
+            AiReconcileRun.objects.create(unmatched=old, created_by=self.collector, language="en", input_hash=f"h{i}", mode="live",
+                                          rule_action="a", rule_confidence="low", action="needs_human", confidence="low")
+        with live_env(), mock.patch.object(providers, "default_chain", side_effect=lambda: Chain([FakeProvider([])])):
+            response = self.as_user("collector").post("/api/payments/unmatched/ai-suggest-batch/", {}, format="json")
+        self.assertEqual(response.status_code, 429)

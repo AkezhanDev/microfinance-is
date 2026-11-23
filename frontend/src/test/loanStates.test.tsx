@@ -82,7 +82,7 @@ describe("dashboard card state line", () => {
       ]} />,
     );
     const lines = screen.getAllByTestId("loan-card-state").map((el) => el.textContent);
-    expect(lines).toEqual(["Under review · 0 of 1 approvals", "Approved · waiting for disbursement", "Not approved"]);
+    expect(lines).toEqual(["Under review · approvals: 0 of 1", "Approved · waiting for disbursement", "Not approved"]);
   });
 });
 

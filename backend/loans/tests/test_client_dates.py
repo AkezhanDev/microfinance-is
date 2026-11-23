@@ -86,16 +86,22 @@ class PrincipalProgressTests(ApiBase):
     def test_a_loan_with_no_payment_has_everything_left(self):
         self.assertEqual(self.progress(self.loan_b), {"total_kzt": "200000.00", "paid_kzt": "0.00", "left_kzt": "200000.00"})
 
-    def test_inside_one_installment_the_interest_is_paid_first(self):
-        inst = self.loan_b.installments.order_by("number").first()
-        services.post_payment(self.loan_b.pk, inst.interest_kzt + Decimal("1000"), ago(0), "PRIN-1", None)
+    def test_money_for_an_installment_counts_against_its_principal_first_like_the_payoff_quote(self):
+        services.post_payment(self.loan_b.pk, Decimal("1000"), ago(0), "PRIN-1", None)
         data = self.progress(self.loan_b)
         self.assertEqual((data["paid_kzt"], data["left_kzt"]), ("1000.00", "199000.00"))
 
-    def test_only_interest_paid_means_no_principal_paid(self):
-        inst = self.loan_b.installments.order_by("number").first()
-        services.post_payment(self.loan_b.pk, inst.interest_kzt, ago(0), "PRIN-2", None)
-        self.assertEqual(self.progress(self.loan_b)["paid_kzt"], "0.00")
+    def test_principal_left_is_the_same_number_as_in_the_payoff_quote(self):
+        services.post_payment(self.loan_b.pk, Decimal("1000"), ago(0), "PRIN-2", None)  # all installments of loan_b are still ahead
+        page = self.as_user("officer1").get(f"/api/loans/{self.loan_b.pk}/").json()
+        self.assertEqual(page["principal"]["left_kzt"], page["payoff"]["future_principal_kzt"])
+
+    def test_after_a_restructuring_the_left_principal_is_the_remaining_debt(self):
+        change = services.request_restructure(self.loan_b.pk, self.s["officer1"], 8)
+        services.decide_restructure(change.pk, self.s["risk"], True)
+        page = self.as_user("officer1").get(f"/api/loans/{self.loan_b.pk}/").json()
+        self.assertEqual(page["principal"]["left_kzt"], page["balance"]["balance"])  # the new installments have no interest part
+        self.assertEqual(page["principal"]["paid_kzt"], "0.00")
 
     def test_a_full_installment_pays_its_whole_principal(self):
         inst = self.loan_b.installments.order_by("number").first()

@@ -4,7 +4,7 @@ from decimal import Decimal
 from loans import services
 from loans.reconcile import rules, tools, validate
 
-from .helpers import ago
+from .helpers import ago, closed_loan
 from .reconcile_base import ReconcileBase, make_row
 
 
@@ -59,12 +59,23 @@ class ValidateTests(ReconcileBase):
         self.assertEqual((final["action"], final["loan_id"]), ("needs_human", None))
 
     def test_the_model_cannot_pick_another_loan_than_the_rules(self):
-        row = make_row(raw_loan_ref=str(self.l_aig.pk), description=f"contract {self.l_mar.pk}", amount_kzt=self.installment(self.l_aig))
+        old = closed_loan(self.s, self.aigerim, self.product)  # Aigerim has one active loan and one closed loan
+        row = make_row(description="Aigerim Bekova", amount_kzt=Decimal("5000"))
         rule = rules.rule_suggestion(row)
+        self.assertEqual((rule["action"], rule["loan_id"]), ("post_to_loan", self.l_aig.pk))
         ctx = tools.Context(row)
-        tools.run_tool(ctx, "get_loan", {"loan_id": self.l_mar.pk})
-        final = validate.validate(row, rule, self.answer(loan_id=self.l_mar.pk), ctx)
+        tools.run_tool(ctx, "get_loan", {"loan_id": old.pk})
+        final = validate.validate(row, rule, self.answer(loan_id=old.pk), ctx)
         self.assertEqual((final["action"], final["notes"]), ("needs_human", ["disagree"]))
+
+    def test_a_clash_between_the_loan_column_and_the_text_cannot_be_overruled_by_the_model(self):
+        row = make_row(raw_loan_ref=str(self.l_aig.pk), description=f"Marat Seitkali loan {self.l_mar.pk}", amount_kzt=Decimal("5000"))
+        rule = rules.rule_suggestion(row)
+        self.assertEqual((rule["action"], "conflict" in rule["codes"]), ("needs_human", True))
+        ctx = tools.Context(row)
+        tools.run_tool(ctx, "get_loan", {"loan_id": self.l_aig.pk})
+        final = validate.validate(row, rule, self.answer(loan_id=self.l_aig.pk, confidence="low"), ctx)
+        self.assertEqual((final["action"], final["loan_id"]), ("needs_human", None))
 
     def test_a_loan_that_cannot_take_the_payment_is_refused(self):
         row, rule, ctx = self.prepare(self.l_dana_new, amount_kzt=Decimal("5000"))

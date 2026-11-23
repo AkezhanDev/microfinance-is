@@ -17,7 +17,7 @@ test("14. officer1 creates, officer2 approves, the client waits, the officer dis
   // --- under review: the client sees the number of approvals and no buttons
   const client = await loginAs(browser, "client2");
   await client.goto("/");
-  await expect(client.getByTestId("loan-card-state").first()).toHaveText("Under review · 0 of 1 approvals");
+  await expect(client.getByTestId("loan-card-state").first()).toHaveText("Under review · approvals: 0 of 1");
   await client.goto(loanPath);
   const review = client.getByTestId("status-card-applied");
   await expect(review).toContainText("Under review");

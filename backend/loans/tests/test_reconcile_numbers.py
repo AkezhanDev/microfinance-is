@@ -1,4 +1,5 @@
 """Numbers and names in the text that the model writes must come from the row or from the tools of this run."""
+import json
 from decimal import Decimal
 
 from django.test import SimpleTestCase
@@ -58,3 +59,19 @@ class TextCheckTests(ReconcileBase):
     def test_a_cyrillic_name_is_caught_too(self):
         clean, _bad = numbers.check_texts(["Клиент Бекова"], self.allowed(), {"bekova"})
         self.assertEqual(clean, [None])
+
+    def test_money_of_the_tools_cannot_be_quoted_but_the_amount_of_the_row_can(self):
+        installments = json.loads(self.ctx.results[-1])["installments"]
+        other = next(i["remaining_kzt"] for i in installments if i["remaining_kzt"] != "47279.80")  # a number that only a tool has
+        texts = [f"The installment is {other}.", "The amount 47 279.80 is the installment.", "It is installment 1 of loan %d." % self.l_aig.pk]
+        clean, bad = numbers.check_texts(texts, self.allowed(), set())
+        self.assertEqual((clean[0], bad), (None, 1))
+        self.assertIsNotNone(clean[1])
+        self.assertIsNotNone(clean[2])  # loan numbers and installment numbers are fine
+
+    def test_a_name_with_a_case_ending_is_caught_and_the_spelling_of_the_bank_text_is_kept(self):
+        banned = {"bekova"}
+        clean, bad = numbers.check_texts(["Клиент Бековой", "The text says Bekovaa.", "Seitkali is not a database name."], self.allowed(), banned, keep={"bekovaa"})
+        self.assertEqual((clean[0], bad), (None, 1))
+        self.assertIsNotNone(clean[1])
+        self.assertIsNotNone(clean[2])

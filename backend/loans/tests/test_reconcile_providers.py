@@ -106,3 +106,41 @@ class ProviderHttpTests(SimpleTestCase):
             self.assertEqual((config.groq_model(), config.mistral_model()), ("openai/gpt-oss-120b", "mistral-small-latest"))
         with mock.patch.dict(os.environ, {"AI_MAX_STEPS": "abc", "AI_RECONCILE_MODE": "LIVE"}):
             self.assertEqual((config.max_steps(), config.mode()), (4, "live"))
+
+
+class ChainBudgetTests(SimpleTestCase):
+    def chain(self, first_steps, second_steps):
+        a = providers.FakeProvider(first_steps, name="a")
+        b = providers.FakeProvider(second_steps, name="b")
+        return providers.Chain([a, b]), a, b
+
+    def test_all_providers_of_a_step_share_one_time_budget(self):
+        chain, a, b = self.chain([ProviderError("a: timeout")], [{"role": "assistant", "content": "{}"}])
+        with mock.patch("loans.reconcile.providers.time.monotonic", side_effect=[0.0, 0.0, 11.5, 11.5, 11.5]):
+            chain.complete([], [], "auto", 12, 500, budget=15)
+        self.assertEqual((a.seen[0]["timeout"], b.seen[0]["timeout"]), (12, 3.5))  # the second one only gets what is left
+
+    def test_no_time_left_means_no_call_to_the_next_provider(self):
+        chain, a, b = self.chain([ProviderError("a: timeout")], [{"role": "assistant", "content": "{}"}])
+        with mock.patch("loans.reconcile.providers.time.monotonic", side_effect=[0.0, 0.0, 9.5, 9.5]):
+            with self.assertRaises(ProviderError) as caught:
+                chain.complete([], [], "auto", 12, 500, budget=10)
+        self.assertEqual(b.calls, 0)
+        self.assertIn("no time left", str(caught.exception))
+
+    def test_without_a_budget_each_provider_gets_its_own_timeout(self):
+        chain, a, b = self.chain([ProviderError("a: timeout")], [{"role": "assistant", "content": "{}"}])
+        chain.complete([], [], "auto", 12, 500)
+        self.assertEqual((a.seen[0]["timeout"], b.seen[0]["timeout"]), (12, 12))
+
+
+class HalfAnswerTests(SimpleTestCase):
+    def test_an_answer_that_ends_early_is_a_provider_error_not_a_crash(self):
+        import http.client
+
+        groq = OpenAICompatible("groq", "https://api.groq.com/x", "GROQ_API_KEY", "m1")
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "k"}):
+            for failure in (http.client.IncompleteRead(b"half"), http.client.BadStatusLine("x"), http.client.RemoteDisconnected("gone")):
+                with mock.patch("urllib.request.urlopen", side_effect=failure):
+                    with self.assertRaises(ProviderError):
+                        groq.complete([], [], "auto", 5, 500)

@@ -76,6 +76,15 @@ describe("no raw codes on client screens", () => {
   });
 });
 
+describe("the plural-free texts of the batch button", () => {
+  it.each(["en", "ru", "kk"])("%s: one row and many rows read well (no '1 rows')", async (language) => {
+    await i18n.changeLanguage(language);
+    expect(i18n.t("ai.batchDone", { count: 1 })).toMatch(/1\./);
+    expect(i18n.t("ai.batchDone", { count: 5 })).toMatch(/5\./);
+    expect(i18n.t("ai.batchDone", { count: 1 })).not.toMatch(/rows were/);
+  });
+});
+
 describe("keyboard and screen reader on client screens", () => {
   it("a dashboard card is one link that the Tab key reaches", async () => {
     mockApi(() => ({ body: null }));

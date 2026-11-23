@@ -40,9 +40,17 @@ test("16b. client1: the progress chart and the schedule chart of loan 101, with 
   await expect(bars.first()).toContainText("✓");
   await expect(bars.last()).toContainText("○");
 
+  // the chart is one Tab stop; the arrow keys move between the columns
   await bars.first().focus();
   await expect(bars.first()).toBeFocused();
-  await client.keyboard.press("Tab");
+  await client.keyboard.press("ArrowRight");
+  await expect(bars.nth(1)).toBeFocused();
+  await expect(bars.first()).toHaveAttribute("tabindex", "-1");
+  await expect(bars.nth(1)).toHaveAttribute("tabindex", "0");
+  await client.keyboard.press("End");
+  await expect(bars.last()).toBeFocused();
+  await client.keyboard.press("Home");
+  await client.keyboard.press("ArrowRight");
   await expect(bars.nth(1)).toBeFocused();
   // the focus is visible: the frame around the focused column is not transparent
   const frame = await bars.nth(1).evaluate((g) => getComputedStyle(g.querySelector("rect")!).stroke);

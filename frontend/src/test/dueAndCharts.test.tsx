@@ -162,14 +162,28 @@ describe("schedule chart", () => {
     expect(screen.getByRole("img", { name: "Payment 2: 21.10.2026, Principal 80 000.00, Interest 20 000.00, Late" })).toBeInTheDocument();
   });
 
-  it("bars can be reached with the keyboard", async () => {
+  it("the chart is one Tab stop and the arrow keys move between the bars", async () => {
     render(<ScheduleChart installments={rows} />);
     const bars = screen.getAllByTestId("schedule-bar");
-    expect(bars.every((b) => b.getAttribute("tabindex") === "0")).toBe(true);
+    expect(bars.map((b) => b.getAttribute("tabindex"))).toEqual(["0", "-1", "-1"]);
     await userEvent.tab();
     expect(bars[0]).toHaveFocus();
-    await userEvent.tab();
+    await userEvent.keyboard("{ArrowRight}");
     expect(bars[1]).toHaveFocus();
+    expect(bars.map((b) => b.getAttribute("tabindex"))).toEqual(["-1", "0", "-1"]);
+    await userEvent.keyboard("{End}");
+    expect(bars[2]).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}"); // nothing after the last one
+    expect(bars[2]).toHaveFocus();
+    await userEvent.keyboard("{Home}");
+    expect(bars[0]).toHaveFocus();
+    await userEvent.keyboard("{ArrowLeft}"); // nothing before the first one
+    expect(bars[0]).toHaveFocus();
+  });
+
+  it("tells keyboard users about the arrow keys", () => {
+    render(<ScheduleChart installments={rows} />);
+    expect(screen.getByText(/Use the left and right arrow keys/)).toBeInTheDocument();
   });
 
   it("a bigger installment is a taller bar", () => {
@@ -195,7 +209,7 @@ describe("schedule chart", () => {
 
   it("points to the plan table as the text version", () => {
     render(<ScheduleChart installments={rows} />);
-    expect(screen.getByText("The same numbers are in the payment plan table below.")).toBeInTheDocument();
+    expect(screen.getByText(/The same numbers are in the payment plan table below\./)).toBeInTheDocument();
   });
 
   it("the legend explains the colours and the symbols", () => {

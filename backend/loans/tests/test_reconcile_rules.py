@@ -144,6 +144,40 @@ class RuleTests(ReconcileBase):
         self.assertNotIn(self.l_closed.pk, ids)
 
 
+class RuleEdgeTests(ReconcileBase):
+    def test_a_loan_number_in_the_text_must_stand_alone(self):
+        self.assertEqual(rules.ids_in_text("loan 1O3"), [])  # a letter inside: not "1"
+        self.assertEqual(rules.ids_in_text("contract 105-2026"), [])  # a compound number: not "105"
+        self.assertEqual(rules.ids_in_text("loan 105, thanks"), [105])
+        self.assertEqual(rules.ids_in_text("contract №7."), [7])
+
+    def test_unusual_digits_do_not_break_the_rules(self):
+        for raw in ("²", "٣", "１２"):  # superscript, Arabic-Indic and full-width digits
+            self.assertEqual(rules.normalize_ref(raw), (None, False), raw)
+
+    def test_a_valid_column_and_another_loan_in_the_text_is_a_conflict(self):
+        r = self.rule_row(raw_loan_ref=str(self.l_aig.pk), description=f"for loan {self.l_mar.pk}", amount_kzt=self.installment(self.l_aig))
+        self.assertEqual((r["action"], r["loan_id"], r["confidence"]), ("needs_human", None, "low"))
+        self.assertIn("conflict", r["codes"])
+
+    def test_the_same_loan_in_the_column_and_in_the_text_is_fine(self):
+        r = self.rule_row(raw_loan_ref=str(self.l_aig.pk), description=f"loan {self.l_aig.pk}", amount_kzt=self.installment(self.l_aig))
+        self.assertEqual((r["action"], r["confidence"]), ("post_to_loan", "high"))
+
+    def test_another_given_name_next_to_the_surname_is_another_person(self):
+        self.assertEqual(self.rule_row(description="Zhanar Bekova")["action"], "needs_human")  # not Aigerim Bekova
+        self.assertEqual(self.rule_row(description="Bekova Zhanar kredit")["action"], "needs_human")
+        self.assertEqual(self.rule_row(description="Zh. Bekova")["action"], "needs_human")  # another initial
+
+    def test_the_right_given_name_an_initial_or_a_bank_word_next_to_the_surname_still_match(self):
+        for text in ("Bekova", "Aigerim Bekova", "A. Bekova", "Bekova A.", "Bekova Aigerim", "Aigerim Bekova express loan first payment",
+                     "оплата кредита Бекова", "Bekova thanks"):
+            self.assertEqual(self.rule_row(description=text)["loan_id"], self.l_aig.pk, text)
+
+    def rule_row(self, **kw):
+        return rules.rule_suggestion(make_row(**kw))
+
+
 class MatchingTests(ReconcileBase):
     def test_edit_distance(self):
         self.assertEqual(names.distance("bekova", "bekovaa"), 1)

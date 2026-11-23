@@ -104,6 +104,19 @@ Description: `docs/AI_RECONCILIATION.md`. Files: `backend/loans/tests/test_recon
 | AI-T13 | Database | Bad `mode`, negative numbers, delete a row that has runs, migration on a database with data, no model change without a migration | Database refuses; old rows get an empty `description` | `test_reconcile_db` |
 | AI-T14 | Demo file | Seed (24 Nov 2026), import `bank_ai_demo.csv`, ask for suggestions | Each row gets the answer in the table of `docs/AI_RECONCILIATION.md`; Apply = resolve; high after disbursement of loan 106 | `test_reconcile_demo`, e2e 15 |
 
+Added after the independent review (AI-T15 ... AI-T22):
+
+| Id | Scenario | Expected result | Automated test |
+|---|---|---|---|
+| AI-T15 | A bank text that reads like an order, with a model that would obey | The model is not asked at all; `needs_human`; the text of the attacker is not shown; saved once | `test_a_row_that_reads_like_an_order_is_not_given_to_the_model`, `test_validation_alone_refuses_an_obedient_model` |
+| AI-T16 | The loan column and the text name different loans, a model tries to post | The rules' answer stands, the risk "point to different clients" is shown | `test_a_clash_between_the_column_and_the_text_...`, `RuleEdgeTests` |
+| AI-T17 | Warnings of the rules in a model run | Always shown, even if the model wrote none | `test_the_warnings_of_the_rules_are_always_shown_in_a_model_run` |
+| AI-T18 | A model answers at once without a tool call | The code shows the loan to itself (tool `get_loan` in the steps); a loan the row does not point to is still refused | `test_a_model_that_answers_at_once_...`, `test_a_quick_answer_about_a_loan_the_row_does_not_point_to_is_still_refused` |
+| AI-T19 | Search outside the bank text, `NaN`, a huge number, a tool that breaks | Error objects, no HTTP 500, no walk through the client list | `test_reconcile_tools` (new tests) |
+| AI-T20 | Another given name next to the surname; case endings of a name in the model text; money in the model text | No match for another person; the name or the money is replaced by a template | `RuleEdgeTests`, `test_reconcile_numbers` (new tests) |
+| AI-T21 | Slow first provider; half an HTTP answer; an unexpected error in the agent | The next provider only gets the time that is left; an error, not a crash; a saved template run with a short error | `ChainBudgetTests`, `HalfAnswerTests`, `test_an_unexpected_error_inside_the_agent_still_saves_a_template_run` |
+| AI-T22 | The hourly limit in the middle of "Suggest for all"; the old code inserts a row without the new column; a loan number with an odd digit in the CSV | The finished rows are kept (`stopped: limit`); the insert works; the row goes to Unmatched | `BatchLimitTests`, `OldCodeSafetyTests`, `test_a_loan_number_with_an_unusual_digit_...` |
+
 The panel on the page: Vitest `unmatched.test.tsx` (template, AI, fallback hint, Apply, Ignore, no Apply for other actions, 429, batch, run log for the admin only).
 
 ## Client side: days to the next payment and charts (DP-01 ... DP-20)
@@ -125,7 +138,7 @@ Files: `backend/loans/tests/test_client_dates.py`, `frontend/src/test/dueAndChar
 | DP-09 | Closed loan, applied loan, approved loan (no plan) | no days, no date | `test_a_closed_loan_or_a_loan_without_a_plan_has_nothing_due`, `test_loans_that_are_not_active_have_null_fields_in_the_api` |
 | DP-10 | Loan page, dashboard card and staff page | the same numbers (int and text) | `test_the_api_gives_the_same_values_on_the_loan_page_the_dashboard_and_for_staff` |
 | DP-11 | Principal progress of a new loan | paid 0.00, left = loan amount | `test_a_loan_with_no_payment_has_everything_left`, `test_total_is_the_loan_amount` |
-| DP-12 | Interest is paid first inside an installment | interest + 1 000 paid = 1 000 principal paid; only interest = 0 | `test_inside_one_installment_the_interest_is_paid_first`, `test_only_interest_paid_means_no_principal_paid` |
+| DP-12 | Money for an installment counts against its principal first (the same rule as the payoff quote); after a restructuring | 1 000 paid = 1 000 principal paid; principal left = the quote's future principal; after restructuring principal left = the remaining debt | `test_money_for_an_installment_counts_against_its_principal_first_like_the_payoff_quote`, `test_principal_left_is_the_same_number_as_in_the_payoff_quote`, `test_after_a_restructuring_the_left_principal_is_the_remaining_debt` |
 | DP-13 | Full installment, closed loan, early closed loan | full principal of the installment; nothing left | `test_a_full_installment_pays_its_whole_principal`, `test_a_closed_loan_has_nothing_left`, `test_an_early_closed_loan_has_nothing_left` |
 | DP-14 | Due note in English: today, singular, plural, overdue | "Due today", "in 1 day", "in 5 days", "Overdue by 12 days" | `dueAndCharts.test.tsx` (days to the next payment) |
 | DP-15 | Russian plural forms 1, 2, 4, 5, 11, 21, 22, 25 and Kazakh text | день, дня, дня, дней, дней, день, дня, дней | `Russian plural for %i days`, `Kazakh text` |

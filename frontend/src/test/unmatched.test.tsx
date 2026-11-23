@@ -77,7 +77,8 @@ describe("unmatched page with AI suggestions", () => {
     expect(within(panel).getByTestId("ai-source")).toHaveTextContent("AI");
     expect(within(panel).getByTestId("ai-source")).toHaveAttribute("title", "groq · gpt-oss");
     expect(within(panel).queryByTestId("ai-fallback")).toBeNull();
-    expect(within(panel).getByText("find_clients")).toBeInTheDocument();
+    expect(within(panel).getByText(/Searched clients by the name in the text/)).toBeInTheDocument(); // words, not the name of the tool
+    expect(within(panel).queryByText("find_clients")).toBeNull();
     expect(within(panel).getByText(/12 ms/)).toBeInTheDocument();
   });
 
@@ -150,7 +151,7 @@ describe("unmatched page with AI suggestions", () => {
       ? { body: { suggestions: { 7: suggestion() }, stopped: "" } } : undefined));
     renderWithApp(<UnmatchedPage />);
     await userEvent.click(await screen.findByRole("button", { name: "Suggest for all (max 5)" }));
-    expect(await screen.findByText("1 rows were checked.")).toBeInTheDocument();
+    expect(await screen.findByText("Rows checked: 1.")).toBeInTheDocument();
   });
 
   it("the batch button says when the daily budget stopped it", async () => {
@@ -166,7 +167,7 @@ describe("unmatched page with AI suggestions", () => {
       ? { body: { suggestions: { 7: suggestion() }, stopped: "time" } } : undefined));
     renderWithApp(<UnmatchedPage />);
     await userEvent.click(await screen.findByRole("button", { name: "Suggest for all (max 5)" }));
-    expect(await screen.findByText("1 rows were checked. Press the button again for the rest.")).toBeInTheDocument();
+    expect(await screen.findByText("Rows checked: 1. Press the button again for the rest.")).toBeInTheDocument();
   });
 
   it("only the admin gets the run log", async () => {
