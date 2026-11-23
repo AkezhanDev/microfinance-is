@@ -288,7 +288,7 @@ Changing `DEMO_PASSWORD` later does not change users that already exist. Change 
 | `AI_RECONCILE_MODE` | api | `stub` (default): templates only. `live`: a model may help with unmatched rows |
 | `GROQ_API_KEY`, `MISTRAL_API_KEY` | api | keys for `live` mode. Type them in the Render panel, never in git |
 | `AI_LIVE_LANGUAGES`, `AI_DAILY_TOKEN_BUDGET` | api | languages where the model may write (default `en,ru`), tokens per day (default `150000`) |
-| `AI_MODEL_GROQ`, `AI_MODEL_MISTRAL`, `AI_RUN_TOKEN_CAP`, `AI_MAX_STEPS`, `AI_TIMEOUT_SECONDS`, `AI_BATCH_SECONDS` | api | model names, limits of one run (optional, see `docs/AI_RECONCILIATION.md`) |
+| `AI_MODEL_GROQ`, `AI_MODEL_MISTRAL`, `AI_RUN_TOKEN_CAP`, `AI_MAX_STEPS`, `AI_TIMEOUT_SECONDS`, `AI_BATCH_SECONDS`, `AI_MAX_OUTPUT_TOKENS` | api | model names, limits of one run (optional, see `docs/AI_RECONCILIATION.md`) |
 | `NODE_VERSION` | web | Node version for the React build |
 | `VITE_HIDE_DEMO_HINT` | web | `1`: hide the demo password on the login page |
 
