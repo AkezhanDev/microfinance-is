@@ -1,4 +1,6 @@
 """AI suggestions for unmatched bank rows. They only suggest: a person applies one with the normal "resolve"."""
+import time
+
 from django.shortcuts import get_object_or_404
 from django.utils import translation
 from drf_spectacular.utils import extend_schema
@@ -38,15 +40,21 @@ class AiSuggestView(APIView):
 
 
 class AiSuggestBatchView(APIView):
-    """The first open rows that have no suggestion yet (at most 5), one after the other. Stops when the daily budget is used."""
+    """The first open rows that have no suggestion yet (at most 5), one after the other.
+
+    It stops when the daily budget is used, or when the time for one request is used (the first row is always done).
+    """
 
     roles = BANK_ROLES
 
     @extend_schema(request=None, responses={200: dict})
     def post(self, request):
         rows = UnmatchedPayment.objects.filter(status=UnmatchedPayment.Status.OPEN, ai_runs__isnull=True)
-        results, stopped = {}, ""
+        results, stopped, started = {}, "", time.monotonic()
         for row in rows.order_by("-created_at", "-pk")[:config.batch_limit()]:
+            if results and time.monotonic() - started >= config.batch_seconds():
+                stopped = "time"
+                break
             result = service.suggest(request.user, row.pk, language_of(request))
             results[row.pk] = result
             if result["fallback_reason"] == "budget":
