@@ -164,6 +164,10 @@ Files: `frontend/src/test/uxClient.test.tsx` and the files named in the table. "
 
 ## Result of the last run
 
-Backend: 162 automated tests, all passed (11 Nov 2026).
-Frontend: typecheck, lint, 9 unit tests and build passed.
-The 20 scenarios above should also be clicked through once by hand on the running system before the weekly check.
+24 November 2026 (all run on the Docker stack, nothing skipped):
+- Backend: 494 automated tests, all passed (also with `CI=true`: the audit-label test ran and did not skip).
+- Frontend: lint and typecheck clean, 94 unit tests and the build passed.
+- End-to-end (Playwright): 49 tests in 16 files, all passed.
+- Database roles: `db_roles --check` 9 checks OK. `render-build.sh` was run twice on an old database (migration 0006 plus old demo data) and twice on an empty one.
+The real AI providers (Groq, Mistral) were **not** tested: there was no key on the test computer.
+The 20 scenarios at the top should also be clicked through once by hand before the weekly check.
