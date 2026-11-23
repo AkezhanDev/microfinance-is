@@ -1,5 +1,7 @@
 """Turns model objects into plain dicts for JSON. No rules here, only shaping."""
-from django.utils import translation
+from decimal import Decimal
+
+from django.utils import timezone, translation
 from django.utils.translation import gettext
 
 from .. import mock_bank, services
@@ -64,6 +66,31 @@ def next_payment(quote):
                      "amount_kzt": m(nxt["amount_kzt"])} if nxt else None}
 
 
+def due_info(loan, today=None):
+    """Days from today to the next unpaid installment (negative = overdue) and its date. (None, None) when nothing is due.
+
+    "Next unpaid" is the oldest installment that still has money to pay: it can be overdue.
+    """
+    if loan.status != Loan.Status.DISBURSED:
+        return None, None
+    today = today or timezone.localdate()
+    for inst in loan.installments.exclude(status="restructured").order_by("number"):
+        if inst.amount_due_kzt - inst.paid_kzt > 0:
+            return (inst.due_date - today).days, inst.due_date.isoformat()
+    return None, None
+
+
+def principal_progress(installments):
+    """Paid and left principal for the progress chart. Inside one installment the interest is paid first."""
+    total = paid = Decimal("0")
+    for i in installments:
+        if i.status == "restructured":
+            continue
+        total += i.principal_kzt
+        paid += i.principal_kzt if i.paid_kzt >= i.amount_due_kzt else max(Decimal("0"), min(i.principal_kzt, i.paid_kzt - i.interest_kzt))
+    return {"total_kzt": m(services.money(total)), "paid_kzt": m(services.money(paid)), "left_kzt": m(services.money(total - paid))}
+
+
 def review_progress(loan):
     """How many approvals a loan under review has. Only numbers: no names, no score, no comments."""
     if loan.status != Loan.Status.APPLIED:
@@ -88,6 +115,7 @@ def client_loan_cards(loans):
             "next_payment": next_payment(mock_bank.next_payment(loan)) if active else None,
             "review_progress": review_progress(loan),
             "awaiting_disbursement": loan.status == Loan.Status.APPROVED,
+            **dict(zip(("days_to_next_payment", "next_payment_due_date"), due_info(loan))),
         })
     return cards
 

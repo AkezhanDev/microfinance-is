@@ -103,6 +103,10 @@ def loan_detail(loan, user):
     )
     quote = mock_bank.next_payment(loan) if active else None
     out["next_payment"] = present.next_payment(quote)
+    out["days_to_next_payment"], out["next_payment_due_date"] = present.due_info(loan)
+    # Paid and left principal, for the progress chart (read only).
+    shows_plan = loan.status in (Loan.Status.DISBURSED, Loan.Status.CLOSED)
+    out["principal"] = present.principal_progress(loan.installments.all()) if shows_plan else None
     # Demo bank buttons (the server decides, React only shows them).
     online = is_client and active and settings.MOCK_BANK_ENABLED
     out["can_pay_online"] = bool(online and quote)
