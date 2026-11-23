@@ -1,6 +1,7 @@
 """Every action code written to the audit log has a translated label in the React app."""
 import ast
 import json
+import os
 from pathlib import Path
 
 from django.conf import settings
@@ -42,6 +43,11 @@ class AuditLabelTests(SimpleTestCase):
         self.assertEqual(dynamic, [], "write the action code as a plain string")
 
     def test_every_code_has_a_label_in_every_language(self):
+        if not I18N.is_dir():
+            # The compose file mounts the folder. Without it we skip on a laptop, but CI must never skip.
+            if os.environ.get("CI"):
+                self.fail(f"CI is set but {I18N} does not exist, so the labels were not checked")
+            self.skipTest(f"{I18N} is not mounted in this environment")
         for lang in ("en", "ru", "kk"):
             labels = dict(flatten(json.loads((I18N / f"{lang}.json").read_text(encoding="utf-8"))))
             missing = sorted({code for code in audit_codes().values() if code and f"audit.action.{code}" not in labels})

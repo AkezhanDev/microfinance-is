@@ -50,6 +50,20 @@ Browser test: `e2e/tests/09-early-repayment.spec.ts` (client1 pays the next paym
 More tests for the same area: `test_mock_bank.py` (23 tests: expiry, cancel, owner only, locks in the database), `test_trust.py` (24 tests: levels, pause, `was_late`, rate discount, API),
 `test_passwords.py` (password policy and change-password), `test_audit_labels.py`, `test_product_translations.py`, `test_seed_portal.py`.
 
+## Weekly review scenarios (RV-01 ... RV-03) and the audit label check
+
+File: `backend/loans/tests/test_review_scenarios.py`. The label test is `test_audit_labels.py`.
+
+| Id | Scenario | Steps | Expected result | Automated test |
+|---|---|---|---|---|
+| RV-01 | The same CSV twice | The collector imports a file, then the same file again | The second run adds 0 payments and shows 1 duplicate | `test_rv01_the_same_csv_twice_adds_no_payment` |
+| RV-02 | Paying a late installment keeps the memory | An installment is overdue (status late), then it is paid | Status is paid, `was_late` stays true | `test_rv02_paying_an_overdue_installment_keeps_was_late` |
+| RV-03 | Reports are closed for some roles | Call `GET /api/reports/` as `officer1` and as a client | 403 for both; 200 for the risk manager and the admin | `test_rv03_reports_are_closed_for_officer_and_client` |
+| RV-04 | Every audit action has a label | Add an `audit(...)` call with a new code, or remove a key from a language file | The test fails with `add audit.action.<code> to <lang>.json`; a code built at run time fails with "write the action code as a plain string" | `test_audit_labels` (3 tests) |
+
+The label test needs `frontend/src/i18n`. The compose file mounts it into the backend container (read-only).
+Without the folder the test is skipped, except when the variable `CI` is set: then a missing folder is a failure.
+
 ## Result of the last run
 
 Backend: 162 automated tests, all passed (11 Nov 2026).
