@@ -144,6 +144,7 @@
     "batchDone": "{{count}} rows were checked.",
     "batchNone": "Nothing new to check.",
     "stopped": "The daily AI budget is used. The rest were not checked.",
+    "stoppedTime": "{{count}} rows were checked. Press the button again for the rest.",
     "action": {
       "post_to_loan": "Post to the loan",
       "needs_human": "A person must decide",
