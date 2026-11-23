@@ -64,6 +64,24 @@ File: `backend/loans/tests/test_review_scenarios.py`. The label test is `test_au
 The label test needs `frontend/src/i18n`. The compose file mounts it into the backend container (read-only).
 Without the folder the test is skipped, except when the variable `CI` is set: then a missing folder is a failure.
 
+## Loan states for the client and the officer (LS-01 ... LS-08, bug B1)
+
+An approved loan is not paid out yet, so it has no payment plan and no Pay buttons. This is by design (money is never paid out automatically).
+The pages now say it. Files: `backend/loans/tests/test_loan_states.py`, `frontend/src/test/loanStates.test.tsx`, `e2e/tests/14-approval-to-payment.spec.ts`.
+
+| Id | Scenario | Steps | Expected result | Automated test |
+|---|---|---|---|---|
+| LS-01 | Under review | Client opens a loan that is applied (a loan over 1 000 000 needs 2 approvals) | `review_progress` = have 0 / need 2, then 1 / 2 after one approval; no score, no decisions, no names | `test_applied_client_sees_only_the_approval_numbers`, Vitest "applied" |
+| LS-02 | Approved, waiting | Approve a loan, open it as the client and as staff | Client: `awaiting_disbursement`, no plan, no payment flags, text "Waiting for disbursement". Officer and admin: `can_disburse`; risk manager: no | `test_approved_waits_for_disbursement_and_has_no_payment_buttons`, Vitest "approved" |
+| LS-03 | Big loan | Loan over 1 000 000: officer approves, then the risk manager | Waiting for disbursement only after the risk manager | `test_big_loan_is_approved_only_after_the_risk_manager` |
+| LS-04 | Rejected | Reject a loan | "Not approved", no actions | `test_rejected_has_no_actions`, Vitest "rejected" |
+| LS-05 | Disbursed | Disburse the approved loan | Client gets Pay and Close early; `can_disburse` is false | `test_disbursed_gives_the_client_the_payment_buttons` |
+| LS-06 | Closed | Open a closed loan as the client | No actions; summary with the total paid | `test_closed_loan_has_no_actions`, Vitest "closed" |
+| LS-07 | Dashboard | Client dashboard cards; officer and admin dashboards | One state line per card; officer and admin see the approved loans and the count; risk, collector, client do not | `test_client_dashboard_cards_carry_the_same_facts`, `test_staff_dashboard_lists_approved_loans_waiting_for_disbursement`, Vitest "dashboard card state line" |
+| LS-08 | Whole path in the browser | officer1 creates, officer2 approves, client waits, officer disburses, client pays in the demo bank | Every step shows the right card; one payment appears in the plan | `14-approval-to-payment.spec.ts` |
+| LS-09 | Payoff explanation | Client opens a disbursed loan | One sentence and a panel with three lines next to the payoff quote, in en, ru, kk | Vitest "payoff explanation", e2e 14 |
+| LS-10 | Language files match | en, ru, kk have the same keys, none is empty | Test fails and names the missing keys | `i18nParity.test.ts` |
+
 ## Result of the last run
 
 Backend: 162 automated tests, all passed (11 Nov 2026).
