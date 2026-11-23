@@ -85,6 +85,9 @@ def loan_detail(loan, user):
         "score_lines": [] if is_client else services.explain_notes(loan.score_notes),
         "approval": None if is_client else {**state, "needs_risk_manager": loan.needs_risk_manager},
         "decisions": [] if is_client else [present.decision(d) for d in decisions],
+        # Read-only facts for the status cards (the client sees only these numbers, not the decisions).
+        "review_progress": present.review_progress(loan),
+        "awaiting_disbursement": loan.status == Loan.Status.APPROVED,
         "can_decide": can_decide,
         "creator_blocked": role in DECIDERS and applied and loan.officer_id == employee.pk,
         "can_disburse": role in (Role.LOAN_OFFICER, Role.ADMIN) and loan.status == Loan.Status.APPROVED,

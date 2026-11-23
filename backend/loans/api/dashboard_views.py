@@ -21,7 +21,7 @@ class DashboardView(APIView):
         role = get_role(request.user)
         employee = get_employee(request.user)
         out = {"today": timezone.localdate().isoformat(), "role": role, "summary": None, "my_loans": None,
-               "waiting": None, "to_disburse": None, "my_latest": None, "pending_changes": None,
+               "waiting": None, "to_disburse": None, "awaiting_disbursement": None, "my_latest": None, "pending_changes": None,
                "late_rows": None, "unmatched_open": None, "audit_rows": None}
         if role == Role.CLIENT:
             loans = Loan.objects.filter(client=get_client(request.user)).select_related("client", "product")
@@ -34,9 +34,11 @@ class DashboardView(APIView):
             waiting = Loan.objects.filter(status=Loan.Status.APPLIED).exclude(officer=employee)
             waiting = waiting.exclude(decisions__employee=employee).select_related("client")
             out["waiting"] = [present.short_loan(loan) for loan in waiting[:8]]
-        if role == Role.LOAN_OFFICER:
+        if role in (Role.LOAN_OFFICER, Role.ADMIN):  # both may disburse
             approved = Loan.objects.filter(status=Loan.Status.APPROVED).select_related("client")
             out["to_disburse"] = [present.short_loan(loan) for loan in approved[:8]]
+            out["awaiting_disbursement"] = approved.count()
+        if role == Role.LOAN_OFFICER:
             mine = Loan.objects.filter(officer=employee).select_related("client")
             out["my_latest"] = [present.short_loan(loan) for loan in mine[:8]]
         if role == Role.RISK_MANAGER:

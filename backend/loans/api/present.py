@@ -64,6 +64,14 @@ def next_payment(quote):
                      "amount_kzt": m(nxt["amount_kzt"])} if nxt else None}
 
 
+def review_progress(loan):
+    """How many approvals a loan under review has. Only numbers: no names, no score, no comments."""
+    if loan.status != Loan.Status.APPLIED:
+        return None
+    state = services.approval_state(loan)
+    return {"have": state["have"], "need": state["need"]}
+
+
 def client_loan_cards(loans):
     """The loan cards on the client dashboard: the table row plus progress and the next payment."""
     loans = list(loans)
@@ -78,6 +86,8 @@ def client_loan_cards(loans):
             "paid_percent": shown["paid_percent"] if shown else 0,
             "overdue_amount": shown["overdue_amount"] if shown and active else None,
             "next_payment": next_payment(mock_bank.next_payment(loan)) if active else None,
+            "review_progress": review_progress(loan),
+            "awaiting_disbursement": loan.status == Loan.Status.APPROVED,
         })
     return cards
 
