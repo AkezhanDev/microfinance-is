@@ -35,7 +35,8 @@ GRANT SELECT ON
 TO mf_readonly;
 
 -- The table payment_intents (demo bank requests) is in no GRANT on purpose: neither role can read it.
--- A later GRANT ON ALL TABLES would open it, so keep this list explicit.
+-- The same is true for ai_reconcile_runs (the log of AI suggestions for unmatched bank rows).
+-- A later GRANT ON ALL TABLES would open them, so keep this list explicit.
 
 -- Example logins (remove the comments and set a real password):
 --   CREATE ROLE anna_collector LOGIN PASSWORD 'change-me' IN ROLE mf_collector;
