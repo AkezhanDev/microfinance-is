@@ -81,6 +81,7 @@ describe("client dashboard", () => {
     id: 101, client_id: 1, client_name: "A", product: "Standard", amount_kzt: "500000.00", term_months: 12, status: "disbursed",
     balance: "300000.00", days_past_due: 12, paid_percent: 33, overdue_amount: "47279.80",
     next_payment: { total_kzt: "94559.60", overdue_kzt: "47279.80", next: { number: 5, due_date: "2026-12-01", amount_kzt: "47279.80" } },
+    review_progress: null, awaiting_disbursement: false,
   };
 
   it("each card is a link with progress, next payment and an overdue notice", async () => {

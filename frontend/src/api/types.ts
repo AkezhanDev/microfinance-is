@@ -62,6 +62,8 @@ export interface ClientLoanCard extends LoanRow {
   paid_percent: number;
   overdue_amount: string | null;
   next_payment: NextPayment | null;
+  review_progress: ReviewProgress | null; // only while the loan is under review
+  awaiting_disbursement: boolean; // approved, not paid out yet
 }
 export interface ShortLoan {
   id: number;
@@ -118,6 +120,11 @@ export interface PaymentRow {
   client_name: string | null;
   amount_kzt: string;
 }
+/** Only two numbers: the client does not see who decided. */
+export interface ReviewProgress {
+  have: number;
+  need: number;
+}
 export interface Approval {
   have: number;
   need: number;
@@ -152,6 +159,8 @@ export interface LoanDetail {
   band: "low" | "medium" | "high" | null;
   score_lines: string[];
   approval: Approval | null;
+  review_progress: ReviewProgress | null;
+  awaiting_disbursement: boolean;
   decisions: Decision[];
   can_decide: boolean;
   creator_blocked: boolean;
@@ -202,6 +211,7 @@ export interface Dashboard {
   my_loans: ClientLoanCard[] | null;
   waiting: ShortLoan[] | null;
   to_disburse: ShortLoan[] | null;
+  awaiting_disbursement: number | null;
   my_latest: ShortLoan[] | null;
   pending_changes: Array<LoanChange & { client_name: string }> | null;
   late_rows: LateRow[] | null;

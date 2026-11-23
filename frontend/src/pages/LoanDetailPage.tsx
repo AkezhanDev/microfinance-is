@@ -4,13 +4,13 @@ import { useTranslation } from "react-i18next";
 import { useDisburse, useLoan } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { Badge, StatusBadge } from "../components/Badge";
-import { Button } from "../components/Button";
 import { Card, Facts } from "../components/Card";
 import { QueryBoundary } from "../components/States";
 import { formatDate, formatMoney } from "../lib/format";
 import { showToast } from "../lib/toast";
 import { ApprovalCard, ScoreCard } from "./loan/LoanApproval";
 import { LoanClientActions } from "./loan/LoanClientActions";
+import { ClientStatusCard, DisburseCard } from "./loan/LoanStatusCard";
 import { LoanCloseEarly } from "./loan/LoanCloseEarly";
 import { HistoryTable, PendingChangeCard, RestructureForm } from "./loan/LoanRestructure";
 import { PaymentsTable, PlanTable } from "./loan/LoanTables";
@@ -46,8 +46,9 @@ export default function LoanDetailPage() {
                 {" · "}{loan.product}
               </p>
             </div>
-            {loan.can_disburse && <Button loading={disburse.isPending} onClick={() => void doDisburse()}>{t("loan.disburse")}</Button>}
           </div>
+
+          <DisburseCard loan={loan} loading={disburse.isPending} onDisburse={() => void doDisburse()} />
 
           <div className="grid gap-4 md:grid-cols-2">
             <Card title={t("loan.terms")}>
@@ -79,6 +80,7 @@ export default function LoanDetailPage() {
             </div>
           )}
 
+          {isClient && <ClientStatusCard loan={loan} />}
           {isClient && <LoanClientActions loan={loan} />}
           <PendingChangeCard loan={loan} />
           <PlanTable loan={loan} />

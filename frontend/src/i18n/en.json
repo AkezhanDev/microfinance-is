@@ -46,7 +46,7 @@
     "outstanding": "Money still owed (KZT)", "overdue": "Overdue amount (KZT)", "par30": "PAR30",
     "par30Hint": "loans more than 30 days late", "myLoans": "My loans", "noLoans": "You have no loans yet.",
     "waiting": "Waiting for your decision", "nothingWaiting": "Nothing is waiting.",
-    "toDisburse": "Approved, ready to disburse", "nothingToDisburse": "Nothing to disburse.",
+    "toDisburse": "Approved, waiting for disbursement", "nothingToDisburse": "Nothing to disburse.",
     "requests": "Restructuring requests", "noRequests": "No requests.", "late": "Late clients",
     "noLate": "No late payments.", "unmatched": "Unmatched bank payments", "unmatchedRows": "rows need a manual check.",
     "openList": "Open the list", "myLatest": "My latest applications", "latestActions": "Latest actions",
@@ -253,7 +253,39 @@
     "closeTitle": "Close the loan early",
     "closeHelp": "You pay what is due now plus the unpaid principal. Interest of future payments is not charged. You confirm it in the demo bank.",
     "closeButton": "Close the loan in the demo bank",
-    "demoNote": "Demo: no real money moves."
+    "demoNote": "Demo: no real money moves.",
+    "state": {
+      "applied": {
+        "title": "Under review",
+        "text": "We are checking your application. Approvals: {{have}} of {{need}}. This page updates after the decision."
+      },
+      "approved": {
+        "title": "Approved. Waiting for disbursement",
+        "text": "You can pay after the loan officer disburses the loan. The payment plan will then appear here."
+      },
+      "rejected": {
+        "title": "Not approved",
+        "text": "This application was not approved. Please ask the bank for details."
+      },
+      "closed": {
+        "title": "Loan closed",
+        "text": "All payments are made. Total paid: {{paid}}."
+      }
+    },
+    "stateShort": {
+      "applied": "Under review · {{have}} of {{need}} approvals",
+      "approved": "Approved · waiting for disbursement",
+      "rejected": "Not approved"
+    },
+    "approvedStaffTitle": "Approved. Next step: disburse the loan",
+    "approvedStaffText": "Disbursing creates the payment plan. Until then the client cannot pay.",
+    "how": {
+      "title": "How is it calculated",
+      "one": "You pay what is already due, plus the unpaid principal, plus a small fee on that principal. Interest of future months is not charged.",
+      "l1": "Due now = the unpaid part of every installment with a due date up to today (principal and interest).",
+      "l2": "Future principal = the unpaid principal of the installments after today. Their interest is not charged: this is the interest you save.",
+      "l3": "Fee = future principal × the fee percent of your product. Total = due now + future principal + fee."
+    }
   },
   "bank": {
     "title": "Demo bank",

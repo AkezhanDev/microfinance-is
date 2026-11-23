@@ -7,6 +7,7 @@ import type { LoanDetail, PaymentIntent } from "../../api/types";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { formatDate, formatMoney2 } from "../../lib/format";
+import { PayoffHowTo } from "./PayoffHowTo";
 
 /** What the client can do on its own loan: see the next payment, pay it, or close the loan early. */
 export function LoanClientActions({ loan }: { loan: LoanDetail }) {
@@ -69,6 +70,7 @@ export function LoanClientActions({ loan }: { loan: LoanDetail }) {
                 <div className="flex justify-between gap-3 text-slate-600"><dt>{t("loan.earlySaved")}</dt><dd>{formatMoney2(quote.saved_interest_kzt)}</dd></div>
                 <div className="flex justify-between gap-3 border-t border-slate-200 pt-1 font-semibold"><dt>{t("loan.earlyTotal")}</dt><dd>{formatMoney2(quote.total_kzt)}</dd></div>
               </dl>
+              <PayoffHowTo />
               <Button variant="secondary" loading={intent.isPending} onClick={() => void go("early_close")}>{t("portal.closeButton")}</Button>
             </Card>
           )}

@@ -66,7 +66,7 @@ export default function DashboardPage() {
           {d.my_loans && <ClientDashboard loans={d.my_loans} />}
           <div className="grid gap-4 md:grid-cols-2">
             {d.waiting && <Card title={t("dashboard.waiting")}><LoanList loans={d.waiting} empty={t("dashboard.nothingWaiting")} /></Card>}
-            {d.to_disburse && <Card title={t("dashboard.toDisburse")}><LoanList loans={d.to_disburse} empty={t("dashboard.nothingToDisburse")} /></Card>}
+            {d.to_disburse && <Card title={`${t("dashboard.toDisburse")}${d.awaiting_disbursement ? ` (${d.awaiting_disbursement})` : ""}`}><LoanList loans={d.to_disburse} empty={t("dashboard.nothingToDisburse")} /></Card>}
             {d.pending_changes && (
               <Card title={t("dashboard.requests")}>
                 {d.pending_changes.length === 0 && <p className="text-sm text-slate-500">{t("dashboard.noRequests")}</p>}

@@ -7,6 +7,8 @@ import type { ClientLoanCard } from "../api/types";
 import { StatusBadge } from "../components/Badge";
 import { TrustCard } from "../components/TrustCard";
 import { formatDate, formatMoney } from "../lib/format";
+import { stateShortKey } from "../lib/loanState";
+
 
 /** The progress bar: how much of the loan is paid. The number comes from the server. */
 function Progress({ percent }: { percent: number }) {
@@ -43,6 +45,11 @@ function LoanCard({ loan }: { loan: ClientLoanCard }) {
         {formatMoney(loan.amount_kzt)} {t("common.kzt")} · {loan.term_months} {t("common.months")}
         {loan.balance !== null && <> · {t("dashboard.balance")}: <b>{formatMoney(loan.balance)} {t("common.kzt")}</b></>}
       </p>
+      {stateShortKey(loan.status) && (
+        <p className="mt-2 text-sm font-medium text-slate-800" data-testid="loan-card-state">
+          {t(stateShortKey(loan.status) as string, { have: loan.review_progress?.have ?? 0, need: loan.review_progress?.need ?? 1 })}
+        </p>
+      )}
       {(loan.status === "disbursed" || loan.status === "closed") && <Progress percent={loan.paid_percent} />}
       {next && (
         <p className="mt-2 text-sm">
