@@ -204,8 +204,8 @@ docker compose down -v                                              # stop and d
 ### Tests
 
 ```bash
-docker compose exec backend python manage.py test     # 494 backend tests (services, database rules, API, roles, languages, deploy settings, trust ladder, demo bank, passwords, loan states, AI suggestions)
-cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 94 frontend tests
+docker compose exec backend python manage.py test     # 521 backend tests (services, database rules, API, roles, languages, deploy settings, trust ladder, demo bank, passwords, loan states, AI suggestions)
+cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 98 frontend tests
 cd e2e && npm ci && npx playwright install chromium && npx playwright test   # 49 end-to-end tests (16 files: roles, loans, import, early repayment, themes, mobile width, account, approval to payment, AI suggestions, charts)
 ```
 
