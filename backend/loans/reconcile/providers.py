@@ -5,6 +5,7 @@ Rules of this file:
 - a bad JSON answer is not retried here (the agent treats it as `bad_output`);
 - keys, prompts and raw answers are never logged or stored; an error text is short (200 characters at most).
 """
+import http.client
 import json
 import time
 import urllib.error
@@ -73,7 +74,7 @@ class OpenAICompatible:
             usage = data.get("usage") or {}
         except urllib.error.HTTPError as exc:
             raise ProviderError(f"{self.name}: HTTP {exc.code}") from None
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as exc:
             raise ProviderError(f"{self.name}: {type(exc).__name__}") from None
         except (ValueError, KeyError, IndexError, TypeError):
             raise ProviderError(f"{self.name}: unreadable answer") from None
@@ -98,7 +99,7 @@ class FakeProvider:
 
     def complete(self, messages, tools, tool_choice, timeout, max_tokens):
         self.calls += 1
-        self.seen.append({"messages": len(messages), "tool_choice": tool_choice})
+        self.seen.append({"messages": len(messages), "tool_choice": tool_choice, "timeout": timeout})
         if not self.steps:
             raise ProviderError(f"{self.name}: no more steps")
         step = self.steps.pop(0)
@@ -118,13 +119,19 @@ class Chain:
     def has_providers(self):
         return bool(self.providers)
 
-    def complete(self, messages, tools, tool_choice, timeout, max_tokens):
+    def complete(self, messages, tools, tool_choice, timeout, max_tokens, budget=None):
+        """`timeout` is for one provider. `budget` is the time for the whole step: all providers together stay inside it."""
         errors = []
+        started = time.monotonic()
         for provider in self.providers:
             if provider.name in self.failed:
                 continue
+            left = timeout if budget is None else min(timeout, budget - (time.monotonic() - started))
+            if left < 1:
+                errors.append("no time left")
+                break
             try:
-                return provider.complete(messages, tools, tool_choice, timeout, max_tokens)
+                return provider.complete(messages, tools, tool_choice, left, max_tokens)
             except ProviderError as exc:
                 self.failed.add(provider.name)
                 errors.append(str(exc)[:80])

@@ -49,7 +49,8 @@ def run_token_cap():
 
 
 def max_output_tokens():
-    return 500
+    """Per model call. A reasoning model counts its thinking here too: raise it if answers are cut."""
+    return _int("AI_MAX_OUTPUT_TOKENS", 500)
 
 
 def calls_per_hour():

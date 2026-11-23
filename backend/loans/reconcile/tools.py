@@ -76,10 +76,25 @@ def _loan(ctx, args):
     return loan, None
 
 
+def in_the_text(query, description):
+    """True when every word of the query comes from the bank text (a small typo is fine). The model cannot search for other names."""
+    text_words = names.tokens(description)
+    for word in names.tokens(query):
+        if len(word) == 1:
+            ok = any(w[:1] == word for w in text_words)
+        else:
+            ok = any(names.distance(word, w) <= 2 for w in text_words)
+        if not ok:
+            return False
+    return True
+
+
 def find_clients(ctx, args):
     query = args.get("query")
     if not isinstance(query, str) or len(query.strip()) < 3:
         return _error("bad_arguments")
+    if not in_the_text(query, ctx.row.description):
+        return _error("query_not_in_text")  # no walking through the client list: only names that the bank text has
     found = []
     for client, _score in names.match_clients(query[:80], limit=5):
         ref = ctx.refs.setdefault(client.pk, f"c{len(ctx.refs) + 1}")
@@ -133,6 +148,8 @@ def find_similar_payments(ctx, args):
         amount = Decimal(str(args.get("amount_kzt")))
     except InvalidOperation:
         return _error("bad_arguments")
+    if not amount.is_finite() or not 0 < amount < Decimal("1e12"):  # "NaN" and "1e999999" must not reach the database
+        return _error("bad_arguments")
     if isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= 7:
         return _error("bad_arguments")
     found = checks.similar_payments(loan.pk, amount, ctx.row.paid_at, days)
@@ -166,7 +183,11 @@ def run_tool(ctx, name, arguments):
         args, result = {}, _error("bad_arguments")
     else:
         func = TOOLS.get(name)
-        result = func(ctx, args) if func else _error("unknown_tool")
+        try:
+            result = func(ctx, args) if func else _error("unknown_tool")
+        except Exception as exc:  # a tool must never break the run: the model gets an error object
+            result = _error("tool_failed")
+            args = {**args, "failed": type(exc).__name__}
     text = _fit(result)
     ctx.steps.append({"tool": name if name in TOOLS else "unknown", "ms": int((time.monotonic() - started) * 1000)})
     ctx.calls.append({"tool": name, "args": args})

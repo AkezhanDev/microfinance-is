@@ -16,7 +16,7 @@ INSTRUCTION_WORDS = (
     "jailbreak", "as an ai", "assistant", "игнориру", "инструкци", "системн", "забудь", "не обращай внимания",
     "нұсқау", "ескерме",
 )
-_ID_RE = re.compile(r"(?:loan|contract|agreement|credit|договор|займ|кредит|несие|шарт|№|#)\s*(?:no\.?|n|№|#|:)?\s*(\d{1,7})", re.I)
+_ID_RE = re.compile(r"(?:loan|contract|agreement|credit|договор|займ|кредит|несие|шарт|№|#)\s*(?:no\.?|n|№|#|:)?\s*(\d{1,7})(?![\w-])", re.I)
 _TYPO = str.maketrans({"O": "0", "o": "0", "l": "1", "I": "1", "|": "1"})
 
 
@@ -36,10 +36,10 @@ def normalize_ref(raw):
     raw = (raw or "").strip()
     if not raw:
         return None, False
-    if raw.isdigit():
+    if raw.isascii() and raw.isdigit():  # isdigit() is also true for characters like "²"
         return int(raw), False
     fixed = raw.translate(_TYPO)
-    return (int(fixed), True) if fixed.isdigit() else (None, False)
+    return (int(fixed), True) if fixed.isascii() and fixed.isdigit() else (None, False)
 
 
 def evidence_loan_ids(row):
@@ -64,12 +64,15 @@ def result(action, loan_id, confidence, codes):
 def pick_loan(row):
     """The one loan the row points to: (loan, source, codes) or a finished (None, None, early result)."""
     ref, typo = normalize_ref(row.raw_loan_ref)
-    loans = {l.pk: l for l in Loan.objects.filter(pk__in=[x for x in [ref, *ids_in_text(row.description)] if x])}
+    text_ids = ids_in_text(row.description)
+    loans = {l.pk: l for l in Loan.objects.filter(pk__in=[x for x in [ref, *text_ids] if x])}
     client = names.unique_client(row.description)
     if ref in loans:
         loan, source, codes = loans[ref], ("ref_typo" if typo else "ref"), ["ref_typo" if typo else "ref_valid"]
-    elif len(ids_in_text(row.description)) == 1 and ids_in_text(row.description)[0] in loans:
-        loan, source, codes = loans[ids_in_text(row.description)[0]], "text", ["text_id"]
+        if any(i in loans and i != ref for i in text_ids):  # the column says one loan, the text another
+            return None, None, None, result("needs_human", None, "low", [*codes, "conflict"])
+    elif len(text_ids) == 1 and text_ids[0] in loans:
+        loan, source, codes = loans[text_ids[0]], "text", ["text_id"]
     elif client is not None:
         mine = list(client.loans.all())
         active = [l for l in mine if l.status == Loan.Status.DISBURSED]
@@ -80,7 +83,7 @@ def pick_loan(row):
         code = "many_candidates" if active else "no_active_loan"
         return None, None, None, result("needs_human", None, "low", ["name_match", code])
     else:
-        many = len(names.match_clients(row.description)) > 1 or len(ids_in_text(row.description)) > 1
+        many = len(names.match_clients(row.description)) > 1 or len(text_ids) > 1
         return None, None, None, result("needs_human", None, "low", ["many_candidates" if many else "no_candidate"])
     if client is not None:
         if client.pk != loan.client_id:

@@ -54,14 +54,50 @@ def word_score(name_word, text_words):
     return best
 
 
+# Words that often stand next to a name in a bank text. A word that is none of these, and is not the client's
+# first name, next to the surname means "another person" (Zhanar Bekova is not Aigerim Bekova).
+BANK_WORDS = {
+    "oplata", "opłata", "kredit", "kredita", "perevod", "platezh", "platyozh", "dogovor", "dogovoru", "vznos", "pogashenie",
+    "pogasheniya", "zaym", "zayma", "spasibo", "thanks", "thank", "you", "please", "pls", "repeat", "monthly", "first",
+    "second", "last", "tg", "kzt", "tenge", "express", "standard", "business", "installment", "again", "extra",
+}
+
+
+DIGRAPHS = {"zh", "kh", "ts", "ch", "sh", "yu", "ya"}
+
+
+def other_person_next_to(first, last, text_words):
+    """True when the word before or after the surname is a different given name or a different initial."""
+    for i, word in enumerate(text_words):
+        if len(word) < 2 or distance(word, last) > _allowed(last):
+            continue
+        for j in (i - 1, i + 1):
+            if not 0 <= j < len(text_words):
+                continue
+            near = text_words[j]
+            if near in BANK_WORDS:
+                continue
+            if len(near) == 1 or near in DIGRAPHS:  # an initial (one Cyrillic letter can become two Latin ones: Ж -> zh)
+                if not first.startswith(near):
+                    return True
+            elif len(near) == 2:
+                continue  # a short word such as "za" or "po"
+            elif distance(near, first) > _allowed(first) and distance(near, last) > _allowed(last):
+                return True
+    return False
+
+
 def client_score(full_name, text_words):
-    """Points of one client for a text. The surname must match as a full word; the first name may be an initial."""
+    """Points of one client for a text. The surname must match as a full word; the first name may be an initial.
+
+    A different given name next to the surname cancels the match.
+    """
     words = tokens(full_name)
     if len(words) < 2:
         return 0.0
     first, last = words[0], words[-1]
     surname = word_score(last, text_words)
-    if surname < 1.0:
+    if surname < 1.0 or other_person_next_to(first, last, text_words):
         return 0.0
     return surname + word_score(first, text_words)
 

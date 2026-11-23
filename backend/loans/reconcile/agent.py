@@ -76,7 +76,7 @@ def run(row, language, chain, ctx, clock=providers.now):
         last = step == steps - 1
         try:
             reply = chain.complete(messages, tools.SCHEMAS, "none" if last else "auto",
-                                   min(config.timeout_seconds(), left), config.max_output_tokens())
+                                   min(config.timeout_seconds(), left), config.max_output_tokens(), budget=left)
         except providers.ProviderError as exc:
             out.fallback, out.error = "provider_failed", str(exc)[:200]
             break

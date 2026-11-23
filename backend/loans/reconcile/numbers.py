@@ -25,18 +25,22 @@ def normalize(token):
     return (whole.lstrip("0") or "0") + (f".{fraction}" if fraction else "")
 
 
-def numbers_in(text):
-    return {normalize(t) for t in _NUMBER.findall(_GROUP.sub("", str(text)))}
+def numbers_in(text, plain=False):
+    """The numbers of a text. With plain=True money (a number with a decimal point) is skipped."""
+    found = _NUMBER.findall(_GROUP.sub("", str(text)))
+    return {normalize(t) for t in found if not (plain and ("." in t or "," in t))}
 
 
 def allowed_numbers(row, calls, results):
     """Numbers the model may write: from the row, from the arguments it sent, from the tool results."""
     source = [row.bank_ref, row.raw_loan_ref, row.raw_amount, row.raw_date, row.description,
               row.amount_kzt, row.paid_at]
-    source += [json.dumps(c, ensure_ascii=False) for c in calls] + list(results)
+    source += [json.dumps(c, ensure_ascii=False) for c in calls]
     found = set()
     for item in source:
         found |= numbers_in(item)
+    for text in results:  # from the tools only loan numbers, installment numbers, dates and days: no balances or amounts of other people
+        found |= numbers_in(text, plain=True)
     return found
 
 
@@ -49,12 +53,21 @@ def forbidden_names(row, results):
     return seen - set(names.tokens(row.description))
 
 
-def check_texts(texts, allowed, banned):
-    """(clean texts, number of texts that failed). A failed text becomes None, the caller puts a template there."""
+def hits_a_name(words, banned, keep):
+    """A word is a database name when it is one, or has the same first 5 letters (a case ending: Bekova, Bekovoy)."""
+    stems = {b[:5] for b in banned if len(b) >= 5}
+    return any(w not in keep and (w in banned or (len(w) >= 5 and w[:5] in stems)) for w in words)
+
+
+def check_texts(texts, allowed, banned, keep=()):
+    """(clean texts, number of texts that failed). A failed text becomes None, the caller puts a template there.
+
+    `keep` are the words of the bank text itself: the model may repeat them.
+    """
     clean, bad = [], 0
     for text in texts:
         words = set(names.tokens(text))
-        if not numbers_in(text) <= allowed or words & banned:
+        if not numbers_in(text) <= allowed or hits_a_name(words, banned, set(keep)):
             clean.append(None)
             bad += 1
         else:
