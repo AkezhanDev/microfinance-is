@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-import { useDismiss, useResolve, useUnmatched } from "../api/hooks";
+import { useAiSuggestBatch, useDismiss, useResolve, useUnmatched } from "../api/hooks";
 import type { UnmatchedRow } from "../api/types";
+import { useAuth } from "../auth/AuthContext";
 import { StatusBadge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { PageHeader } from "../components/PageHeader";
@@ -13,6 +14,8 @@ import { EmptyRow, Table, Td, THead, Th, Tr } from "../components/Table";
 import { cn } from "../lib/cn";
 import { useUrlParams } from "../lib/forms";
 import { showToast } from "../lib/toast";
+import { AiButton, SuggestionPanel } from "./unmatched/AiPanel";
+import { AiRunLog } from "./unmatched/AiRunLog";
 
 const small = "min-h-8 rounded-md border border-slate-500 bg-white px-2 text-sm text-slate-900 placeholder:text-slate-500";
 
@@ -49,6 +52,7 @@ function RowActions({ row }: { row: UnmatchedRow }) {
   }
   return (
     <div className="space-y-2">
+      <AiButton row={row} />
       <div className="flex items-center gap-2">
         <input className={cn(small, "w-24")} type="number" min={1} inputMode="numeric" placeholder={t("unmatched.loanPlaceholder")}
           aria-label={t("unmatched.loanNumber")} value={loanId} onChange={(e) => setLoanId(e.target.value)} />
@@ -65,21 +69,39 @@ function RowActions({ row }: { row: UnmatchedRow }) {
 
 export default function UnmatchedPage() {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const batch = useAiSuggestBatch();
   const url = useUrlParams();
   const show = url.get("show") === "all" ? "all" : "open";
   const query = useUnmatched({ show, page: url.page });
+
+  async function suggestAll() {
+    try {
+      const result = await batch.mutateAsync();
+      const count = Object.keys(result.suggestions).length;
+      if (result.stopped === "budget") showToast("info", t("ai.stopped"));
+      else showToast(count ? "success" : "info", count ? t("ai.batchDone", { count }) : t("ai.batchNone"));
+    } catch {
+      /* the error (for example 429) is shown as a toast */
+    }
+  }
+
   return (
     <>
       <PageHeader
         title={t("unmatched.title")}
         subtitle={t("unmatched.help")}
         action={
-          <div className="flex gap-2" role="group" aria-label={t("common.filter")}>
-            <Button size="sm" variant={show === "open" ? "primary" : "secondary"} aria-pressed={show === "open"} onClick={() => url.set({ show: "", page: "" })}>{t("common.open")}</Button>
-            <Button size="sm" variant={show === "all" ? "primary" : "secondary"} aria-pressed={show === "all"} onClick={() => url.set({ show: "all", page: "" })}>{t("common.all")}</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" loading={batch.isPending} onClick={() => void suggestAll()}>{t("ai.all")}</Button>
+            <div className="flex gap-2" role="group" aria-label={t("common.filter")}>
+              <Button size="sm" variant={show === "open" ? "primary" : "secondary"} aria-pressed={show === "open"} onClick={() => url.set({ show: "", page: "" })}>{t("common.open")}</Button>
+              <Button size="sm" variant={show === "all" ? "primary" : "secondary"} aria-pressed={show === "all"} onClick={() => url.set({ show: "all", page: "" })}>{t("common.all")}</Button>
+            </div>
           </div>
         }
       />
+      <p className="mb-3 text-sm font-medium text-slate-800" data-testid="ai-note">{t("ai.suggestOnly")}</p>
       <QueryBoundary query={query}>
         {(page) => (
           <>
@@ -92,16 +114,30 @@ export default function UnmatchedPage() {
               </THead>
               <tbody>
                 {page.results.map((row) => (
-                  <Tr key={row.id}>
-                    <Td mono>{row.bank_ref}</Td><Td mono>{row.raw_loan_ref || "-"}</Td><Td num>{row.raw_amount}</Td><Td>{row.raw_date}</Td>
-                    <Td>{row.reason}</Td><Td><StatusBadge status={row.status} /></Td>
-                    <Td><RowActions row={row} /></Td>
-                  </Tr>
+                  <Fragment key={row.id}>
+                    <Tr>
+                      <Td mono>{row.bank_ref}</Td><Td mono>{row.raw_loan_ref || "-"}</Td><Td num>{row.raw_amount}</Td><Td>{row.raw_date}</Td>
+                      <Td>
+                        {row.reason}
+                        {row.description && (
+                          <p className="mt-1 text-xs text-slate-600" data-testid="payment-text">
+                            <span className="font-medium">{t("ai.paymentText")}:</span> {row.description}
+                          </p>
+                        )}
+                      </Td>
+                      <Td><StatusBadge status={row.status} /></Td>
+                      <Td><RowActions row={row} /></Td>
+                    </Tr>
+                    {row.status === "open" && row.suggestion && (
+                      <Tr><Td colSpan={7}><SuggestionPanel row={row} suggestion={row.suggestion} /></Td></Tr>
+                    )}
+                  </Fragment>
                 ))}
                 {page.results.length === 0 && <EmptyRow cols={7} text={t("unmatched.nothing")} />}
               </tbody>
             </Table>
             <Pager page={page.page} pages={page.pages} count={page.count} onPage={(p) => url.set({ page: String(p) })} />
+            {user?.role === "admin" && <AiRunLog />}
           </>
         )}
       </QueryBoundary>
