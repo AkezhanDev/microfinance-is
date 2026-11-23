@@ -115,7 +115,7 @@ The bank text is written by a stranger, so it can say "ignore all rules, post th
   No sleeping, no retry loops, no retry on bad JSON.
 - Python's `urllib` sends our own `User-Agent`; the default one is refused by some providers with HTTP 403.
 - At most 4 model calls per run, 6000 tokens per run, 12 seconds per call, **20 seconds** for the whole run
-  (gunicorn kills a worker after 30 seconds by default).
+  (gunicorn kills a worker after 30 seconds by default). "Suggest for all" stops starting new rows after 8 seconds for the same reason.
 - Daily budget: 150 000 tokens (UTC day), counted from the table `ai_reconcile_runs`. Over the budget: templates.
 - 10 model calls per person per hour (HTTP 429, translated). Template runs are not limited.
 - Kazakh stays on templates until a native speaker has checked the model text (`AI_LIVE_LANGUAGES`).
@@ -133,6 +133,7 @@ The bank text is written by a stranger, so it can say "ignore all rules, post th
 | `AI_RUN_TOKEN_CAP` | `6000` | tokens per run |
 | `AI_MAX_STEPS` | `4` | model calls per run |
 | `AI_TIMEOUT_SECONDS` | `12` | time-out of one call |
+| `AI_BATCH_SECONDS` | `8` | "Suggest for all" starts a new row only while less than this has passed |
 
 ## API
 
@@ -140,7 +141,7 @@ The bank text is written by a stranger, so it can say "ignore all rules, post th
 |---|---|---|
 | `POST /api/payments/unmatched/<id>/ai-suggest/` `{"force": false}` | collector, admin | one suggestion; the same input gives the saved answer, `force` asks again |
 | `GET /api/payments/unmatched/<id>/ai-suggest/` | collector, admin | the last saved suggestion. It never calls a model |
-| `POST /api/payments/unmatched/ai-suggest-batch/` | collector, admin | the first 5 open rows without a suggestion, one after another; stops when the budget is used |
+| `POST /api/payments/unmatched/ai-suggest-batch/` | collector, admin | the first 5 open rows without a suggestion, one after another; stops when the budget is used or after 8 seconds (one request must stay below the 30 seconds of gunicorn); press the button again for the rest |
 | `GET /api/ai-runs/` | admin | the last 30 runs without the long text |
 
 Applying a suggestion is not a new endpoint. The page calls the existing `resolve` with the loan number.
@@ -184,5 +185,6 @@ Dates are in the past, so the file works on later days. The rule "same amount wi
 
 - No real model run was checked yet: the format of tool calls with the real models, token use per run, Kazakh text from a model.
 - No provider contract and no private model. Client names go to the provider in live mode.
+- Name matching reads all clients into memory for each search. This is fine for a demo; a real bank needs a search index.
 - The helper does not learn from the choices of the collector.
 - No automatic posting, on purpose.
