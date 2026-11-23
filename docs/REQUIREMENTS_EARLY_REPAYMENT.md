@@ -65,23 +65,48 @@ saved_interest    = sum of the interest of installments with due_date > D
 
 Money is `Decimal`, never float. Restructured installments are not counted.
 
-### Worked example (seed loan 101, numbers for 15 November 2026)
+### Fee by product
+
+Express 0%, Standard 1%, Business 2% (the admin can change the percent on the Products page).
+
+### Worked example 1 (seed loan 101, payoff date 24 November 2026)
 
 Loan 101: 500 000 KZT, product Standard (24% per year, early repayment fee 1%), 12 months,
-disbursed on 12 July 2026, monthly payment 47 279.80 KZT. Four installments are paid on time
-(12 August to 12 November). Installment 5 is due on 12 December 2026.
+disbursed on 21 July 2026, monthly payment 47 279.80 KZT. Four installments are paid on time
+(21 August to 21 November). Installment 5 is due on 21 December 2026.
+The numbers below were produced by `services.payoff_quote(loan, date(2026, 11, 24))` and checked by hand.
 
 | Item | Calculation | KZT |
 |---|---|---|
-| Due now | all installments up to 15 November are paid | 0.00 |
+| Due now | installments 1 to 4 are paid, nothing else is due on 24 November | 0.00 |
 | Future principal | principal of installments 5 to 12 | 346 347.28 |
 | Fee | 1% of 346 347.28 = 3 463.4728, rounded | 3 463.47 |
 | **Payoff total** | 0.00 + 346 347.28 + 3 463.47 | **349 810.75** |
 | Saved interest | interest of installments 5 to 12 | 31 891.10 |
 
-Without early repayment the client would pay 8 x 47 279.80 = 378 238.38 KZT.
-With early repayment the client pays 349 810.75 KZT and saves 28 427.63 KZT.
-The demo data is created relative to the day it is seeded, so on another day the numbers are a little different.
+Without early repayment the client would pay 8 x 47 279.80 (the last one is 47 279.78) = 378 238.38 KZT.
+With early repayment the client pays 349 810.75 KZT and saves 28 427.63 KZT (31 891.10 interest minus the 3 463.47 fee).
+
+### Worked example 2 (the same loan, payoff date 25 December 2026, installment 5 not paid)
+
+| Item | Calculation | KZT |
+|---|---|---|
+| Due now | installment 5 (due 21 December): principal and interest, unpaid | 47 279.80 |
+| Future principal | principal of installments 6 to 12 | 305 994.43 |
+| Fee | 1% of 305 994.43 = 3 059.9443, rounded | 3 059.94 |
+| **Payoff total** | 47 279.80 + 305 994.43 + 3 059.94 | **356 334.17** |
+| Saved interest | interest of installments 6 to 12 | 24 964.15 |
+
+The demo data is created relative to the day it is seeded, so on another day the dates and numbers are different.
+The formula is the same.
+
+### How the formula is shown to the client
+
+Next to the payoff quote the client page shows one sentence: "You pay what is already due, plus the unpaid principal,
+plus a small fee on that principal. Interest of future months is not charged."
+Below it a panel "How is it calculated" opens on click or with the keyboard and has three lines:
+due now, future principal, fee and total. The texts are in English, Russian and Kazakh (`portal.how.*` in the language files).
+The logic did not change: the screen only explains what the server calculates.
 
 ## 6. The two flows
 
