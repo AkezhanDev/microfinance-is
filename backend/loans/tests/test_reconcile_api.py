@@ -1,0 +1,166 @@
+"""The API of the AI suggestions and the import column "description"."""
+from decimal import Decimal
+from unittest import mock
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+
+from loans.models import AiReconcileRun, Payment, UnmatchedPayment
+from loans.reconcile import providers
+from loans.reconcile.providers import Chain, FakeProvider
+
+from .helpers import ago
+from .reconcile_base import ReconcileBase, make_row, snapshot
+from .reconcile_fakes import final, live_env, tool_call
+
+
+class AiApiTests(ReconcileBase):
+    def setUp(self):
+        super().setUp()
+        self.row = make_row(raw_loan_ref=str(self.l_aig.pk), amount_kzt=Decimal("12345.67"), description="Aigerim Bekova")
+        self.url = f"/api/payments/unmatched/{self.row.pk}/ai-suggest/"
+
+    def fake_chain(self, *a, **k):
+        return Chain([FakeProvider([tool_call("get_loan", {"loan_id": self.l_aig.pk}),
+                                    final("post_to_loan", self.l_aig.pk, "medium", [f"The row names loan {self.l_aig.pk}."])])])
+
+    def test_only_the_collector_and_the_admin_may_use_it(self):
+        for user, status in (("collector", 200), ("admin", 200), ("officer1", 403), ("risk", 403), ("anna", 403), ("anon", 403)):
+            c = self.as_user(None if user == "anon" else user)
+            self.assertEqual(c.post(self.url, {}, format="json").status_code, status, user)
+            self.assertEqual(c.get(self.url).status_code, status, user)
+
+    def test_post_returns_a_suggestion_and_saves_it(self):
+        response = self.as_user("collector").post(self.url, {}, format="json")
+        data = response.json()["suggestion"]
+        self.assertEqual((data["action"], data["loan_id"], data["mode"], data["fallback_reason"]), ("post_to_loan", self.l_aig.pk, "stub", "mode_off"))
+        self.assertEqual(set(data), {"action", "loan_id", "confidence", "reasons", "risks", "mode", "fallback_reason", "provider",
+                                     "model", "steps", "rules", "run_id", "created_at", "cached"})
+        self.assertEqual(AiReconcileRun.objects.count(), 1)
+
+    def test_get_returns_the_last_saved_result_and_never_asks_a_model(self):
+        c = self.as_user("collector")
+        self.assertEqual(c.get(self.url).json(), {"suggestion": None})
+        c.post(self.url, {}, format="json")
+        with live_env(), mock.patch.object(providers, "default_chain", side_effect=AssertionError("a model was asked")):
+            data = c.get(self.url).json()["suggestion"]
+        self.assertEqual((data["action"], data["cached"]), ("post_to_loan", True))
+        self.assertEqual(AiReconcileRun.objects.count(), 1)
+
+    def test_a_live_run_through_the_api(self):
+        with live_env(), mock.patch.object(providers, "default_chain", side_effect=self.fake_chain):
+            data = self.as_user("collector").post(self.url, {"force": True}, format="json").json()["suggestion"]
+        self.assertEqual((data["mode"], data["provider"], len(data["steps"])), ("live", "fake", 1))
+
+    def test_texts_follow_the_language_of_the_request(self):
+        data = self.as_user("collector", lang="ru").post(self.url, {}, format="json").json()["suggestion"]
+        self.assertIn("кредит", " ".join(data["reasons"]))
+        data = self.as_user("collector", lang="kk").post(self.url, {"force": True}, format="json").json()["suggestion"]
+        self.assertIn("несие", " ".join(data["reasons"]))
+
+    def test_an_unknown_row_is_404_and_a_closed_row_is_400(self):
+        c = self.as_user("collector")
+        self.assertEqual(c.post("/api/payments/unmatched/999999/ai-suggest/", {}, format="json").status_code, 404)
+        UnmatchedPayment.objects.filter(pk=self.row.pk).update(status="dismissed")
+        self.assert_error(c.post(self.url, {}, format="json"), 400, "rule_broken")
+
+    def test_a_wrong_force_value_is_a_form_error(self):
+        self.assert_error(self.as_user("collector").post(self.url, {"force": "maybe"}, format="json"), 400, "validation_error")
+
+    def test_too_many_model_calls_give_a_translated_429(self):
+        c = self.as_user("collector", lang="ru")
+        with live_env(), mock.patch.object(providers, "default_chain", side_effect=self.fake_chain):
+            for i in range(10):
+                row = make_row(raw_loan_ref=str(self.l_aig.pk), description=f"n{i}")
+                self.assertEqual(c.post(f"/api/payments/unmatched/{row.pk}/ai-suggest/", {}, format="json").status_code, 200)
+            response = c.post(f"/api/payments/unmatched/{self.row.pk}/ai-suggest/", {}, format="json")
+        self.assertEqual(response.status_code, 429)
+        self.assertIn("Слишком много", response.json()["detail"])
+
+    def test_the_business_tables_do_not_change(self):
+        before = snapshot()
+        self.as_user("collector").post(self.url, {}, format="json")
+        self.as_user("admin").get(self.url)
+        self.assertEqual(snapshot(), before)
+
+    # ---- the list of unmatched rows
+
+    def test_the_list_shows_the_description_and_the_last_suggestion(self):
+        c = self.as_user("collector")
+        before = c.get("/api/payments/unmatched/").json()["results"]
+        self.assertEqual([r["suggestion"] for r in before], [None])
+        c.post(self.url, {}, format="json")
+        row = c.get("/api/payments/unmatched/").json()["results"][0]
+        self.assertEqual((row["description"], row["suggestion"]["action"]), ("Aigerim Bekova", "post_to_loan"))
+
+    # ---- batch
+
+    def test_batch_takes_at_most_five_rows_without_a_suggestion(self):
+        for i in range(6):
+            make_row(description=f"extra {i}")
+        c = self.as_user("collector")
+        first = c.post("/api/payments/unmatched/ai-suggest-batch/", {}, format="json").json()
+        self.assertEqual((len(first["suggestions"]), first["stopped"]), (5, ""))
+        second = c.post("/api/payments/unmatched/ai-suggest-batch/", {}, format="json").json()
+        self.assertEqual(len(second["suggestions"]), 2)  # 7 rows in all: 5 done, 2 left
+        third = c.post("/api/payments/unmatched/ai-suggest-batch/", {}, format="json").json()
+        self.assertEqual(third["suggestions"], {})
+
+    def test_batch_stops_when_the_daily_budget_is_used(self):
+        for i in range(3):
+            make_row(description=f"extra {i}")
+        AiReconcileRun.objects.create(unmatched=self.row, language="en", input_hash="x", mode="live", rule_action="a",
+                                      rule_confidence="low", action="needs_human", confidence="low", prompt_tokens=200_000)
+        AiReconcileRun.objects.filter(unmatched=self.row).update(unmatched=make_row())  # keep self.row without a run
+        with live_env(), mock.patch.object(providers, "default_chain", side_effect=self.fake_chain):
+            data = self.as_user("admin").post("/api/payments/unmatched/ai-suggest-batch/", {}, format="json").json()
+        self.assertEqual(data["stopped"], "budget")
+        self.assertEqual(len(data["suggestions"]), 1)  # it stops after the first row that hit the budget
+
+    # ---- the log of runs
+
+    def test_the_run_log_is_for_the_admin_only_and_has_no_result_text(self):
+        self.as_user("collector").post(self.url, {}, format="json")
+        self.assert_error(self.as_user("collector").get("/api/ai-runs/"), 403)
+        rows = self.as_user("admin").get("/api/ai-runs/").json()
+        self.assertEqual(len(rows), 1)
+        self.assertNotIn("result", rows[0])
+        self.assertEqual((rows[0]["bank_ref"], rows[0]["user"], rows[0]["mode"], rows[0]["tokens"]), (self.row.bank_ref, "collector", "stub", 0))
+
+    def test_the_run_log_shows_the_last_30(self):
+        for i in range(32):
+            AiReconcileRun.objects.create(unmatched=self.row, language="en", input_hash=str(i), mode="stub", rule_action="a",
+                                          rule_confidence="low", action="needs_human", confidence="low")
+        self.assertEqual(len(self.as_user("admin").get("/api/ai-runs/").json()), 30)
+
+
+class ImportDescriptionTests(ReconcileBase):
+    def upload(self, text):
+        file = SimpleUploadedFile("bank.csv", text.encode("utf-8"), content_type="text/csv")
+        return self.as_user("collector").post("/api/payments/import/", {"file": file}, format="multipart")
+
+    def test_an_old_file_without_the_column_still_works(self):
+        day = ago(3).isoformat()
+        response = self.upload(f"bank_ref,loan_id,amount_kzt,paid_at\nOLD-1,{self.l_aig.pk},1000,{day}\nOLD-2,,500,{day}\n")
+        self.assertEqual((response.status_code, response.json()["posted"], response.json()["unmatched"]), (200, 1, 1))
+        self.assertEqual(UnmatchedPayment.objects.get(bank_ref="OLD-2").description, "")
+
+    def test_the_description_is_saved_for_unmatched_rows_only(self):
+        day = ago(3).isoformat()
+        self.upload(f'bank_ref,loan_id,amount_kzt,paid_at,description\nNEW-1,{self.l_aig.pk},1000,{day},"for the loan"\nNEW-2,,500,{day},"Aigerim Bekova"\n')
+        self.assertEqual(UnmatchedPayment.objects.get(bank_ref="NEW-2").description, "Aigerim Bekova")
+        self.assertFalse(UnmatchedPayment.objects.filter(bank_ref="NEW-1").exists())  # posted: no unmatched row
+        self.assertTrue(Payment.objects.filter(bank_ref="NEW-1").exists())
+
+    def test_the_description_is_one_clean_line_of_at_most_300_characters(self):
+        day = ago(3).isoformat()
+        long_text = "x" * 400
+        self.upload(f'bank_ref,loan_id,amount_kzt,paid_at,description\nCLEAN-1,,500,{day},"line one\nline two\ttab\x07bell"\nCLEAN-2,,500,{day},{long_text}\n')
+        self.assertEqual(UnmatchedPayment.objects.get(bank_ref="CLEAN-1").description, "line one line two tab bell")
+        self.assertEqual(len(UnmatchedPayment.objects.get(bank_ref="CLEAN-2").description), 300)
+
+    def test_importing_the_same_file_twice_adds_nothing(self):
+        text = "bank_ref,loan_id,amount_kzt,paid_at,description\nTWICE-1,,500,%s,\"Aigerim\"\n" % ago(3).isoformat()
+        self.upload(text)
+        count = UnmatchedPayment.objects.count()
+        self.assertEqual(self.upload(text).json()["duplicates"], 1)
+        self.assertEqual(UnmatchedPayment.objects.count(), count)

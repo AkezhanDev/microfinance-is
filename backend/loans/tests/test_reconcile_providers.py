@@ -1,0 +1,108 @@
+"""The HTTP side of the providers, with urllib replaced by a fake. No real network."""
+import io
+import json
+import os
+import urllib.error
+from unittest import mock
+
+from django.test import SimpleTestCase
+
+from loans.reconcile import config, providers
+from loans.reconcile.providers import OpenAICompatible, ProviderError
+
+
+class FakeResponse(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+def reply(content="hi", usage=True):
+    data = {"choices": [{"message": {"role": "assistant", "content": content}}]}
+    if usage:
+        data["usage"] = {"prompt_tokens": 11, "completion_tokens": 7}
+    return FakeResponse(json.dumps(data).encode())
+
+
+def http_error(code, body=""):
+    return urllib.error.HTTPError("https://x", code, "err", {}, io.BytesIO(body.encode()))
+
+
+class ProviderHttpTests(SimpleTestCase):
+    def setUp(self):
+        providers.REASONING_REFUSED.clear()
+        self.groq = OpenAICompatible("groq", "https://api.groq.com/x", "GROQ_API_KEY", "m1", reasoning=True)
+        env = mock.patch.dict(os.environ, {"GROQ_API_KEY": "secret-key-123", "MISTRAL_API_KEY": ""})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def call(self, provider=None):
+        return (provider or self.groq).complete([{"role": "user", "content": "hi"}], [], "auto", 5, 500)
+
+    def test_a_good_answer_with_usage(self):
+        with mock.patch("urllib.request.urlopen", return_value=reply()) as urlopen:
+            result = self.call()
+        self.assertEqual((result.prompt_tokens, result.completion_tokens, result.provider, result.model), (11, 7, "groq", "m1"))
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.get_header("User-agent"), providers.USER_AGENT)
+        self.assertEqual(request.get_header("Authorization"), "Bearer secret-key-123")
+        body = json.loads(request.data)
+        self.assertEqual((body["reasoning_effort"], body["max_tokens"], body["tool_choice"]), ("low", 500, "auto"))
+
+    def test_missing_usage_is_estimated(self):
+        with mock.patch("urllib.request.urlopen", return_value=reply(usage=False)):
+            result = self.call()
+        self.assertGreater(result.prompt_tokens, 0)
+
+    def test_429_5xx_timeout_and_network_errors_become_one_short_error_without_the_key(self):
+        for failure in (http_error(429), http_error(503), TimeoutError(), urllib.error.URLError("down"), OSError("x")):
+            with mock.patch("urllib.request.urlopen", side_effect=failure):
+                with self.assertRaises(ProviderError) as caught:
+                    self.call()
+            self.assertLessEqual(len(str(caught.exception)), 200)
+            self.assertNotIn("secret-key-123", str(caught.exception))
+
+    def test_unreadable_answers_are_an_error(self):
+        for body in (b"not json", b'{"choices": []}', b'{"nothing": 1}'):
+            with mock.patch("urllib.request.urlopen", return_value=FakeResponse(body)):
+                with self.assertRaises(ProviderError):
+                    self.call()
+
+    def test_http_400_about_reasoning_is_retried_once_without_it_and_remembered(self):
+        refusal = http_error(400, '{"error": {"message": "reasoning_effort is not supported"}}')
+        with mock.patch("urllib.request.urlopen", side_effect=[refusal, reply()]) as urlopen:
+            self.call()
+        self.assertEqual(urlopen.call_count, 2)
+        self.assertNotIn("reasoning_effort", json.loads(urlopen.call_args.args[0].data))
+        with mock.patch("urllib.request.urlopen", return_value=reply()) as urlopen:  # remembered: not sent again
+            self.call()
+        self.assertEqual(urlopen.call_count, 1)
+        self.assertNotIn("reasoning_effort", json.loads(urlopen.call_args.args[0].data))
+
+    def test_another_http_400_is_not_retried(self):
+        with mock.patch("urllib.request.urlopen", side_effect=[http_error(400, "bad tools")]) as urlopen:
+            with self.assertRaises(ProviderError):
+                self.call()
+        self.assertEqual(urlopen.call_count, 1)
+
+    def test_a_provider_without_a_key_is_skipped_by_the_chain(self):
+        mistral = OpenAICompatible("mistral", "https://api.mistral.ai/x", "MISTRAL_API_KEY", "m2")
+        chain = providers.Chain([mistral, self.groq])
+        self.assertEqual([p.name for p in chain.providers], ["groq"])
+        self.assertFalse(providers.Chain([mistral]).has_providers())
+
+    def test_the_default_chain_has_groq_then_mistral_and_uses_the_model_names_from_the_environment(self):
+        with mock.patch.dict(os.environ, {"MISTRAL_API_KEY": "k2", "AI_MODEL_GROQ": "g-model", "AI_MODEL_MISTRAL": "m-model"}):
+            chain = providers.default_chain()
+        self.assertEqual([(p.name, p.model) for p in chain.providers], [("groq", "g-model"), ("mistral", "m-model")])
+
+    def test_defaults_of_the_configuration(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual((config.mode(), config.live_languages(), config.max_steps(), config.run_token_cap()),
+                             ("stub", {"en", "ru"}, 4, 6000))
+            self.assertEqual((config.timeout_seconds(), config.total_deadline_seconds(), config.daily_token_budget()), (12, 20, 150_000))
+            self.assertEqual((config.groq_model(), config.mistral_model()), ("openai/gpt-oss-120b", "mistral-small-latest"))
+        with mock.patch.dict(os.environ, {"AI_MAX_STEPS": "abc", "AI_RECONCILE_MODE": "LIVE"}):
+            self.assertEqual((config.max_steps(), config.mode()), (4, "live"))
