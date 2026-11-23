@@ -116,6 +116,19 @@ class AiApiTests(ReconcileBase):
         self.assertEqual(data["stopped"], "budget")
         self.assertEqual(len(data["suggestions"]), 1)  # it stops after the first row that hit the budget
 
+    def test_batch_stops_when_the_time_for_one_request_is_used(self):
+        for i in range(3):
+            make_row(description=f"extra {i}")
+        with live_env(AI_BATCH_SECONDS=0), mock.patch.object(providers, "default_chain", side_effect=self.fake_chain):
+            data = self.as_user("collector").post("/api/payments/unmatched/ai-suggest-batch/", {}, format="json").json()
+        self.assertEqual((len(data["suggestions"]), data["stopped"]), (1, "time"))  # the first row is always done
+
+    def test_batch_time_limit_does_not_matter_for_quick_template_runs(self):
+        for i in range(3):
+            make_row(description=f"extra {i}")
+        data = self.as_user("collector").post("/api/payments/unmatched/ai-suggest-batch/", {}, format="json").json()
+        self.assertEqual((len(data["suggestions"]), data["stopped"]), (4, ""))
+
     # ---- the log of runs
 
     def test_the_run_log_is_for_the_admin_only_and_has_no_result_text(self):

@@ -161,6 +161,14 @@ describe("unmatched page with AI suggestions", () => {
     expect(await screen.findByText("The daily AI budget is used. The rest were not checked.")).toBeInTheDocument();
   });
 
+  it("the batch button says when the time of one request was used", async () => {
+    server([row()], (url, init) => (url.endsWith("/ai-suggest-batch/") && init?.method === "POST"
+      ? { body: { suggestions: { 7: suggestion() }, stopped: "time" } } : undefined));
+    renderWithApp(<UnmatchedPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Suggest for all (max 5)" }));
+    expect(await screen.findByText("1 rows were checked. Press the button again for the rest.")).toBeInTheDocument();
+  });
+
   it("only the admin gets the run log", async () => {
     server([row()]);
     const collector = renderWithApp(<UnmatchedPage />);
