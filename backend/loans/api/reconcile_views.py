@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import translation
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
+from rest_framework.exceptions import Throttled
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -42,7 +43,8 @@ class AiSuggestView(APIView):
 class AiSuggestBatchView(APIView):
     """The first open rows that have no suggestion yet (at most 5), one after the other.
 
-    It stops when the daily budget is used, or when the time for one request is used (the first row is always done).
+    It stops when the daily budget is used, when the hourly limit is reached, or when the time for one request is used
+    (the first row is always done).
     """
 
     roles = BANK_ROLES
@@ -55,7 +57,13 @@ class AiSuggestBatchView(APIView):
             if results and time.monotonic() - started >= config.batch_seconds():
                 stopped = "time"
                 break
-            result = service.suggest(request.user, row.pk, language_of(request))
+            try:
+                result = service.suggest(request.user, row.pk, language_of(request))
+            except Throttled:
+                if not results:
+                    raise
+                stopped = "limit"  # the hourly limit came in the middle: keep what was done
+                break
             results[row.pk] = result
             if result["fallback_reason"] == "budget":
                 stopped = "budget"

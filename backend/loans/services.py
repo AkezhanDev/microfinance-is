@@ -519,7 +519,7 @@ def import_payments_csv(uploaded_file, user):
                 if not raw_loan:
                     reason = gettext_noop("Loan number is missing")
                 else:
-                    loan = Loan.objects.filter(pk=raw_loan).first() if raw_loan.isdigit() else None
+                    loan = Loan.objects.filter(pk=raw_loan).first() if raw_loan.isascii() and raw_loan.isdigit() else None
                     if loan is None:
                         reason = gettext_noop("Loan not found")
             if not reason:

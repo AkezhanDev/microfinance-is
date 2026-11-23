@@ -17,10 +17,10 @@ from .. import services
 from ..api.permissions import BANK_ROLES
 from ..models import AiReconcileRun, UnmatchedPayment
 from ..permissions import get_role
-from . import agent, config, memo, numbers, providers, rules, tools, validate
+from . import agent, config, memo, names, numbers, providers, rules, tools, validate
 
-NO_MODEL = ("mode_off", "language", "no_key", "budget")  # reasons where the model was not called
-STABLE = ("mode_off", "language", "no_key")  # a template run with such a reason is repeated only when the reason changes
+NO_MODEL = ("mode_off", "language", "no_key", "budget", "injection")  # reasons where the model was not called
+STABLE = ("mode_off", "language", "no_key", "injection")  # a template run with such a reason is repeated only when the reason changes
 
 
 def input_hash(row, rule, language):
@@ -100,26 +100,44 @@ def as_texts(value):
 def live_result(row, rule, language, chain, today):
     """(result, outcome, ctx, fallback). The proposal of the model after the checks, or the rules' answer when it fails."""
     ctx = tools.Context(row)
-    outcome = agent.run(row, language, chain, ctx)
+    try:
+        outcome = agent.run(row, language, chain, ctx)
+    except Exception as exc:  # the helper is optional: whatever goes wrong, the person still gets the template answer
+        outcome = agent.Outcome(fallback="provider_failed", error=f"{type(exc).__name__}: {exc}"[:200], steps=list(ctx.steps))
     if outcome.answer is not None and validate.read_answer(outcome.answer) is None:
         outcome.answer, outcome.fallback, outcome.error = None, "bad_output", "the answer has the wrong shape"
     if outcome.answer is None:
         return stub_result(rule, language), outcome, ctx, outcome.fallback
+    see_the_loan(ctx, outcome.answer)
     final = validate.validate(row, rule, outcome.answer, ctx, today)
     reasons, risks = as_texts(outcome.answer.get("reasons")), as_texts(outcome.answer.get("risks"))
     allowed = numbers.allowed_numbers(row, ctx.calls, ctx.results)
-    clean, bad = numbers.check_texts(reasons + risks, allowed, numbers.forbidden_names(row, ctx.results))
+    banned = numbers.forbidden_names(row, ctx.results)
+    clean, bad = numbers.check_texts(reasons + risks, allowed, banned, keep=names.tokens(row.description))
     clean = [t if t is not None else memo.one("unverified_text", final["loan_id"], language) for t in clean]
     reasons, risks = clean[:len(reasons)], clean[len(reasons):]
-    for note in final["notes"]:  # why the checks changed the answer
-        text = memo.one(note, final["loan_id"], language)
-        if text and text not in risks:
-            risks.append(text)
+    # The warnings of the rules are always shown, before what the model wrote.
+    rule_reasons, rule_risks = memo.render(rule["codes"], rule["loan_id"], language)
+    notes = [memo.one(code, final["loan_id"], language) for code in final["notes"]]
+    risks = list(dict.fromkeys([*rule_risks, *notes, *risks]))
     if not reasons and final["loan_id"] == rule["loan_id"]:  # the model wrote nothing: use the template reasons
-        reasons = memo.render(rule["codes"], rule["loan_id"], language)[0]
+        reasons = rule_reasons
     result = {"action": final["action"], "loan_id": final["loan_id"], "confidence": final["confidence"],
               "reasons": reasons[:4], "risks": risks[:4]}
     return result, outcome, ctx, ("unverified_text" if bad else "")
+
+
+def see_the_loan(ctx, answer):
+    """A model that answers at once, without a tool call, still proposed a loan the row points to: the code shows it to itself.
+
+    It is the same read-only tool, recorded in the steps, so "a tool returned this loan" is true. A loan the row does not
+    point to is not available to the tool, so it stays unconfirmed.
+    """
+    loan_id = answer.get("loan_id")
+    if isinstance(loan_id, str) and loan_id.strip().isdigit():
+        loan_id = int(loan_id)
+    if isinstance(loan_id, int) and not isinstance(loan_id, bool) and loan_id in ctx.evidence and loan_id not in ctx.returned:
+        tools.run_tool(ctx, "get_loan", {"loan_id": loan_id})
 
 
 def suggest(user, unmatched_id, language, force=False, provider_chain=None, today=None):
@@ -137,6 +155,8 @@ def suggest(user, unmatched_id, language, force=False, provider_chain=None, toda
     else:
         chain = providers.Chain(provider_chain) if provider_chain is not None else providers.default_chain()
     fallback = live_ready(language, chain)  # why the model cannot be used now (None: it can)
+    if fallback is None and "injection_suspected" in rule["codes"]:
+        fallback = "injection"  # the bank text reads like an order: the model is not asked at all
     previous = AiReconcileRun.objects.filter(unmatched=row, input_hash=digest).first()
     if previous and not force and (previous.mode == "live" or (previous.fallback_reason in STABLE and previous.fallback_reason == fallback)):
         return payload(previous, cached=True, language=language)

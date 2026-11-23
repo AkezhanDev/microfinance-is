@@ -298,7 +298,7 @@ class UnmatchedPayment(models.Model):
     )
     note = models.CharField(max_length=300, blank=True)
     # The bank "purpose of payment" (free text from the optional CSV column). Untrusted: it is data, never instructions.
-    description = models.CharField(max_length=300, blank=True, default="")
+    description = models.CharField(max_length=300, blank=True, default="", db_default="")  # db_default: old code can still insert
     created_at = models.DateTimeField(default=timezone.now)
     resolved_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL

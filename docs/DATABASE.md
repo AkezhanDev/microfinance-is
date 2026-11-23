@@ -5,7 +5,8 @@ PostgreSQL 16. The tables are created by Django migrations
 `backend/loans/migrations/0002_database_rules.py`. Later migrations: `0003` product details,
 `0004` product texts in Russian and Kazakh, `0005` `installments.was_late` (with its trigger),
 `0006` the table `payment_intents` (with its trigger), `0007` the table `ai_reconcile_runs` and the column
-`unmatched_payments.description` (only new objects: nothing old is changed). The picture is in `docs/erd.png`.
+`unmatched_payments.description` (only new objects: nothing old is changed). The new column has a **database default** (empty text), so the old code,
+which does not know the column, can still insert rows during a deploy or after a rollback. The picture is in `docs/erd.png`.
 
 The database protects the main rules by itself. A bug in the Python code cannot break them.
 

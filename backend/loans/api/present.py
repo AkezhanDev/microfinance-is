@@ -81,13 +81,17 @@ def due_info(loan, today=None):
 
 
 def principal_progress(installments):
-    """Paid and left principal for the progress chart. Inside one installment the interest is paid first."""
+    """Paid and left principal for the progress chart.
+
+    Same convention as services.payoff_quote: the money paid for an installment counts against its principal first,
+    so the "principal left" here and the one in the payoff quote are the same number.
+    """
     total = paid = Decimal("0")
     for i in installments:
         if i.status == "restructured":
             continue
         total += i.principal_kzt
-        paid += i.principal_kzt if i.paid_kzt >= i.amount_due_kzt else max(Decimal("0"), min(i.principal_kzt, i.paid_kzt - i.interest_kzt))
+        paid += min(i.principal_kzt, i.paid_kzt)
     return {"total_kzt": m(services.money(total)), "paid_kzt": m(services.money(paid)), "left_kzt": m(services.money(total - paid))}
 
 
