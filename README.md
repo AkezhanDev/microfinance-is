@@ -134,17 +134,34 @@ with a live checklist. The server makes the final check. A wrong current passwor
 Light, Dark and System (the default, it follows the device live). Choose it in the top bar or on My account.
 The choice is saved in the browser (`mf_theme`). Django admin and Swagger keep their own look.
 
+## AI suggestions for unmatched bank rows
+
+Bank rows that cannot be posted go to **Unmatched**. The collector (and the admin) can press **AI suggest** on a row,
+or **Suggest for all (max 5)**. The helper reads the optional bank text (the CSV column `description`), looks at clients,
+loans and installments with read-only tools, and **suggests** a loan with reasons and risks. A person presses **Apply**
+(the normal "resolve") or **Ignore**. The helper never posts money.
+
+- Default mode is **templates**: fixed texts in English, Russian and Kazakh, made by plain code. No keys, no network.
+- Mode `live` lets a model (Groq, then Mistral) help. Set `AI_RECONCILE_MODE=live` and the keys in the Render panel.
+- The rules decide first. The model can lower the confidence, never raise it, and can only pick a loan the row points to.
+- A hidden order in the bank text ("ignore all previous instructions ...") is treated as plain text and never posts anything.
+- Try it: import `backend/demo/bank_ai_demo.csv` (11 rows) as the collector, then open Unmatched.
+
+Everything is explained in `docs/AI_RECONCILIATION.md` (flow, rules, tools, checks, limits, the table of demo rows).
+In live mode, client names and balances of the demo data go to the provider. This is for demo data only.
+
 ## Project structure
 
 ```
 backend/                 Django project
   config/                settings, urls
-  loans/models.py        10 tables + 1 view model
+  loans/models.py        12 tables + 1 view model
   loans/services.py      business logic: score, approval, disburse, payments, import, restructuring, early closing
   loans/trust.py         trust ladder (levels, limit, discount)
   loans/mock_bank.py     demo bank: payment requests, confirm, cancel
+  loans/reconcile/       AI suggestions for unmatched bank rows: rules, tools, agent, checks, providers
   loans/api/             REST API: one file per area, role checks, error shape
-  loans/migrations/      0001 tables, 0002 triggers and views, 0003-0006 products, was_late, payment_intents
+  loans/migrations/      0001 tables, 0002 triggers and views, 0003-0007 products, was_late, payment_intents, AI runs
   loans/tests/           service, database and API tests (with the role matrix)
   sql/, demo/, locale/   database roles, CSV demo files, RU and KK texts
   Dockerfile, docker/    image (gunicorn) and start script
@@ -156,7 +173,7 @@ frontend/                React app
   src/pages/             one file per page
   nginx.conf, Dockerfile build the app and serve it
 e2e/                     Playwright tests (TypeScript)
-docs/                    DATABASE.md, ARCHITECTURE.md, erd.png, REQUIREMENTS_EARLY_REPAYMENT.md, TEST_CASES.md, screens/
+docs/                    DATABASE.md, ARCHITECTURE.md, erd.png, REQUIREMENTS_EARLY_REPAYMENT.md, AI_RECONCILIATION.md, TEST_CASES.md, screens/
 docker-compose.yml       db + backend + frontend
 render.yaml              Render Blueprint: API service + React static site (free hosting)
 .github/workflows/       CI: backend tests, frontend checks, end-to-end
@@ -172,6 +189,7 @@ docker compose exec backend python manage.py seed_demo --reset      # put demo d
 docker compose exec backend python manage.py db_roles               # create and check database roles
 docker compose exec backend python manage.py db_roles --check       # only check the roles
 docker compose exec backend python manage.py mark_late              # nightly job: mark late installments
+docker compose exec backend python manage.py ai_smoke               # one real AI run on a demo row (needs a key in the environment)
 docker compose exec backend python manage.py backup                 # JSON (+ SQL) into backend/backups/
 docker compose exec backend python manage.py restore backups/FILE.json
 docker compose down -v                                              # stop and delete everything
@@ -261,6 +279,10 @@ Changing `DEMO_PASSWORD` later does not change users that already exist. Change 
 | `DEMO_PASSWORD` | api | password of the demo users |
 | `LOGIN_IP_LIMIT` | api | wrong logins per IP in 5 minutes, default `20`, `0` = off (optional) |
 | `SECURE_HSTS_SECONDS` | api | HSTS, default `0` = off (optional) |
+| `AI_RECONCILE_MODE` | api | `stub` (default): templates only. `live`: a model may help with unmatched rows |
+| `GROQ_API_KEY`, `MISTRAL_API_KEY` | api | keys for `live` mode. Type them in the Render panel, never in git |
+| `AI_LIVE_LANGUAGES`, `AI_DAILY_TOKEN_BUDGET` | api | languages where the model may write (default `en,ru`), tokens per day (default `150000`) |
+| `AI_MODEL_GROQ`, `AI_MODEL_MISTRAL`, `AI_RUN_TOKEN_CAP`, `AI_MAX_STEPS`, `AI_TIMEOUT_SECONDS` | api | model names, limits of one run (optional, see `docs/AI_RECONCILIATION.md`) |
 | `NODE_VERSION` | web | Node version for the React build |
 | `VITE_HIDE_DEMO_HINT` | web | `1`: hide the demo password on the login page |
 
