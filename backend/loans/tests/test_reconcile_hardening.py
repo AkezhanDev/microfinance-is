@@ -120,3 +120,21 @@ class SeveralNamesTests(ReconcileBase):
     def test_one_clear_name_still_finds_its_loan(self):
         row = make_row(description="Aigerim Bekova monthly payment", amount_kzt=Decimal("10000"))
         self.assertEqual(rules.rule_suggestion(row)["loan_id"], self.l_aig.pk)
+
+
+class SchemaAllowsTextNumbersTests(ReconcileBase):
+    """The real model sent "102" for an integer: the provider refused the call (HTTP 400). Text numbers are allowed."""
+
+    def test_the_schema_allows_numbers_as_text(self):
+        for schema in tools.SCHEMAS:
+            props = schema["function"]["parameters"]["properties"]
+            if "loan_id" in props:
+                self.assertIn("string", props["loan_id"]["type"], schema["function"]["name"])
+        similar = next(s for s in tools.SCHEMAS if s["function"]["name"] == "find_similar_payments")["function"]["parameters"]["properties"]
+        self.assertIn("string", similar["days"]["type"])
+
+    def test_the_tools_read_text_numbers(self):
+        row = make_row(raw_loan_ref=str(self.l_aig.pk), amount_kzt=Decimal("1000"))
+        ctx = tools.Context(row)
+        got = tools.run_tool(ctx, "find_similar_payments", json.dumps({"loan_id": str(self.l_aig.pk), "amount_kzt": 1000, "days": "3"}))
+        self.assertNotIn("error", json.loads(got))
