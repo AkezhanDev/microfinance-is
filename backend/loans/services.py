@@ -4,38 +4,31 @@ Every function that changes more than one table runs inside transaction.atomic()
 so it is "all steps or nothing".
 """
 import calendar
-import csv
 import io
-import re
-from dataclasses import dataclass, field
-from datetime import date, datetime
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from datetime import date, timedelta
+from decimal import ROUND_HALF_UP, Decimal
 
-from django.conf import settings
 from django.core.management import call_command
 from django.db import transaction
-from django.db.models import F, Q, Sum
+from django.db.models import F, Max, Q, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_noop
 
 from . import trust
 from .models import (
-    TWO_APPROVER_LIMIT,
     AuditLog,
-    Client,
     Installment,
     Loan,
     LoanBalance,
     LoanChange,
     LoanDecision,
-    LoanProduct,
     Payment,
     Role,
     UnmatchedPayment,
 )
 
 CENT = Decimal("0.01")
+EARLY_CLOSE_BACKDATE_DAYS = 3  # an early close may be dated this many days back (a bank posts late), not more
 
 
 class ServiceError(Exception):
@@ -416,141 +409,6 @@ def post_payment(loan_id, amount, paid_at, bank_ref, user=None, today=None):
     return payment
 
 
-def parse_amount(raw):
-    """Understands '45000', '45 000 tg', '45,000.50', '45000 KZT'."""
-    text = (raw or "").strip().lower().replace(" ", " ")
-    text = re.sub(r"(kzt|tg|тг|₸)\s*$", "", text).strip()
-    if "," in text and "." in text:
-        text = text.replace(",", "")
-    else:
-        text = text.replace(",", ".")
-    text = text.replace(" ", "")
-    try:
-        value = Decimal(text)
-    except InvalidOperation:
-        raise ValueError(gettext_noop("Amount is not a valid number"))
-    if not value.is_finite() or value <= 0:
-        raise ValueError(gettext_noop("Amount must be more than zero"))
-    return money(value)
-
-
-def parse_date(raw):
-    text = (raw or "").strip()
-    for fmt in ("%Y-%m-%d", "%d.%m.%Y", "%d/%m/%Y"):
-        try:
-            return datetime.strptime(text, fmt).date()
-        except ValueError:
-            continue
-    raise ValueError(gettext_noop("Date is not valid (use YYYY-MM-DD)"))
-
-
-@dataclass
-class ImportResult:
-    posted: int = 0
-    duplicates: int = 0
-    unmatched: int = 0
-    invalid: int = 0
-    lines: list = field(default_factory=list)  # (line number, outcome, message)
-
-
-def clean_description(raw):
-    """The optional bank text: one line, no control characters, at most 300 characters. It stays untrusted data."""
-    text = "".join(ch if ch.isprintable() else " " for ch in (raw or ""))
-    return " ".join(text.split())[:300]
-
-
-def import_payments_csv(uploaded_file, user):
-    """Bank import. Columns: bank_ref, loan_id, amount_kzt, paid_at (and an optional "description").
-
-    - Same bank_ref again -> skipped (safe to import the same file twice).
-    - Anything wrong (no loan, bad amount, future date ...) -> UNMATCHED_PAYMENTS list.
-    """
-    if uploaded_file.size > settings.MAX_IMPORT_BYTES:
-        raise ServiceError(_("File is too big (limit 2 MB)."))
-    try:
-        text = uploaded_file.read().decode("utf-8-sig")
-    except UnicodeDecodeError:
-        raise ServiceError(_("File must be UTF-8 text (CSV)."))
-    first_line = text.splitlines()[0] if text.strip() else ""
-    delimiter = ";" if first_line.count(";") > first_line.count(",") else ","
-    reader = csv.DictReader(io.StringIO(text), delimiter=delimiter)
-    reader.fieldnames = [(n or "").strip().lower() for n in (reader.fieldnames or [])]
-    needed = {"bank_ref", "loan_id", "amount_kzt", "paid_at"}
-    if not needed.issubset(set(reader.fieldnames)):
-        raise ServiceError(
-            _("CSV must have these columns: %(cols)s.") % {"cols": "bank_ref, loan_id, amount_kzt, paid_at"}
-        )
-    result = ImportResult()
-    today = timezone.localdate()
-    with transaction.atomic():
-        for index, row in enumerate(reader, start=2):
-            if index - 1 > settings.MAX_IMPORT_ROWS:
-                raise ServiceError(_("Too many rows (limit 5000)."))
-            ref = (row.get("bank_ref") or "").strip()
-            raw_loan = (row.get("loan_id") or "").strip()
-            raw_amount = (row.get("amount_kzt") or "").strip()
-            raw_date = (row.get("paid_at") or "").strip()
-            description = clean_description(row.get("description"))
-            if not ref:
-                result.invalid += 1
-                result.lines.append((index, "invalid", "bank_ref is empty"))
-                continue
-            if Payment.objects.filter(bank_ref=ref).exists() or UnmatchedPayment.objects.filter(
-                bank_ref=ref
-            ).exists():
-                result.duplicates += 1
-                result.lines.append((index, "duplicate", f"{ref} was already imported"))
-                continue
-            amount = paid_at = None
-            reason = ""
-            try:
-                amount = parse_amount(raw_amount)
-            except ValueError as exc:
-                reason = str(exc)
-            if not reason:
-                try:
-                    paid_at = parse_date(raw_date)
-                except ValueError as exc:
-                    reason = str(exc)
-            if not reason and paid_at > today:
-                reason = gettext_noop("Date is in the future")
-            loan = None
-            if not reason:
-                if not raw_loan:
-                    reason = gettext_noop("Loan number is missing")
-                else:
-                    loan = Loan.objects.filter(pk=raw_loan).first() if raw_loan.isascii() and raw_loan.isdigit() else None
-                    if loan is None:
-                        reason = gettext_noop("Loan not found")
-            if not reason:
-                try:
-                    post_payment(loan.pk, amount, paid_at, ref, user)
-                    result.posted += 1
-                    result.lines.append((index, "posted", f"{ref}: {amount} KZT to loan {loan.pk}"))
-                    continue
-                except ServiceError as exc:
-                    reason = str(exc)
-            UnmatchedPayment.objects.create(
-                bank_ref=ref,
-                raw_loan_ref=raw_loan[:60],
-                raw_amount=raw_amount[:60],
-                raw_date=raw_date[:30],
-                amount_kzt=amount,
-                paid_at=paid_at,
-                reason=reason[:200],
-                description=description,
-            )
-            result.unmatched += 1
-            result.lines.append((index, "unmatched", f"{ref}: {reason}"))
-        audit(
-            user,
-            "payments.import",
-            detail=f"posted {result.posted}, duplicates {result.duplicates}, "
-            f"unmatched {result.unmatched}, invalid {result.invalid}",
-        )
-    return result
-
-
 def resolve_unmatched(unmatched_id, loan_id, user):
     with transaction.atomic():
         item = UnmatchedPayment.objects.select_for_update().get(pk=unmatched_id)
@@ -636,7 +494,17 @@ def close_early(loan_id, employee, amount, paid_at, bank_ref):
         return _close_early_locked(loan, amount, paid_at, bank_ref, employee.user)
 
 
-def _close_early_locked(loan, amount, paid_at, bank_ref, user, note=""):
+def earliest_close_date(loan, today):
+    """The oldest payment date an early close accepts: a few days back, never before the disbursement or the last payment.
+
+    A date far in the past would make the payoff cheaper (fewer installments would be "due" on that day) and would hide
+    the overdue interest, so the date of the payment must be close to the day it is posted.
+    """
+    last_payment = loan.payments.aggregate(last=Max("paid_at"))["last"]
+    return max(day for day in (today - timedelta(days=EARLY_CLOSE_BACKDATE_DAYS), loan.disbursed_at, last_payment) if day)
+
+
+def _close_early_locked(loan, amount, paid_at, bank_ref, user, note="", today=None):
     """The work of closing a loan early. No role check: the caller decides who may do it.
 
     The caller must already be inside transaction.atomic() with the loan row locked.
@@ -648,6 +516,9 @@ def _close_early_locked(loan, amount, paid_at, bank_ref, user, note=""):
         raise ServiceError(_("This loan has a pending restructuring request."))
     if Payment.objects.filter(bank_ref=bank_ref).exists():
         raise ServiceError(_("This bank reference is already used."))
+    earliest = earliest_close_date(loan, today or timezone.localdate())
+    if paid_at < earliest:
+        raise ServiceError(_("The payment date cannot be before %(date)s.") % {"date": earliest.isoformat()})
     quote = payoff_quote(loan, paid_at)
     if amount != quote["total_kzt"]:
         raise ServiceError(_("The amount must be exactly %(total)s KZT.") % {"total": quote["total_kzt"]})
