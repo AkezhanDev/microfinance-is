@@ -43,7 +43,7 @@ export default function LoginPage() {
     <div className="min-h-screen lg:grid lg:grid-cols-2">
       <div className="hero tex hidden p-12 lg:block" aria-hidden="true">
         <div className="relative"><Logo /></div>
-        <div className="absolute bottom-24 left-1/2 size-56 -translate-x-1/2 rotate-45 rounded-3xl bg-accent/90" />
+        <img src="/logo-mark-light.svg" alt="" className="absolute left-1/2 top-1/2 size-72 -translate-x-1/2 -translate-y-1/2 opacity-95" />
       </div>
       <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-4 px-4 py-10 lg:max-w-lg">
       <div className="flex flex-wrap items-center justify-between gap-2">

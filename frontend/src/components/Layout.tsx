@@ -34,9 +34,7 @@ const ITEMS: Record<MenuItem, { to: string; icon: LucideIcon }> = {
 export function Logo({ dark }: { dark?: boolean }) {
   return (
     <span className={cn("flex items-center gap-2 text-xl font-bold tracking-tight", dark ? "text-slate-900" : "text-snow")}>
-      <span className="grid size-8 place-items-center rounded-[10px] bg-accent text-on-accent" aria-hidden="true">
-        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 17V7l7 7 7-7v10" /></svg>
-      </span>
+      <img src={dark ? "/logo-mark.svg" : "/logo-mark-light.svg"} alt="" aria-hidden="true" className="size-10" />
       <span>Microfinance <span className={dark ? "text-brand" : "text-accent"}>IS</span></span>
     </span>
   );
