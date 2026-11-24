@@ -176,7 +176,7 @@ class Chain:
                 return provider.complete(messages, tools, tool_choice, left, max_tokens)
             except ProviderError as exc:
                 self.failed.add(provider.name)
-                errors.append(str(exc)[:80])
+                errors.append(str(exc)[:160])
         raise ProviderError("; ".join(errors)[:200] or "no provider")
 
 

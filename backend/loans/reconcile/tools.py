@@ -14,6 +14,7 @@ from django.utils import timezone
 from .. import services
 from ..models import Installment, Loan
 from . import checks, names, rules
+from ..text_checks import as_int
 from .ids import loan_number
 
 MAX_RESULT_CHARS = 1100
@@ -24,17 +25,21 @@ def _fn(name, description, properties, required):
         "type": "object", "properties": properties, "required": required, "additionalProperties": False}}}
 
 
+# The real model sometimes sends a number as text ("102"). The provider checks the call against this schema and refuses
+# the whole answer (HTTP 400 tool_use_failed) when the type is wrong, so both are allowed here; our code reads both.
+LOAN_ID = {"type": ["integer", "string"], "description": "The loan number"}
+
 SCHEMAS = [
     _fn("find_clients", "Find clients by a name (any spelling, Latin or Cyrillic, initials allowed). Returns up to 5 clients with their loans.",
         {"query": {"type": "string", "description": "A name or part of a name"}}, ["query"]),
     _fn("get_loan", "Status, balance, overdue amount and days past due of one loan.",
-        {"loan_id": {"type": "integer"}}, ["loan_id"]),
+        {"loan_id": LOAN_ID}, ["loan_id"]),
     _fn("get_unpaid_installments", "The next unpaid installments of a loan (at most 4).",
-        {"loan_id": {"type": "integer"}}, ["loan_id"]),
+        {"loan_id": LOAN_ID}, ["loan_id"]),
     _fn("get_payoff_quote", "What it costs to close an active loan today.",
-        {"loan_id": {"type": "integer"}}, ["loan_id"]),
+        {"loan_id": LOAN_ID}, ["loan_id"]),
     _fn("find_similar_payments", "Payments of the same loan with the same amount near the date of this bank row (to find duplicates).",
-        {"loan_id": {"type": "integer"}, "amount_kzt": {"type": "string"}, "days": {"type": "integer", "description": "1 to 7"}},
+        {"loan_id": LOAN_ID, "amount_kzt": {"type": ["string", "number"]}, "days": {"type": ["integer", "string"], "description": "1 to 7"}},
         ["loan_id", "amount_kzt", "days"]),
 ]
 
@@ -143,6 +148,8 @@ def find_similar_payments(ctx, args):
     if error:
         return error
     days = args.get("days")
+    if isinstance(days, str):
+        days = as_int(days.strip(), 2)  # some models send numbers as text
     try:
         amount = Decimal(str(args.get("amount_kzt")))
     except InvalidOperation:
