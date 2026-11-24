@@ -42,7 +42,8 @@ test("15. collector imports the demo file with texts, asks for suggestions, appl
   await collector.locator("tr", { hasText: "AI-003" }).getByRole("button", { name: "AI suggest" }).click();
   const panel = collector.locator("tr", { hasText: "AI-003" }).locator("xpath=following-sibling::tr[1]");
   await expect(panel.getByText("Post to the loan")).toBeVisible();
-  await expect(panel.getByRole("link", { name: "Loan #102" })).toBeVisible();
+  await expect(panel.getByText("Loan #102")).toBeVisible(); // plain text: a collector cannot open loan pages
+  await expect(panel.getByRole("link", { name: "Loan #102" })).toHaveCount(0);
   await expect(panel.getByTestId("ai-source")).toHaveText("Template");
   await panel.getByRole("button", { name: "Apply" }).click();
   await expect(collector.getByText("The payment was posted to loan 102.")).toBeVisible();
