@@ -3,7 +3,7 @@
 Rules of this file:
 - no retry loops and no sleeping: on 429, 5xx, a time-out or a network error we go to the next provider at once;
 - only two cases get ONE more try at once: the provider refuses `reasoning_effort`, and it says `tool_use_failed`
-  (the model made a bad tool call; a second sample usually works);
+  (the model made a bad tool call, for example of a tool `json` that does not exist; the second try forbids tools and uses another sample);
 - a bad JSON answer is not retried here (the agent treats it as `bad_output`);
 - keys, prompts and raw answers are never logged or stored; an error text is short (200 characters at most).
   For HTTP 400 and 422 it also holds the provider's own short reason (100 characters, the key cut out), so a person can see what was wrong.
@@ -81,6 +81,7 @@ class OpenAICompatible:
                 payload.pop("reasoning_effort")
             elif exc.code == 400 and "tool_use_failed" in exc.body:
                 payload["temperature"] = 0.3  # another sample: the same bad tool call twice is unlikely
+                payload["tool_choice"] = "none"  # the model tried to "call" a tool that is not there (json, answer): it must write text
             else:
                 raise
             if deadline - time.monotonic() < 1:
