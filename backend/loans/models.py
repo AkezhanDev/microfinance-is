@@ -138,6 +138,9 @@ class LoanProduct(models.Model):
                 condition=Q(early_repayment_fee_percent__gte=0) & Q(early_repayment_fee_percent__lte=100),
                 name="product_fee_range",
             ),
+            models.CheckConstraint(condition=Q(rate_percent__gte=0), name="product_rate_not_negative"),
+            models.CheckConstraint(condition=Q(min_amount_kzt__gt=0), name="product_min_amount_positive"),
+            models.CheckConstraint(condition=Q(min_term_months__gte=1), name="product_min_term_positive"),
         ]
 
     def __str__(self):

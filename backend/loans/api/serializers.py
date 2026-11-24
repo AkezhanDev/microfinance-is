@@ -95,6 +95,11 @@ class ProductSerializer(serializers.ModelSerializer):
         fields = ["name", "rate_percent", "min_amount_kzt", "max_amount_kzt",
                   "min_term_months", "max_term_months", "is_active", "description",
                   "description_ru", "description_kk", "early_repayment_fee_percent"]
+        extra_kwargs = {  # the same limits as the CHECK constraints: no negative rate, a positive amount, a term of 1 month or more
+            "rate_percent": {"min_value": 0},
+            "min_amount_kzt": {"min_value": 1},
+            "min_term_months": {"min_value": 1},
+        }
 
     def validate(self, data):
         # Same two rules as the CHECK constraints in the database, so the user gets a clear text.

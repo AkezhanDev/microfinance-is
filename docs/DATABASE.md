@@ -4,7 +4,7 @@ PostgreSQL 16. The tables are created by Django migrations
 (`backend/loans/migrations/0001_initial.py`). The first triggers and the views are in
 `backend/loans/migrations/0002_database_rules.py`. Later migrations: `0003` product details,
 `0004` product texts in Russian and Kazakh, `0005` `installments.was_late` (with its trigger),
-`0006` the table `payment_intents` (with its trigger), `0007` the table `ai_reconcile_runs` and the column
+`0006` the table `payment_intents` (with its trigger), `0008` more database rules (3 triggers, 3 CHECKs), `0007` the table `ai_reconcile_runs` and the column
 `unmatched_payments.description` (only new objects: nothing old is changed). The new column has a **database default** (empty text), so the old code,
 which does not know the column, can still insert rows during a deploy or after a rollback. The picture is in `docs/erd.png`.
 
@@ -38,7 +38,7 @@ Django also creates its own tables (`auth_user`, sessions, and so on). They are 
 | `loan_balances` | For each loan: `total_due`, `total_paid`, `balance`, `overdue_amount`, `days_past_due`. The balance is **calculated** from `installments`. It is never stored. |
 | `collector_late_list` | Disbursed loans with late money: `loan_id`, `full_name`, `phone`, `overdue_amount`, `days_past_due`. Nothing else. |
 
-## The 5 triggers
+## The 8 triggers
 
 | Trigger | Table | What it does |
 |---|---|---|
@@ -46,6 +46,9 @@ Django also creates its own tables (`auth_user`, sessions, and so on). They are 
 | `trg_no_self_decision` | `loan_decisions` | Refuses an INSERT when the employee is the officer who created the loan (maker-checker). |
 | `trg_payments_locked` | `payments` | Refuses every UPDATE and DELETE: "Payments cannot be changed or deleted". The only exception: removing the link to a deleted user account. |
 | `trg_was_late_sticky` | `installments` | Refuses an UPDATE that changes `was_late` from true to false. A late payment cannot be forgotten. |
+| `trg_decision_rules` | `loan_decisions` | Refuses an INSERT when the loan is not waiting for a decision or the employee is not a loan officer or a risk manager. |
+| `trg_loan_rules` | `loans` | Fixes the way of a status (applied, approved or rejected; approved, disbursed; disbursed, closed). "approved" needs the approvals of BR-01 (over 1 000 000 KZT: two, one from a risk manager). The amount cannot change after the decision. |
+| `trg_payment_rules` | `payments` | Refuses an INSERT for a loan that is not disbursed, or dated more than one day in the future. The restore command switches this and `trg_decision_rules` off for its own transaction (`mf.restore`). |
 | `trg_intents_paid_locked` | `payment_intents` | A row with status `paid` cannot be updated or deleted. The only exception: removing the link to a deleted user account. |
 
 To reset demo data, use `TRUNCATE` (or `manage.py seed_demo --reset`). Do not use DELETE.
@@ -58,6 +61,7 @@ To reset demo data, use `TRUNCATE` (or `manage.py seed_demo --reset`). Do not us
 | `loan_products` | `UNIQUE name` | No two products with the same name. |
 | `loan_products` | `CHECK min_amount <= max_amount`, `CHECK min_term <= max_term` | The limits make sense. |
 | `loan_products` | `CHECK 0 <= early_repayment_fee_percent <= 100` | The fee is a real percent. |
+| `loan_products` | `CHECK rate_percent >= 0`, `CHECK min_amount_kzt > 0`, `CHECK min_term_months >= 1` | No negative interest, no empty product. |
 | `loans` | `CHECK amount_kzt > 0`, `CHECK term_months > 0` | No empty loans. |
 | `loan_decisions` | `UNIQUE (loan_id, employee_id)` | One person decides only once on a loan. |
 | `installments` | `UNIQUE (loan_id, number)` | No duplicate installment numbers. |

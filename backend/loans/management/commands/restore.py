@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from django.core.management import BaseCommand, CommandError, call_command
-from django.db import connection
+from django.db import connection, transaction
 
 TABLES = [
     "audit_log", "unmatched_payments", "loan_changes", "payments", "installments",
@@ -25,7 +25,8 @@ class Command(BaseCommand):
             answer = input("This replaces the current loans data. Type YES to continue: ")
             if answer.strip() != "YES":
                 raise CommandError("Cancelled.")
-        with connection.cursor() as cur:
+        with transaction.atomic(), connection.cursor() as cur:
             cur.execute("TRUNCATE " + ", ".join(TABLES) + " RESTART IDENTITY CASCADE")
-        call_command("loaddata", str(path), verbosity=0)
+            cur.execute("SET LOCAL mf.restore = 'on'")  # old rows come in any order: the insert rules of the database wait
+            call_command("loaddata", str(path), verbosity=0)
         self.stdout.write(self.style.SUCCESS(f"Restored from {path}"))
