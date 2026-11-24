@@ -74,7 +74,7 @@ export default function DashboardPage() {
                   {d.pending_changes.map((c) => (
                     <Row key={c.id}>
                       <Link className="text-teal-800 hover:underline" to={`/loans/${c.loan_id}`}>#{c.loan_id} · {c.client_name}</Link>
-                      <span className="whitespace-nowrap">{c.old_term_months} → {c.new_term_months} {t("common.months")}</span>
+                      <span className="whitespace-nowrap">{c.old_term_months} → {t("common.monthsN", { count: c.new_term_months })}</span>
                     </Row>
                   ))}
                 </ul>
@@ -87,7 +87,7 @@ export default function DashboardPage() {
                   {d.late_rows.map((r) => (
                     <Row key={r.loan_id}>
                       <span>{r.full_name} <span className="text-slate-500">· {t("common.loan")} #{r.loan_id}</span></span>
-                      <span className="whitespace-nowrap"><b>{formatMoney(r.overdue_amount)}</b> {t("common.kzt")} · {r.days_past_due} {t("common.days")}</span>
+                      <span className="whitespace-nowrap"><b>{formatMoney(r.overdue_amount)}</b> {t("common.kzt")} · {t("common.daysN", { count: r.days_past_due })}</span>
                     </Row>
                   ))}
                 </ul>
@@ -95,7 +95,7 @@ export default function DashboardPage() {
             )}
             {d.unmatched_open !== null && (
               <Card title={t("dashboard.unmatched")}>
-                <p className="text-sm"><b>{d.unmatched_open}</b> {t("dashboard.unmatchedRows")}</p>
+                <p className="text-sm">{t("dashboard.unmatchedRowsN", { count: d.unmatched_open })}</p>
                 <Link to="/payments/unmatched" className="mt-3 inline-block"><Button variant="secondary" size="sm">{t("dashboard.openList")}</Button></Link>
               </Card>
             )}

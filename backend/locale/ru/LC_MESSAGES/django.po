@@ -49,6 +49,10 @@ msgid "Your session is not valid. Reload the page and try again."
 msgstr "Сессия недействительна. Обновите страницу и повторите."
 
 #: loans/api/errors.py
+msgid "This record is used by other records, so it cannot be deleted."
+msgstr "Эта запись используется в других записях, поэтому её нельзя удалить."
+
+#: loans/api/errors.py
 msgid "The database refused this value. Please check the form."
 msgstr "База данных не приняла это значение. Проверьте форму."
 
@@ -71,6 +75,10 @@ msgstr "Этот метод не разрешён."
 #: loans/api/loan_views.py
 msgid "Your role has no access to this page."
 msgstr "У вашей роли нет доступа к этой странице."
+
+#: loans/api/present.py
+msgid "Loan is not active (status: %(status)s)."
+msgstr "Кредит не активен (статус: %(status)s)."
 
 #: loans/api/serializers.py
 msgid "IIN must have exactly 12 digits."
@@ -659,10 +667,6 @@ msgstr "По этой заявке решение уже принято."
 #: loans/services.py
 msgid "You cannot approve your own request."
 msgstr "Нельзя одобрить собственную заявку."
-
-#: loans/services.py
-msgid "Loan is not active (status: %(status)s)."
-msgstr "Кредит не активен (статус: %(status)s)."
 
 #: loans/trust.py
 msgid "Newcomer"

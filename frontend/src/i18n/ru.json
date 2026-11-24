@@ -5,6 +5,14 @@
     "skip": "Перейти к содержимому"
   },
   "common": {
+    "monthsN_one": "{{count}} месяц",
+    "monthsN_few": "{{count}} месяца",
+    "monthsN_many": "{{count}} месяцев",
+    "monthsN_other": "{{count}} месяца",
+    "daysN_one": "{{count}} день",
+    "daysN_few": "{{count}} дня",
+    "daysN_many": "{{count}} дней",
+    "daysN_other": "{{count}} дня",
     "save": "Сохранить",
     "cancel": "Отмена",
     "search": "Поиск",
@@ -120,6 +128,10 @@
     "demo": "Демо-пароль для всех: Demo12345!"
   },
   "dashboard": {
+    "unmatchedRowsN_one": "{{count}} строка требует ручной проверки.",
+    "unmatchedRowsN_few": "{{count}} строки требуют ручной проверки.",
+    "unmatchedRowsN_many": "{{count}} строк требуют ручной проверки.",
+    "unmatchedRowsN_other": "{{count}} строки требуют ручной проверки.",
     "title": "Главная",
     "newLoan": "Новая заявка на кредит",
     "activeLoans": "Активные кредиты",

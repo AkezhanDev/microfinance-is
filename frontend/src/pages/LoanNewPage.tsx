@@ -33,6 +33,10 @@ export default function LoanNewPage() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (!client || !product) {  // nothing chosen yet: show the message here, not an error of the server for id 0
+      setFields({ ...(client ? {} : { client: t("common.required") }), ...(product ? {} : { product: t("common.required") }) });
+      return;
+    }
     let newId = 0;
     const ok = await runForm(async () => {
       const loan = await create.mutateAsync({ client: Number(client), product: Number(product), amount_kzt: amount, term_months: Number(term) });

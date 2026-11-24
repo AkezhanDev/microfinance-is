@@ -21,6 +21,7 @@ const small = "min-h-8 rounded-md border border-slate-500 bg-white px-2 text-sm 
 
 function RowActions({ row }: { row: UnmatchedRow }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const resolve = useResolve();
   const dismiss = useDismiss();
   const [loanId, setLoanId] = useState("");
@@ -48,7 +49,9 @@ function RowActions({ row }: { row: UnmatchedRow }) {
   }
 
   if (row.status !== "open") {
-    return row.posted_to_loan ? <Link className="text-teal-800 hover:underline" to={`/loans/${row.posted_to_loan}`}>#{row.posted_to_loan}</Link> : <>{row.note}</>;
+    if (!row.posted_to_loan) return <>{row.note}</>;
+    // A collector cannot open loan pages (403): the number is only text for them.
+    return user?.role === "collector" ? <>#{row.posted_to_loan}</> : <Link className="text-teal-800 hover:underline" to={`/loans/${row.posted_to_loan}`}>#{row.posted_to_loan}</Link>;
   }
   return (
     <div className="space-y-2">
@@ -122,7 +125,7 @@ export default function UnmatchedPage() {
                       <Td>
                         {row.reason}
                         {row.description && (
-                          <p className="mt-1 text-xs text-slate-600" data-testid="payment-text">
+                          <p className="mt-1 max-w-md break-words text-xs text-slate-600 [overflow-wrap:anywhere]" data-testid="payment-text">
                             <span className="font-medium">{t("ai.paymentText")}:</span> {row.description}
                           </p>
                         )}

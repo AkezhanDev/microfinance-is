@@ -5,6 +5,10 @@
     "skip": "Мазмұнға өту"
   },
   "common": {
+    "monthsN_one": "{{count}} ай",
+    "monthsN_other": "{{count}} ай",
+    "daysN_one": "{{count}} күн",
+    "daysN_other": "{{count}} күн",
     "save": "Сақтау",
     "cancel": "Болдырмау",
     "search": "Іздеу",
@@ -120,6 +124,8 @@
     "demo": "Барлығына арналған демо-құпиясөз: Demo12345!"
   },
   "dashboard": {
+    "unmatchedRowsN_one": "{{count}} жол қолмен тексеруді қажет етеді.",
+    "unmatchedRowsN_other": "{{count}} жол қолмен тексеруді қажет етеді.",
     "title": "Басты бет",
     "newLoan": "Жаңа несие өтінімі",
     "activeLoans": "Белсенді несиелер",

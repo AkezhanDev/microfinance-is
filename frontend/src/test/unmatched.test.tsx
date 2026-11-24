@@ -63,7 +63,8 @@ describe("unmatched page with AI suggestions", () => {
     expect(within(panel).getByTestId("ai-source")).toHaveTextContent("Template");
     expect(within(panel).getByTestId("ai-source")).not.toHaveAttribute("title");
     expect(within(panel).getByTestId("ai-fallback")).toHaveTextContent("The AI helper is switched off. Template text is shown.");
-    expect(within(panel).getByRole("link", { name: "Loan #101" })).toHaveAttribute("href", "/loans/101");
+    expect(within(panel).getByText("Loan #101")).toBeInTheDocument();
+    expect(within(panel).queryByRole("link", { name: "Loan #101" })).toBeNull(); // a collector cannot open loan pages
     expect(within(panel).getByText("The bank row names loan 101.")).toBeInTheDocument();
     expect(within(panel).getByText("The amount does not equal an unpaid installment.")).toBeInTheDocument();
     expect(within(panel).getByText("No tools were used. This text comes from fixed templates.")).toBeInTheDocument();
@@ -179,5 +180,14 @@ describe("unmatched page with AI suggestions", () => {
     server([row()], undefined, "admin");
     renderWithApp(<UnmatchedPage />);
     expect(await screen.findByText("AI run log (last 30)")).toBeInTheDocument();
+  });
+});
+
+describe("loan link in the AI panel", () => {
+  it("an admin can open the loan page", async () => {
+    server([row({ suggestion: suggestion() })], undefined, "admin");
+    renderWithApp(<UnmatchedPage />);
+    const panel = await screen.findByTestId("ai-panel");
+    expect(within(panel).getByRole("link", { name: "Loan #101" })).toHaveAttribute("href", "/loans/101");
   });
 });

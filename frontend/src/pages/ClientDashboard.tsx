@@ -43,7 +43,7 @@ function LoanCard({ loan }: { loan: ClientLoanCard }) {
         <StatusBadge status={loan.status} />
       </div>
       <p className="mt-2 text-sm text-slate-700">
-        {formatMoney(loan.amount_kzt)} {t("common.kzt")} · {loan.term_months} {t("common.months")}
+        {formatMoney(loan.amount_kzt)} {t("common.kzt")} · {t("common.monthsN", { count: loan.term_months })}
         {loan.balance !== null && <> · {t("dashboard.balance")}: <b>{formatMoney(loan.balance)} {t("common.kzt")}</b></>}
       </p>
       {stateShortKey(loan.status) && (

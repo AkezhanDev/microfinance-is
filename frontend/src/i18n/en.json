@@ -1,6 +1,10 @@
 {
   "app": { "name": "Microfinance IS", "footer": "Team 55 · INFT3107 · Microfinance IS", "skip": "Skip to content" },
   "common": {
+    "monthsN_one": "{{count}} month",
+    "monthsN_other": "{{count}} months",
+    "daysN_one": "{{count}} day",
+    "daysN_other": "{{count}} days",
     "save": "Save", "cancel": "Cancel", "search": "Search", "filter": "Filter", "all": "All", "open": "Open",
     "delete": "Delete", "edit": "Edit", "create": "Create", "actions": "Action", "close": "Close",
     "loading": "Loading…", "retry": "Try again", "nothingFound": "Nothing found.", "nothingYet": "Nothing yet.",
@@ -42,6 +46,8 @@
     "username": "Username", "password": "Password", "submit": "Log in", "demo": "Demo password for all users: Demo12345!"
   },
   "dashboard": {
+    "unmatchedRowsN_one": "{{count}} row needs a manual check.",
+    "unmatchedRowsN_other": "{{count}} rows need a manual check.",
     "title": "Dashboard", "newLoan": "New loan application", "activeLoans": "Active loans",
     "outstanding": "Money still owed (KZT)", "overdue": "Overdue amount (KZT)", "par30": "PAR30",
     "par30Hint": "loans more than 30 days late", "myLoans": "My loans", "noLoans": "You have no loans yet.",

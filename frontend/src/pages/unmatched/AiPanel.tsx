@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { useAiSuggest, useResolve } from "../../api/hooks";
+import { useAuth } from "../../auth/AuthContext";
 import type { AiConfidence, AiSuggestion, UnmatchedRow } from "../../api/types";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
@@ -34,6 +35,8 @@ export function AiButton({ row }: { row: UnmatchedRow }) {
 /** What the helper proposes for a row. It only proposes: "Apply" uses the normal resolve action. */
 export function SuggestionPanel({ row, suggestion }: { row: UnmatchedRow; suggestion: AiSuggestion }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const canOpenLoans = user?.role !== "collector";
   const resolve = useResolve();
   const [ignored, setIgnored] = useState<number | null>(null);
   if (ignored === suggestion.run_id) return null;
@@ -59,9 +62,14 @@ export function SuggestionPanel({ row, suggestion }: { row: UnmatchedRow; sugges
           <Badge tone={live ? "blue" : "slate"}>{t(`ai.source.${suggestion.mode}`)}</Badge>
         </span>
         {suggestion.loan_id !== null ? (
-          <Link className="font-medium text-teal-800 hover:underline" to={`/loans/${suggestion.loan_id}`}>
-            {t("ai.loan")} #{suggestion.loan_id}
-          </Link>
+          // A collector cannot open loan pages (403): for them the loan number is only text.
+          canOpenLoans ? (
+            <Link className="font-medium text-teal-800 hover:underline" to={`/loans/${suggestion.loan_id}`}>
+              {t("ai.loan")} #{suggestion.loan_id}
+            </Link>
+          ) : (
+            <span className="font-medium">{t("ai.loan")} #{suggestion.loan_id}</span>
+          )
         ) : (
           <span className="text-slate-600">{t("ai.noLoan")}</span>
         )}
