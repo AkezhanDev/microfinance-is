@@ -1,5 +1,6 @@
 """Defects of the audit of the API, each with the test that fails without the fix."""
 from datetime import timedelta
+from decimal import Decimal
 from unittest import mock
 
 from django.conf import settings
@@ -215,3 +216,25 @@ class TranslationTests(ApiBase):
                     self.assertNotEqual(gettext(text), text, f"{lang}: {text}")
         with translation.override("ru"):
             self.assertIn("2026-01-01", gettext("The payment date cannot be before %(date)s.") % {"date": "2026-01-01"})
+
+
+class ReasonLanguageTests(ApiBase):
+    """A saved import reason is shown in the language of the reader (the status part too)."""
+
+    def test_a_not_active_reason_is_translated_in_ru(self):
+        closed = Loan.objects.get(pk=self.loan_b.pk)
+        closed.status = Loan.Status.CLOSED
+        closed.save()
+        data = SimpleUploadedFile("b.csv", f"bank_ref,loan_id,amount_kzt,paid_at\nRL-1,{closed.pk},1000,{ago(1)}\n".encode())
+        bank_import.import_payments_csv(data, self.s["collector"].user)
+        r = self.as_user("collector", lang="ru").get("/api/payments/unmatched/")
+        reason = r.json()["results"][0]["reason"]
+        self.assertIn("Закрыт", reason)
+        self.assertNotIn("Closed", reason)
+
+    def test_total_paid_counts_the_money_really_paid(self):
+        r = self.as_user("officer1").get(f"/api/loans/{self.loan_a.pk}/").json()
+        before = Decimal(r["balance"]["total_paid"])
+        services.post_payment(self.loan_a.pk, 1000, ago(1), "TP-1")
+        after = Decimal(self.as_user("officer1").get(f"/api/loans/{self.loan_a.pk}/").json()["balance"]["total_paid"])
+        self.assertEqual(after - before, Decimal("1000"))

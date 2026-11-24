@@ -73,7 +73,7 @@ class UserCrudTests(ApiBase):
         self.assertEqual(self.admin.delete(f"/api/users/{pk}/").status_code, 204)
         officer = get_user_model().objects.get(username="officer1").pk  # created loans (PROTECT)
         body = self.assert_error(self.admin.delete(f"/api/users/{officer}/"), 400, "protected")
-        self.assertIn("protected", body["detail"])
+        self.assertIn("cannot be deleted", body["detail"])  # our own sentence, not the text of Django
         self.assertTrue(get_user_model().objects.filter(pk=officer).exists())
 
     def test_client_users_are_not_edited_here(self):
@@ -153,7 +153,7 @@ class ClientCrudTests(ApiBase):
         self.assertEqual(admin.delete(f"/api/clients/{lonely.pk}/").status_code, 204)
         self.assertFalse(Client.objects.filter(pk=lonely.pk).exists())
         body = self.assert_error(admin.delete(f"/api/clients/{self.anna.pk}/"), 400, "protected")
-        self.assertIn("protected", body["detail"])
+        self.assertIn("cannot be deleted", body["detail"])  # our own sentence, not the text of Django
         self.assertTrue(Client.objects.filter(pk=self.anna.pk).exists())
 
     def test_officer_cannot_edit_or_delete_clients(self):

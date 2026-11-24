@@ -75,7 +75,7 @@ def loan_detail(loan, user):
         "rate_percent": m(loan.rate_percent),
         "applied_at": local_date(loan.applied_at),
         "disbursed_at": loan.disbursed_at.isoformat() if loan.disbursed_at else None,
-        "balance": present.balance(bal) if loan.status in (Loan.Status.DISBURSED, Loan.Status.CLOSED) else None,
+        "balance": present.balance(bal, loan) if loan.status in (Loan.Status.DISBURSED, Loan.Status.CLOSED) else None,
         "installments": [present.installment(i) for i in loan.installments.all()],
         "payments": [present.payment(p, with_client=False) for p in loan.payments.all()[:20]],
         "pending_change": present.change(pending) if pending else None,

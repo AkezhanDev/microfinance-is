@@ -1,6 +1,8 @@
 """Turns model objects into plain dicts for JSON. No rules here, only shaping."""
+import re
 from decimal import Decimal
 
+from django.db.models import Sum
 from django.utils import timezone, translation
 from django.utils.translation import gettext
 
@@ -9,9 +11,17 @@ from ..models import Loan, LoanChange, Role
 from .helpers import local_date, local_iso, m
 
 
+NOT_ACTIVE = re.compile(r"^Loan is not active \(status: (.+)\)\.$")
+
+
 def translated(text):
     """A saved English reason (bank import message) in the language of the request."""
-    return gettext(text) if text else text
+    if not text:
+        return text
+    found = NOT_ACTIVE.match(text)  # this message has a part that changes: the status is translated by itself
+    if found:
+        return gettext("Loan is not active (status: %(status)s).") % {"status": gettext(found.group(1))}
+    return gettext(text)
 
 
 def client_short(c):
@@ -25,11 +35,13 @@ def client_full(c):
     return data
 
 
-def balance(bal):
+def balance(bal, loan=None):
+    """The balance box. `total_paid` is the money really paid (the payments, with the early repayment fee), when the loan is known."""
     if bal is None:
         return None
     paid_percent = int(bal.total_paid * 100 / bal.total_due) if bal.total_due else 0  # for the progress bar
-    return {"total_due": m(bal.total_due), "total_paid": m(bal.total_paid), "balance": m(bal.balance),
+    paid = loan.payments.aggregate(s=Sum("amount_kzt"))["s"] or 0 if loan is not None else bal.total_paid
+    return {"total_due": m(bal.total_due), "total_paid": m(paid), "balance": m(bal.balance),
             "overdue_amount": m(bal.overdue_amount), "days_past_due": bal.days_past_due,
             "paid_percent": paid_percent}
 
@@ -111,7 +123,7 @@ def client_loan_cards(loans):
     for loan in loans:
         bal = bals.get(loan.pk)
         active = loan.status == Loan.Status.DISBURSED
-        shown = balance(bal) if loan.status in (Loan.Status.DISBURSED, Loan.Status.CLOSED) else None
+        shown = balance(bal, loan) if loan.status in (Loan.Status.DISBURSED, Loan.Status.CLOSED) else None
         cards.append({
             **loan_row(loan, bal),
             "paid_percent": shown["paid_percent"] if shown else 0,

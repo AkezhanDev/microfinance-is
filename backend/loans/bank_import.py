@@ -14,7 +14,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
 from django.db import DatabaseError, IntegrityError, transaction
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 
@@ -117,7 +117,9 @@ def import_payments_csv(uploaded_file, user):
                 raise services.ServiceError(_("Too many rows (limit %(limit)s).") % {"limit": settings.MAX_IMPORT_ROWS})
             ref = (row.get("bank_ref") or "").strip()
             try:
-                with transaction.atomic():  # a savepoint: a row that fails does not spoil the file
+                # A savepoint: a row that fails does not spoil the file. The reason is saved in English
+                # and shown in the language of the reader (see present.translated).
+                with transaction.atomic(), translation.override("en"):
                     import_row(index, row, user, today, result)
             except IntegrityError:  # the same bank_ref was saved a moment ago by another import
                 if already_known(ref):
