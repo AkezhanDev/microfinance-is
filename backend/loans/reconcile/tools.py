@@ -14,6 +14,7 @@ from django.utils import timezone
 from .. import services
 from ..models import Installment, Loan
 from . import checks, names, rules
+from .providers import FINAL_ANSWER
 from ..text_checks import as_int
 from .ids import loan_number
 
@@ -41,6 +42,12 @@ SCHEMAS = [
     _fn("find_similar_payments", "Payments of the same loan with the same amount near the date of this bank row (to find duplicates).",
         {"loan_id": LOAN_ID, "amount_kzt": {"type": ["string", "number"]}, "days": {"type": ["integer", "string"], "description": "1 to 7"}},
         ["loan_id", "amount_kzt", "days"]),
+    _fn(FINAL_ANSWER, "Send your final answer when you have the facts. Call it once. It ends the work.",
+        {"action": {"type": "string", "enum": ["post_to_loan", "needs_human", "likely_duplicate", "reject"]},
+         "loan_id": {"type": ["integer", "string", "null"], "description": "The loan number, or null"},
+         "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
+         "reasons": {"type": "array", "items": {"type": "string"}}, "risks": {"type": "array", "items": {"type": "string"}}},
+        ["action", "loan_id", "confidence", "reasons", "risks"]),
 ]
 
 

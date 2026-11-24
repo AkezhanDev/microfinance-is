@@ -21,6 +21,9 @@ from . import config
 USER_AGENT = "mf55-reconcile/1.0"  # some providers refuse the default Python agent with 403
 
 
+FINAL_ANSWER = "final_answer"  # the tool with which the model sends its answer
+FORCE_FINAL = {"type": "function", "function": {"name": FINAL_ANSWER}}  # tool_choice: the model must call it now
+
 REASONING_REFUSED = set()  # provider names that answered HTTP 400 about reasoning_effort (remembered until restart)
 
 
@@ -81,7 +84,7 @@ class OpenAICompatible:
                 payload.pop("reasoning_effort")
             elif exc.code == 400 and "tool_use_failed" in exc.body:
                 payload["temperature"] = 0.3  # another sample: the same bad tool call twice is unlikely
-                payload["tool_choice"] = "none"  # the model tried to "call" a tool that is not there (json, answer): it must write text
+                payload["tool_choice"] = FORCE_FINAL  # the model tried to "call" a tool that is not there (json, answer): it must send the answer
             else:
                 raise
             if deadline - time.monotonic() < 1:
