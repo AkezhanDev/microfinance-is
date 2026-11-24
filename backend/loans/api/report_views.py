@@ -9,10 +9,19 @@ from rest_framework.views import APIView
 
 from .. import services
 from ..models import Loan, LoanBalance, Payment, Role
+from ..text_checks import as_id, as_int
 from . import present
 from .client_views import search_clients
 from .helpers import late_rows, m, text_param
 from .permissions import STAFF, STAFF_OR_COLLECTOR
+
+
+FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def safe_cell(value):
+    """A text that Excel or Sheets could run as a formula gets a ' in front (CSV injection): a client name is free text."""
+    return "'" + value if isinstance(value, str) and value.startswith(FORMULA_START) else value
 
 
 class CollectionsView(APIView):
@@ -22,8 +31,9 @@ class CollectionsView(APIView):
     def get(self, request):
         rows = late_rows()
         min_days = text_param(request, "min_days")
-        if min_days.isdigit():
-            rows = [r for r in rows if r["days_past_due"] >= int(min_days)]
+        days = as_int(min_days)
+        if days is not None:
+            rows = [r for r in rows if r["days_past_due"] >= days]
         return Response({"results": [present.late_row(r) for r in rows]})
 
 
@@ -37,7 +47,7 @@ class CollectionsCsvView(APIView):
         writer = csv.writer(response)
         writer.writerow(["loan_id", "full_name", "phone", "overdue_amount_kzt", "days_past_due"])
         for r in late_rows():
-            writer.writerow([r["loan_id"], r["full_name"], r["phone"], r["overdue_amount"], r["days_past_due"]])
+            writer.writerow([r["loan_id"], safe_cell(r["full_name"]), r["phone"], r["overdue_amount"], r["days_past_due"]])
         services.audit(request.user, "collections.export")
         return response
 
@@ -52,9 +62,9 @@ class SearchView(APIView):
         if q:
             loan_cond = Q(client__full_name__icontains=q)
             pay_cond = Q(bank_ref__icontains=q)
-            if q.isdigit():
-                loan_cond |= Q(pk=int(q))
-                pay_cond |= Q(loan_id=int(q))
+            if as_id(q):
+                loan_cond |= Q(pk=as_id(q))
+                pay_cond |= Q(loan_id=as_id(q))
             loans = Loan.objects.filter(loan_cond).select_related("client")[:10]
             payments = Payment.objects.filter(pay_cond).select_related("loan__client")[:10]
             out["clients"] = [present.client_short(c) for c in search_clients(q)[:10]]

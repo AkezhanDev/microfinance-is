@@ -6,9 +6,10 @@ from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .. import services
+from .. import bank_import, services
 from ..models import Payment, Role, UnmatchedPayment
 from ..permissions import get_role
+from ..text_checks import as_id
 from ..reconcile import service as reconcile
 from . import present
 from .helpers import paginate, text_param
@@ -25,8 +26,8 @@ class PaymentListView(APIView):
         payments = Payment.objects.select_related("loan__client")
         if q:
             cond = Q(bank_ref__icontains=q)
-            if q.isdigit():
-                cond |= Q(loan_id=int(q))
+            if as_id(q):
+                cond |= Q(loan_id=as_id(q))
             payments = payments.filter(cond)
         # The collector does not see the client name (only the loan number).
         with_client = get_role(request.user) != Role.COLLECTOR
@@ -41,7 +42,7 @@ class PaymentImportView(APIView):
     def post(self, request):
         data = ImportSerializer(data=request.data)
         data.is_valid(raise_exception=True)
-        result = services.import_payments_csv(data.validated_data["file"], request.user)
+        result = bank_import.import_payments_csv(data.validated_data["file"], request.user)
         return Response(present.import_result(result))
 
 
