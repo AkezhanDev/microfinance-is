@@ -140,6 +140,7 @@
     "check": "Check before posting",
     "panel": "AI suggestion",
     "checked": "What the agent checked",
+    "ms": "{{ms}} ms",
     "noTools": "No tools were used. This text comes from fixed templates.",
     "applied": "The payment was posted to loan {{loan}}.",
     "batchDone": "Rows checked: {{count}}.",

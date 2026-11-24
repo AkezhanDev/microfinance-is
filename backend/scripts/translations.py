@@ -150,7 +150,6 @@ T = {
     "This request is already decided.": ("По этой заявке решение уже принято.", "Бұл өтінім бойынша шешім қабылданған."),
     "You cannot approve your own request.": ("Нельзя одобрить собственную заявку.", "Өз өтініміңізді мақұлдай алмайсыз."),
     "Loan is not active (status: %(status)s).": ("Кредит не активен (статус: %(status)s).", "Несие белсенді емес (мәртебесі: %(status)s)."),
-    "Too many rows (limit 5000).": ("Слишком много строк (лимит 5000).", "Жол тым көп (шегі 5000)."),
     "Loan number is missing": ("Не указан номер кредита", "Несие нөмірі көрсетілмеген"),
     "Loan not found": ("Кредит не найден", "Несие табылмады"),
     # ---- messages after actions
@@ -370,5 +369,7 @@ T.update(T_PORTAL)
 
 # Texts of the bank reconciliation helper live in the third file.
 from translations_reconcile import T_RECONCILE  # noqa: E402
+from translations_audit import T_AUDIT  # noqa: E402
 
 T.update(T_RECONCILE)
+T.update(T_AUDIT)

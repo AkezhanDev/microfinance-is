@@ -93,7 +93,7 @@ export function SuggestionPanel({ row, suggestion }: { row: UnmatchedRow; sugges
           <p className="mt-1 text-slate-600">{t("ai.noTools")}</p>
         ) : (
           <ul className="mt-1 list-disc pl-5">
-            {suggestion.steps.map((step, i) => <li key={i}>{t(`ai.tool.${step.tool}`, { defaultValue: step.tool })} · {step.ms} ms</li>)}
+            {suggestion.steps.map((step, i) => <li key={i}>{t(`ai.tool.${step.tool}`, { defaultValue: step.tool })} · {t("ai.ms", { ms: step.ms })}</li>)}
           </ul>
         )}
       </details>

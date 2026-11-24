@@ -181,6 +181,16 @@ describe("schedule chart", () => {
     expect(bars[0]).toHaveFocus();
   });
 
+  it("keeps one Tab stop when the list gets shorter while a late column was active", async () => {
+    const many = [inst(1, "paid"), inst(2, "pending"), inst(3, "pending"), inst(4, "pending")];
+    const { rerender } = render(<ScheduleChart installments={many} />);
+    await userEvent.tab();
+    await userEvent.keyboard("{End}"); // the last column (index 3) is the active one
+    rerender(<ScheduleChart installments={many.slice(0, 2)} />); // a restructuring made the list shorter
+    const stops = screen.getAllByTestId("schedule-bar").filter((b) => b.getAttribute("tabindex") === "0");
+    expect(stops).toHaveLength(1);
+  });
+
   it("tells keyboard users about the arrow keys", () => {
     render(<ScheduleChart installments={rows} />);
     expect(screen.getByText(/Use the left and right arrow keys/)).toBeInTheDocument();

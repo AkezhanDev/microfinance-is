@@ -1,6 +1,6 @@
 """More translations: English text -> (Russian, Kazakh). Merged into T by translations.py.
 
-The Kazakh text should be checked by a native speaker (see docs/KK_REVIEW.md, local file).
+The Kazakh text should be checked by a native speaker.
 """
 
 T_PORTAL = {

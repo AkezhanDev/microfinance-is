@@ -49,6 +49,10 @@ msgid "Your session is not valid. Reload the page and try again."
 msgstr "Сессия недействительна. Обновите страницу и повторите."
 
 #: loans/api/errors.py
+msgid "The database refused this value. Please check the form."
+msgstr "База данных не приняла это значение. Проверьте форму."
+
+#: loans/api/errors.py
 msgid "Not found."
 msgstr "Не найдено."
 
@@ -67,6 +71,14 @@ msgstr "Этот метод не разрешён."
 #: loans/api/loan_views.py
 msgid "Your role has no access to this page."
 msgstr "У вашей роли нет доступа к этой странице."
+
+#: loans/api/serializers.py
+msgid "IIN must have exactly 12 digits."
+msgstr "ИИН должен состоять ровно из 12 цифр."
+
+#: loans/api/serializers.py
+msgid "Phone must have 10 to 15 digits. It may start with +."
+msgstr "Телефон должен содержать от 10 до 15 цифр. Может начинаться с +."
 
 #: loans/api/serializers.py
 msgid "Please upload a .csv file."
@@ -91,6 +103,50 @@ msgstr "Обязательное поле."
 #: loans/api/trust_views.py
 msgid "Enter a number from 0 to 4."
 msgstr "Введите число от 0 до 4."
+
+#: loans/bank_import.py
+msgid "Date is not valid (use YYYY-MM-DD)"
+msgstr "Дата неверная (формат ГГГГ-ММ-ДД)"
+
+#: loans/bank_import.py
+msgid "Amount must be more than zero"
+msgstr "Сумма должна быть больше нуля"
+
+#: loans/bank_import.py
+msgid "Amount is too large"
+msgstr "Сумма слишком большая"
+
+#: loans/bank_import.py
+msgid "File is too big (limit 2 MB)."
+msgstr "Файл слишком большой (лимит 2 МБ)."
+
+#: loans/bank_import.py
+msgid "File must be UTF-8 text (CSV)."
+msgstr "Файл должен быть текстом UTF-8 (CSV)."
+
+#: loans/bank_import.py
+msgid "Date is in the future"
+msgstr "Дата в будущем"
+
+#: loans/bank_import.py
+msgid "Loan number is missing"
+msgstr "Не указан номер кредита"
+
+#: loans/bank_import.py
+msgid "Loan not found"
+msgstr "Кредит не найден"
+
+#: loans/bank_import.py
+msgid "Amount is not a valid number"
+msgstr "Сумма не является числом"
+
+#: loans/bank_import.py
+msgid "CSV must have these columns: %(cols)s."
+msgstr "В CSV должны быть колонки: %(cols)s."
+
+#: loans/bank_import.py
+msgid "Too many rows (limit %(limit)s)."
+msgstr "Слишком много строк (лимит %(limit)s)."
 
 #: loans/mock_bank.py
 msgid "This payment request has expired."
@@ -119,14 +175,6 @@ msgstr "Этот запрос на оплату отменён."
 #: loans/mock_bank.py
 msgid "This payment request is already paid."
 msgstr "Этот запрос на оплату уже оплачен."
-
-#: loans/models.py
-msgid "IIN must have exactly 12 digits."
-msgstr "ИИН должен состоять ровно из 12 цифр."
-
-#: loans/models.py
-msgid "Phone must have 10 to 15 digits. It may start with +."
-msgstr "Телефон должен содержать от 10 до 15 цифр. Может начинаться с +."
 
 #: loans/models.py
 msgid "IIN"
@@ -469,10 +517,6 @@ msgid "Too many AI suggestions. Try again in a while."
 msgstr "Слишком много подсказок ИИ. Попробуйте позже."
 
 #: loans/services.py
-msgid "Date is not valid (use YYYY-MM-DD)"
-msgstr "Дата неверная (формат ГГГГ-ММ-ДД)"
-
-#: loans/services.py
 msgid "This product is not active."
 msgstr "Этот продукт не активен."
 
@@ -483,14 +527,6 @@ msgstr "Сумма должна быть больше нуля."
 #: loans/services.py
 msgid "Payment date is in the future."
 msgstr "Дата платежа в будущем."
-
-#: loans/services.py
-msgid "Amount must be more than zero"
-msgstr "Сумма должна быть больше нуля"
-
-#: loans/services.py
-msgid "File is too big (limit 2 MB)."
-msgstr "Файл слишком большой (лимит 2 МБ)."
 
 #: loans/services.py
 msgid "Only a loan officer can close a loan early."
@@ -593,28 +629,16 @@ msgid "Amount is bigger than the loan balance."
 msgstr "Сумма больше остатка по кредиту."
 
 #: loans/services.py
-msgid "Amount is not a valid number"
-msgstr "Сумма не является числом"
-
-#: loans/services.py
-msgid "File must be UTF-8 text (CSV)."
-msgstr "Файл должен быть текстом UTF-8 (CSV)."
-
-#: loans/services.py
-msgid "CSV must have these columns: %(cols)s."
-msgstr "В CSV должны быть колонки: %(cols)s."
-
-#: loans/services.py
-msgid "Date is in the future"
-msgstr "Дата в будущем"
-
-#: loans/services.py
 msgid "Amount or date is not valid. Dismiss this row instead."
 msgstr "Сумма или дата неверны. Лучше отклоните эту строку."
 
 #: loans/services.py
 msgid "Loan not found."
 msgstr "Кредит не найден."
+
+#: loans/services.py
+msgid "The payment date cannot be before %(date)s."
+msgstr "Дата платежа не может быть раньше %(date)s."
 
 #: loans/services.py
 msgid "The amount must be exactly %(total)s KZT."
@@ -639,18 +663,6 @@ msgstr "Нельзя одобрить собственную заявку."
 #: loans/services.py
 msgid "Loan is not active (status: %(status)s)."
 msgstr "Кредит не активен (статус: %(status)s)."
-
-#: loans/services.py
-msgid "Too many rows (limit 5000)."
-msgstr "Слишком много строк (лимит 5000)."
-
-#: loans/services.py
-msgid "Loan number is missing"
-msgstr "Не указан номер кредита"
-
-#: loans/services.py
-msgid "Loan not found"
-msgstr "Кредит не найден"
 
 #: loans/trust.py
 msgid "Newcomer"

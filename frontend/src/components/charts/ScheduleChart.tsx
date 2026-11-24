@@ -19,6 +19,7 @@ export function ScheduleChart({ installments }: { installments: Installment[] })
   const columns = useRef<Array<SVGGElement | null>>([]);
   const rows = installments.filter((i) => i.status !== "restructured");
   if (rows.length === 0) return <p className="text-sm text-slate-600">{t("charts.empty")}</p>;
+  const current = Math.min(active, rows.length - 1); // the list can get shorter (restructuring) while a late column was active
   const max = Math.max(...rows.map((i) => Number(i.amount_due_kzt)), 1);
   const slot = W / rows.length;
   const barW = Math.min(slot * 0.68, 40);
@@ -45,7 +46,7 @@ export function ScheduleChart({ installments }: { installments: Installment[] })
           const base = TOP + BAR_AREA;
           const name = `${t("charts.installment", { n: i.number })}: ${formatDate(i.due_date)}, ${t("charts.principal")} ${formatMoney2(i.principal_kzt)}, ${t("charts.interest")} ${formatMoney2(i.interest_kzt)}, ${t(`status.${i.status}`)}`;
           return (
-            <g key={i.number} ref={(el) => { columns.current[index] = el; }} tabIndex={index === active ? 0 : -1} onFocus={() => setActive(index)} onKeyDown={(e) => move(e, index)} role="img" aria-label={name} data-status={i.status} data-testid="schedule-bar" className="outline-none focus-visible:[&>rect:first-of-type]:stroke-teal-700 focus-visible:[&>rect:first-of-type]:stroke-2">
+            <g key={i.number} ref={(el) => { columns.current[index] = el; }} tabIndex={index === current ? 0 : -1} onFocus={() => setActive(index)} onKeyDown={(e) => move(e, index)} role="img" aria-label={name} data-status={i.status} data-testid="schedule-bar" className="outline-none focus-visible:[&>rect:first-of-type]:stroke-teal-700 focus-visible:[&>rect:first-of-type]:stroke-2">
               <title>{name}</title>
               {/* a wider invisible box: it is the focus ring of the whole column (its stroke turns teal on keyboard focus) */}
               <rect x={index * slot} y={TOP} width={slot} height={BAR_AREA + MARK + LABEL} className="fill-transparent stroke-transparent" />

@@ -49,6 +49,10 @@ msgid "Your session is not valid. Reload the page and try again."
 msgstr "Сессия жарамсыз. Бетті жаңартып, қайталаңыз."
 
 #: loans/api/errors.py
+msgid "The database refused this value. Please check the form."
+msgstr "Дерекқор бұл мәнді қабылдамады. Форманы тексеріңіз."
+
+#: loans/api/errors.py
 msgid "Not found."
 msgstr "Табылмады."
 
@@ -67,6 +71,15 @@ msgstr "Бұл әдіске рұқсат жоқ."
 #: loans/api/loan_views.py
 msgid "Your role has no access to this page."
 msgstr "Сіздің рөліңізге бұл бетке кіруге рұқсат жоқ."
+
+#: loans/api/serializers.py
+msgid "IIN must have exactly 12 digits."
+msgstr "ЖСН дәл 12 саннан тұруы керек."
+
+#: loans/api/serializers.py
+msgid "Phone must have 10 to 15 digits. It may start with +."
+msgstr ""
+"Телефон 10-нан 15-ке дейін саннан тұруы керек. + белгісінен басталуы мүмкін."
 
 #: loans/api/serializers.py
 msgid "Please upload a .csv file."
@@ -91,6 +104,50 @@ msgstr "Міндетті өріс."
 #: loans/api/trust_views.py
 msgid "Enter a number from 0 to 4."
 msgstr "0-ден 4-ке дейінгі санды енгізіңіз."
+
+#: loans/bank_import.py
+msgid "Date is not valid (use YYYY-MM-DD)"
+msgstr "Күн дұрыс емес (ЖЖЖЖ-АА-КК пішімі)"
+
+#: loans/bank_import.py
+msgid "Amount must be more than zero"
+msgstr "Сома нөлден көп болуы керек"
+
+#: loans/bank_import.py
+msgid "Amount is too large"
+msgstr "Сома тым үлкен"
+
+#: loans/bank_import.py
+msgid "File is too big (limit 2 MB)."
+msgstr "Файл тым үлкен (шегі 2 МБ)."
+
+#: loans/bank_import.py
+msgid "File must be UTF-8 text (CSV)."
+msgstr "Файл UTF-8 мәтіні (CSV) болуы керек."
+
+#: loans/bank_import.py
+msgid "Date is in the future"
+msgstr "Күн болашақта"
+
+#: loans/bank_import.py
+msgid "Loan number is missing"
+msgstr "Несие нөмірі көрсетілмеген"
+
+#: loans/bank_import.py
+msgid "Loan not found"
+msgstr "Несие табылмады"
+
+#: loans/bank_import.py
+msgid "Amount is not a valid number"
+msgstr "Сома сан емес"
+
+#: loans/bank_import.py
+msgid "CSV must have these columns: %(cols)s."
+msgstr "CSV-де мына бағандар болуы керек: %(cols)s."
+
+#: loans/bank_import.py
+msgid "Too many rows (limit %(limit)s)."
+msgstr "Жол тым көп (шегі %(limit)s)."
 
 #: loans/mock_bank.py
 msgid "This payment request has expired."
@@ -119,15 +176,6 @@ msgstr "Бұл төлем сұрауы бас тартылды."
 #: loans/mock_bank.py
 msgid "This payment request is already paid."
 msgstr "Бұл төлем сұрауы бұрын төленген."
-
-#: loans/models.py
-msgid "IIN must have exactly 12 digits."
-msgstr "ЖСН дәл 12 саннан тұруы керек."
-
-#: loans/models.py
-msgid "Phone must have 10 to 15 digits. It may start with +."
-msgstr ""
-"Телефон 10-нан 15-ке дейін саннан тұруы керек. + белгісінен басталуы мүмкін."
 
 #: loans/models.py
 msgid "IIN"
@@ -470,10 +518,6 @@ msgid "Too many AI suggestions. Try again in a while."
 msgstr "ИИ кеңестері тым көп. Сәл кейін қайталап көріңіз."
 
 #: loans/services.py
-msgid "Date is not valid (use YYYY-MM-DD)"
-msgstr "Күн дұрыс емес (ЖЖЖЖ-АА-КК пішімі)"
-
-#: loans/services.py
 msgid "This product is not active."
 msgstr "Бұл өнім белсенді емес."
 
@@ -484,14 +528,6 @@ msgstr "Сома нөлден көп болуы керек."
 #: loans/services.py
 msgid "Payment date is in the future."
 msgstr "Төлем күні болашақта."
-
-#: loans/services.py
-msgid "Amount must be more than zero"
-msgstr "Сома нөлден көп болуы керек"
-
-#: loans/services.py
-msgid "File is too big (limit 2 MB)."
-msgstr "Файл тым үлкен (шегі 2 МБ)."
 
 #: loans/services.py
 msgid "Only a loan officer can close a loan early."
@@ -590,28 +626,16 @@ msgid "Amount is bigger than the loan balance."
 msgstr "Сома несие қалдығынан көп."
 
 #: loans/services.py
-msgid "Amount is not a valid number"
-msgstr "Сома сан емес"
-
-#: loans/services.py
-msgid "File must be UTF-8 text (CSV)."
-msgstr "Файл UTF-8 мәтіні (CSV) болуы керек."
-
-#: loans/services.py
-msgid "CSV must have these columns: %(cols)s."
-msgstr "CSV-де мына бағандар болуы керек: %(cols)s."
-
-#: loans/services.py
-msgid "Date is in the future"
-msgstr "Күн болашақта"
-
-#: loans/services.py
 msgid "Amount or date is not valid. Dismiss this row instead."
 msgstr "Сома немесе күн дұрыс емес. Бұл жолды қабылдамаңыз."
 
 #: loans/services.py
 msgid "Loan not found."
 msgstr "Несие табылмады."
+
+#: loans/services.py
+msgid "The payment date cannot be before %(date)s."
+msgstr "Төлем күні %(date)s күнінен ерте болмауы керек."
 
 #: loans/services.py
 msgid "The amount must be exactly %(total)s KZT."
@@ -636,18 +660,6 @@ msgstr "Өз өтініміңізді мақұлдай алмайсыз."
 #: loans/services.py
 msgid "Loan is not active (status: %(status)s)."
 msgstr "Несие белсенді емес (мәртебесі: %(status)s)."
-
-#: loans/services.py
-msgid "Too many rows (limit 5000)."
-msgstr "Жол тым көп (шегі 5000)."
-
-#: loans/services.py
-msgid "Loan number is missing"
-msgstr "Несие нөмірі көрсетілмеген"
-
-#: loans/services.py
-msgid "Loan not found"
-msgstr "Несие табылмады"
 
 #: loans/trust.py
 msgid "Newcomer"
