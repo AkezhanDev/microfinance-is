@@ -2,11 +2,15 @@
 
 Rules of this file:
 - no retry loops and no sleeping: on 429, 5xx, a time-out or a network error we go to the next provider at once;
+- only two cases get ONE more try at once: the provider refuses `reasoning_effort`, and it says `tool_use_failed`
+  (the model made a bad tool call; a second sample usually works);
 - a bad JSON answer is not retried here (the agent treats it as `bad_output`);
 - keys, prompts and raw answers are never logged or stored; an error text is short (200 characters at most).
+  For HTTP 400 and 422 it also holds the provider's own short reason (100 characters, the key cut out), so a person can see what was wrong.
 """
 import http.client
 import json
+import re
 import time
 import urllib.error
 import urllib.request
@@ -22,6 +26,14 @@ REASONING_REFUSED = set()  # provider names that answered HTTP 400 about reasoni
 
 class ProviderError(Exception):
     """One provider failed. The text is short and has no secrets."""
+
+
+class HTTPFailure(Exception):
+    """An HTTP error answer. `body` is kept only for 400 and 422, where it says what was wrong with the request."""
+
+    def __init__(self, code, body=""):
+        super().__init__(code)
+        self.code, self.body = code, body
 
 
 @dataclass
@@ -52,8 +64,46 @@ class OpenAICompatible:
             headers={"Authorization": f"Bearer {config.key(self.key_name)}", "Content-Type": "application/json",
                      "User-Agent": USER_AGENT},
         )
-        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 (fixed https address)
-            return json.loads(response.read().decode("utf-8"))
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 (fixed https address)
+                return json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            raise HTTPFailure(exc.code, exc.read(4000).decode("utf-8", "replace") if exc.code in (400, 422) else "") from None
+
+    def _send(self, payload, timeout):
+        """One request. A refused reasoning_effort and `tool_use_failed` get one more try, inside the same time."""
+        deadline = time.monotonic() + timeout
+        try:
+            return self._post(payload, timeout)
+        except HTTPFailure as exc:
+            if "reasoning_effort" in payload and "reasoning" in exc.body:
+                REASONING_REFUSED.add(self.name)  # remembered until restart
+                payload.pop("reasoning_effort")
+            elif exc.code == 400 and "tool_use_failed" in exc.body:
+                payload["temperature"] = 0.3  # another sample: the same bad tool call twice is unlikely
+            else:
+                raise
+            if deadline - time.monotonic() < 1:
+                raise
+            return self._post(payload, deadline - time.monotonic())
+
+    def what_was_wrong(self, failure):
+        """'groq: HTTP 400 tool_use_failed: <short reason>'. Only a 400 or 422 gets the provider's words (cut, key removed)."""
+        text = f"{self.name}: HTTP {failure.code}"
+        if failure.code not in (400, 422):
+            return text
+        try:
+            error = json.loads(failure.body).get("error") or {}
+            code, message = str(error.get("code") or error.get("type") or ""), str(error.get("message") or "")
+        except (ValueError, AttributeError):
+            found = re.search(r'"code"\s*:\s*"([\w.-]+)"', failure.body)  # the body was cut: the code is still readable
+            code, message = (found.group(1) if found else ""), ""
+        key = config.key(self.key_name)
+        if key:
+            message = message.replace(key, "***")
+        message = re.sub(r"[\w-]{24,}", "...", " ".join(message.split()))[:100]  # one line, no long tokens
+        detail = ": ".join(x for x in (code, message) if x)
+        return f"{text} {detail}".strip()[:200]
 
     def complete(self, messages, tools, tool_choice, timeout, max_tokens):
         payload = {"model": self.model, "messages": messages, "tools": tools, "tool_choice": tool_choice,
@@ -61,19 +111,11 @@ class OpenAICompatible:
         if self.reasoning and self.name not in REASONING_REFUSED:
             payload["reasoning_effort"] = "low"
         try:
-            try:
-                data = self._post(payload, timeout)
-            except urllib.error.HTTPError as exc:
-                body = exc.read(600).decode("utf-8", "replace") if exc.code == 400 else ""
-                if "reasoning_effort" not in payload or "reasoning" not in body:
-                    raise
-                REASONING_REFUSED.add(self.name)  # try once more, without the parameter
-                payload.pop("reasoning_effort")
-                data = self._post(payload, timeout)
+            data = self._send(payload, timeout)
             message = data["choices"][0]["message"]
             usage = data.get("usage") or {}
-        except urllib.error.HTTPError as exc:
-            raise ProviderError(f"{self.name}: HTTP {exc.code}") from None
+        except HTTPFailure as exc:
+            raise ProviderError(self.what_was_wrong(exc)) from None
         except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as exc:
             raise ProviderError(f"{self.name}: {type(exc).__name__}") from None
         except (ValueError, KeyError, IndexError, TypeError):

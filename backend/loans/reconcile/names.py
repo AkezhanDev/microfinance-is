@@ -3,6 +3,7 @@
 Plain code, no model. Used by the rules and by the tool find_clients.
 """
 import re
+import unicodedata
 
 from ..models import Client
 
@@ -12,12 +13,25 @@ _CYR = {
     "х": "h", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "sh", "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
     "ә": "a", "ғ": "g", "қ": "k", "ң": "n", "ө": "o", "ұ": "u", "ү": "u", "һ": "h", "і": "i",
 }
+# Cyrillic letters that look like Latin ones. Inside a word that mixes both scripts ("Веkоvа") they are read as Latin.
+_LOOKALIKE = {"а": "a", "в": "b", "е": "e", "к": "k", "м": "m", "н": "h", "о": "o", "р": "p", "с": "c", "т": "t", "у": "y", "х": "x"}
 _STOP = {"for", "the", "and", "loan", "credit", "payment", "pay", "paid", "installment", "from", "contract", "mr", "mrs", "client", "customer"}
 
 
+def clean(text):
+    """The text without accents and without invisible characters (zero-width signs and the like)."""
+    plain = unicodedata.normalize("NFKD", text or "")
+    return "".join(ch for ch in plain if unicodedata.category(ch) not in ("Mn", "Cf"))
+
+
 def latin(text):
-    """Lower case, Cyrillic turned into Latin letters."""
-    return "".join(_CYR.get(ch, ch) for ch in (text or "").lower())
+    """Lower case, Cyrillic turned into Latin letters. A word that mixes both scripts is read with Latin lookalikes."""
+    out = []
+    for word in re.split(r"(\W+)", clean(text).lower()):
+        if re.search("[a-z]", word) and re.search("[\u0400-\u04ff]", word):
+            word = "".join(_LOOKALIKE.get(ch, ch) for ch in word)
+        out.append("".join(_CYR.get(ch, ch) for ch in word))
+    return "".join(out)
 
 
 def tokens(text):
@@ -87,17 +101,17 @@ def other_person_next_to(first, last, text_words):
     return False
 
 
-def client_score(full_name, text_words):
+def client_score(full_name, text_words, strict=True):
     """Points of one client for a text. The surname must match as a full word; the first name may be an initial.
 
-    A different given name next to the surname cancels the match.
+    A different given name next to the surname cancels the match (not with strict=False).
     """
     words = tokens(full_name)
     if len(words) < 2:
         return 0.0
     first, last = words[0], words[-1]
     surname = word_score(last, text_words)
-    if surname < 1.0 or other_person_next_to(first, last, text_words):
+    if surname < 1.0 or (strict and other_person_next_to(first, last, text_words)):
         return 0.0
     return surname + word_score(first, text_words)
 
@@ -119,5 +133,8 @@ def unique_client(text):
     if not found:
         return None
     if len(found) == 2 and found[0][1] == found[1][1]:
+        return None
+    words = tokens(text)  # a text that names several clients is about none of them, even when "and" or "also" hides a name
+    if sum(1 for c in Client.objects.all() if client_score(c.full_name, words, strict=False) >= 1.5) > 1:
         return None
     return found[0][0]

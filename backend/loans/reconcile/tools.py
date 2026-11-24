@@ -14,6 +14,7 @@ from django.utils import timezone
 from .. import services
 from ..models import Installment, Loan
 from . import checks, names, rules
+from .ids import loan_number
 
 MAX_RESULT_CHARS = 1100
 
@@ -62,10 +63,8 @@ def _error(code):
 
 def _loan(ctx, args):
     """The loan of a call, or an error object. Only touched loans are shown."""
-    loan_id = args.get("loan_id")
-    if isinstance(loan_id, str) and loan_id.strip().isdigit():
-        loan_id = int(loan_id)  # some models send numbers as text
-    if isinstance(loan_id, bool) or not isinstance(loan_id, int):
+    loan_id = loan_number(args.get("loan_id"))  # some models send numbers as text
+    if loan_id is None:
         return None, _error("bad_arguments")
     if loan_id not in ctx.allowed:
         return None, _error("loan_not_available")

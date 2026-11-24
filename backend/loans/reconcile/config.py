@@ -36,8 +36,9 @@ def total_deadline_seconds():
 
 
 def batch_seconds():
-    """A new row of a batch is started only while less than this has passed (one run takes at most 20 s, gunicorn kills at 30 s)."""
-    return _int("AI_BATCH_SECONDS", 8)
+    """A new row of a batch is started only while less than this has passed (one run takes at most 20 s, gunicorn kills at 30 s).
+    A higher value is cut to 8: 8 + 20 seconds is the most the worker can take."""
+    return min(_int("AI_BATCH_SECONDS", 8), 8)
 
 
 def max_steps():

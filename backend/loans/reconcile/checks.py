@@ -4,7 +4,6 @@
 that the real posting would refuse.
 """
 from datetime import timedelta
-from decimal import Decimal
 
 from django.utils import timezone
 
@@ -61,6 +60,3 @@ def similar_payments(loan_id, amount, paid_at, days=SIMILAR_DAYS):
     found = Payment.objects.filter(loan_id=loan_id, amount_kzt=amount, paid_at__range=(low, high))
     return list(found.order_by("-paid_at")[:5])
 
-
-def money_text(value):
-    return f"{Decimal(value):.2f}"

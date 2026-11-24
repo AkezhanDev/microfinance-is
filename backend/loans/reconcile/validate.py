@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from ..models import Loan
 from . import checks
+from .ids import loan_number
 
 ACTIONS = ("post_to_loan", "needs_human", "likely_duplicate", "reject")
 RANK = {"low": 0, "medium": 1, "high": 2}
@@ -20,12 +21,11 @@ def read_answer(answer):
     """(action, loan_id, confidence) from the raw JSON of the model, or None when the shape is wrong."""
     if not isinstance(answer, dict):
         return None
-    action, loan_id, confidence = answer.get("action"), answer.get("loan_id"), answer.get("confidence")
-    if isinstance(loan_id, str) and loan_id.strip().isdigit():
-        loan_id = int(loan_id)
-    if action not in ACTIONS or confidence not in RANK:
+    action, raw_id, confidence = answer.get("action"), answer.get("loan_id"), answer.get("confidence")
+    if not (isinstance(action, str) and action in ACTIONS and isinstance(confidence, str) and confidence in RANK):
         return None
-    if loan_id is not None and (isinstance(loan_id, bool) or not isinstance(loan_id, int)):
+    loan_id = loan_number(raw_id)
+    if raw_id is not None and loan_id is None:  # something that is not a loan number
         return None
     return action, loan_id, confidence
 

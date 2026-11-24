@@ -6,6 +6,7 @@ installments, loans or the unmatched row. A person applies a suggestion with the
 import hashlib
 import json
 import time
+import logging
 from datetime import timedelta
 
 from django.db.models import Sum
@@ -18,7 +19,10 @@ from ..api.permissions import BANK_ROLES
 from ..models import AiReconcileRun, UnmatchedPayment
 from ..permissions import get_role
 from . import agent, config, memo, names, numbers, providers, rules, tools, validate
+from .ids import loan_number
 
+log = logging.getLogger(__name__)
+ANY_RUNS_PER_HOUR = 300  # template runs are free, but a person who sends thousands fills the table
 NO_MODEL = ("mode_off", "language", "no_key", "budget", "injection")  # reasons where the model was not called
 STABLE = ("mode_off", "language", "no_key", "injection")  # a template run with such a reason is repeated only when the reason changes
 
@@ -36,11 +40,12 @@ def tokens_used_today():
     return (total["p"] or 0) + (total["c"] or 0)
 
 
-def check_rate(user):
-    """10 calls per user per hour. Only runs where the model was tried count: templates cost nothing."""
+def check_rate(user, model=True):
+    """10 model calls per user per hour (only runs where the model was tried count). Any run: 300 per hour."""
     since = timezone.now() - timedelta(hours=1)
-    tried = AiReconcileRun.objects.filter(created_by=user, created_at__gte=since).exclude(fallback_reason__in=NO_MODEL)
-    if tried.count() >= config.calls_per_hour():
+    runs = AiReconcileRun.objects.filter(created_by=user, created_at__gte=since)
+    too_many_model = model and runs.exclude(fallback_reason__in=NO_MODEL).count() >= config.calls_per_hour()
+    if too_many_model or runs.count() >= ANY_RUNS_PER_HOUR:
         raise Throttled(detail=_("Too many AI suggestions. Try again in a while."))
 
 
@@ -67,10 +72,8 @@ def latest(row):
 
 def latest_results(ids, language=None):
     """{unmatched id: payload} for a page of rows, in one query."""
-    found = {}
-    for run in AiReconcileRun.objects.filter(unmatched_id__in=list(ids)).order_by("unmatched_id", "-created_at", "-run_id"):
-        found.setdefault(run.unmatched_id, payload(run, cached=True, language=language))
-    return found
+    runs = AiReconcileRun.objects.filter(unmatched_id__in=list(ids)).order_by("unmatched_id", "-created_at", "-run_id")
+    return {run.unmatched_id: payload(run, cached=True, language=language) for run in runs.distinct("unmatched_id")}
 
 
 def live_ready(language, chain):
@@ -93,8 +96,14 @@ def stub_result(rule, language):
 
 
 def as_texts(value):
-    """Up to 4 texts of at most 160 characters from a JSON value (anything else gives an empty list)."""
-    return [str(t)[:160] for t in value[:4]] if isinstance(value, list) else []
+    """Up to 4 one-line texts of at most 160 characters from a JSON value (anything else gives an empty list).
+
+    Line breaks and control characters (a NUL byte cannot be stored in the database) are taken out.
+    """
+    if not isinstance(value, list):
+        return []
+    lines = ["".join(ch for ch in str(t) if ch.isprintable())[:160] for t in value[:4]]
+    return [t for t in lines if t.strip()]
 
 
 def live_result(row, rule, language, chain, today):
@@ -103,24 +112,35 @@ def live_result(row, rule, language, chain, today):
     try:
         outcome = agent.run(row, language, chain, ctx)
     except Exception as exc:  # the helper is optional: whatever goes wrong, the person still gets the template answer
-        outcome = agent.Outcome(fallback="provider_failed", error=f"{type(exc).__name__}: {exc}"[:200], steps=list(ctx.steps))
-    if outcome.answer is not None and validate.read_answer(outcome.answer) is None:
+        log.exception("AI helper failed for row %s", row.pk)  # a programming error must not look like a provider outage
+        outcome = agent.Outcome(fallback="provider_failed", error=type(exc).__name__, steps=list(ctx.steps))
+    if outcome.answer is not None:
+        try:
+            return checked_result(row, rule, language, outcome, ctx, today)
+        except Exception:  # a strange answer must never become an error page, and the tokens of the run are still counted
+            log.exception("AI answer could not be checked for row %s", row.pk)
+            outcome.answer, outcome.fallback, outcome.error = None, "bad_output", "the answer could not be checked"
+    return stub_result(rule, language), outcome, ctx, outcome.fallback
+
+
+def checked_result(row, rule, language, outcome, ctx, today):
+    """The answer of the model after the checks. Same return value as live_result."""
+    if validate.read_answer(outcome.answer) is None:
         outcome.answer, outcome.fallback, outcome.error = None, "bad_output", "the answer has the wrong shape"
-    if outcome.answer is None:
-        return stub_result(rule, language), outcome, ctx, outcome.fallback
+        return stub_result(rule, language), outcome, ctx, "bad_output"
     see_the_loan(ctx, outcome.answer)
     final = validate.validate(row, rule, outcome.answer, ctx, today)
     reasons, risks = as_texts(outcome.answer.get("reasons")), as_texts(outcome.answer.get("risks"))
-    allowed = numbers.allowed_numbers(row, ctx.calls, ctx.results)
+    allowed = numbers.allowed_numbers(row, ctx.results)
     banned = numbers.forbidden_names(row, ctx.results)
     clean, bad = numbers.check_texts(reasons + risks, allowed, banned, keep=names.tokens(row.description))
-    clean = [t if t is not None else memo.one("unverified_text", final["loan_id"], language) for t in clean]
-    reasons, risks = clean[:len(reasons)], clean[len(reasons):]
+    reasons, risks = [t for t in clean[:len(reasons)] if t is not None], [t for t in clean[len(reasons):] if t is not None]
     # The warnings of the rules are always shown, before what the model wrote.
     rule_reasons, rule_risks = memo.render(rule["codes"], rule["loan_id"], language)
-    notes = [memo.one(code, final["loan_id"], language) for code in final["notes"]]
+    codes = [*final["notes"], *(["unverified_text"] if bad else [])]  # a removed text is a warning, not a reason
+    notes = [memo.one(code, final["loan_id"], language) for code in codes]
     risks = list(dict.fromkeys([*rule_risks, *notes, *risks]))
-    if not reasons and final["loan_id"] == rule["loan_id"]:  # the model wrote nothing: use the template reasons
+    if not reasons and final["loan_id"] == rule["loan_id"]:  # the model wrote nothing usable: use the template reasons
         reasons = rule_reasons
     result = {"action": final["action"], "loan_id": final["loan_id"], "confidence": final["confidence"],
               "reasons": reasons[:4], "risks": risks[:4]}
@@ -133,10 +153,8 @@ def see_the_loan(ctx, answer):
     It is the same read-only tool, recorded in the steps, so "a tool returned this loan" is true. A loan the row does not
     point to is not available to the tool, so it stays unconfirmed.
     """
-    loan_id = answer.get("loan_id")
-    if isinstance(loan_id, str) and loan_id.strip().isdigit():
-        loan_id = int(loan_id)
-    if isinstance(loan_id, int) and not isinstance(loan_id, bool) and loan_id in ctx.evidence and loan_id not in ctx.returned:
+    loan_id = loan_number(answer.get("loan_id"))
+    if loan_id in ctx.evidence and loan_id not in ctx.returned:
         tools.run_tool(ctx, "get_loan", {"loan_id": loan_id})
 
 
@@ -158,10 +176,10 @@ def suggest(user, unmatched_id, language, force=False, provider_chain=None, toda
     if fallback is None and "injection_suspected" in rule["codes"]:
         fallback = "injection"  # the bank text reads like an order: the model is not asked at all
     previous = AiReconcileRun.objects.filter(unmatched=row, input_hash=digest).first()
-    if previous and not force and (previous.mode == "live" or (previous.fallback_reason in STABLE and previous.fallback_reason == fallback)):
-        return payload(previous, cached=True, language=language)
-    if fallback is None:
-        check_rate(user)
+    same_template = previous and previous.fallback_reason in STABLE and previous.fallback_reason == fallback
+    if previous and (previous.mode == "live" or same_template) and (not force or fallback in STABLE):
+        return payload(previous, cached=True, language=language)  # "force" cannot change a template that never asked the model
+    check_rate(user, model=fallback is None)
     started = time.monotonic()
     outcome = ctx = None
     with translation.override(language):

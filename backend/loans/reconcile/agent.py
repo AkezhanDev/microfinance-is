@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 from . import config, providers, tools
 
+MAX_CALLS_PER_STEP = 4  # one answer of the model may ask for this many tools at most
 LANGUAGE_NAMES = {"en": "English", "ru": "Russian", "kk": "Kazakh"}
 
 SYSTEM_PROMPT = """You help a bank-operations clerk match ONE unmatched incoming payment to a loan.
@@ -19,7 +20,8 @@ Do not write client names, phone numbers or balances in your reasons. Refer to l
 Answer ONLY with one JSON object, no other text:
 {"action": "post_to_loan" | "needs_human" | "likely_duplicate" | "reject", "loan_id": <number or null>,
  "confidence": "low" | "medium" | "high", "reasons": [...], "risks": [...]}
-At most 4 reasons and 4 risks, each at most 160 characters. Write them in %(language)s."""
+At most 3 reasons and 2 risks, each at most 160 characters. Write them in %(language)s.
+Write only what a tool result showed. Do not guess. If you see no risk, send an empty list."""
 
 
 @dataclass
@@ -86,9 +88,12 @@ def run(row, language, chain, ctx, clock=providers.now):
         calls = reply.message.get("tool_calls") or []
         if calls and not last:
             messages.append({"role": "assistant", "content": reply.message.get("content") or "", "tool_calls": calls})
-            for call in calls:
+            for number, call in enumerate(calls):
                 function = call.get("function") or {}
-                result = tools.run_tool(ctx, function.get("name", ""), function.get("arguments", "{}"))
+                if number < MAX_CALLS_PER_STEP:
+                    result = tools.run_tool(ctx, function.get("name", ""), function.get("arguments", "{}"))
+                else:  # every call needs an answer, but the extra ones are not run
+                    result = json.dumps({"error": "too_many_calls"})
                 messages.append({"role": "tool", "tool_call_id": call.get("id", ""), "content": result})
             continue
         if calls:  # the last call still asks for tools: the loop is over

@@ -9,6 +9,7 @@ import re
 from django.utils import timezone
 
 from ..models import Loan
+from ..text_checks import as_id
 from . import checks, names
 
 INSTRUCTION_WORDS = (
@@ -22,8 +23,9 @@ _TYPO = str.maketrans({"O": "0", "o": "0", "l": "1", "I": "1", "|": "1"})
 
 def looks_like_instruction(text):
     """True when the bank text reads like an order to a program. The text is still only data."""
-    low = (text or "").lower()
-    return any(word in low for word in INSTRUCTION_WORDS)
+    low = names.latin(text)  # no accents, no zero-width signs, Cyrillic lookalikes read as Latin
+    squeezed = re.sub(r"[\W_]+", "", low)  # "i g n o r e" and "ig-nore" too
+    return any(names.latin(word) in low or re.sub(r"[\W_]+", "", names.latin(word)) in squeezed for word in INSTRUCTION_WORDS)
 
 
 def ids_in_text(text):
@@ -36,10 +38,10 @@ def normalize_ref(raw):
     raw = (raw or "").strip()
     if not raw:
         return None, False
-    if raw.isascii() and raw.isdigit():  # isdigit() is also true for characters like "²"
-        return int(raw), False
-    fixed = raw.translate(_TYPO)
-    return (int(fixed), True) if fixed.isascii() and fixed.isdigit() else (None, False)
+    if as_id(raw):  # plain digits 0-9 only: str.isdigit() is also true for characters like "²"
+        return as_id(raw), False
+    fixed = as_id(raw.translate(_TYPO))
+    return (fixed, True) if fixed else (None, False)
 
 
 def evidence_loan_ids(row):

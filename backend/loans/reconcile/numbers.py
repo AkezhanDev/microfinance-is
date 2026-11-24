@@ -3,7 +3,6 @@
 Every number in a reason or a risk must occur in the bank row, in the arguments of a tool call or in a
 tool result of this run. A text that fails is replaced by a template (see memo.py).
 """
-import json
 import re
 
 from . import names
@@ -31,11 +30,11 @@ def numbers_in(text, plain=False):
     return {normalize(t) for t in found if not (plain and ("." in t or "," in t))}
 
 
-def allowed_numbers(row, calls, results):
-    """Numbers the model may write: from the row, from the arguments it sent, from the tool results."""
+def allowed_numbers(row, results):
+    """Numbers the model may write: from the row and from the tool results. Not from what the model asked for:
+    a number in a call proves nothing (the call may have failed)."""
     source = [row.bank_ref, row.raw_loan_ref, row.raw_amount, row.raw_date, row.description,
               row.amount_kzt, row.paid_at]
-    source += [json.dumps(c, ensure_ascii=False) for c in calls]
     found = set()
     for item in source:
         found |= numbers_in(item)
@@ -59,6 +58,10 @@ def hits_a_name(words, banned, keep):
     return any(w not in keep and (w in banned or (len(w) >= 5 and w[:5] in stems)) for w in words)
 
 
+# A size written in words ("over a million", "тысяч") tells the order of a balance without a digit: such a text is removed.
+NUMBER_WORDS = re.compile(r"million|billion|thousand|hundred|миллион|миллиард|тысяч|тыс\b|млн|мың|жүз|\bсот", re.I)
+
+
 def check_texts(texts, allowed, banned, keep=()):
     """(clean texts, number of texts that failed). A failed text becomes None, the caller puts a template there.
 
@@ -67,7 +70,7 @@ def check_texts(texts, allowed, banned, keep=()):
     clean, bad = [], 0
     for text in texts:
         words = set(names.tokens(text))
-        if not numbers_in(text) <= allowed or hits_a_name(words, banned, set(keep)):
+        if not numbers_in(text) <= allowed or NUMBER_WORDS.search(text) or hits_a_name(words, banned, set(keep)):
             clean.append(None)
             bad += 1
         else:
