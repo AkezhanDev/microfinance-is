@@ -3,31 +3,36 @@
    The other colours are the Tailwind scale turned upside down (50 <-> 950, 100 <-> 900 ...).
    Contrast of every pair the UI uses was checked: text 4.5:1, borders and icons 3:1. */
 html[data-theme="dark"] {
-  --color-white: #111827;
+  --color-white: #0d1745;
 
-  --color-slate-50: #0a0f1a;
-  --color-slate-100: #1c2638;
-  --color-slate-200: #2b3850;
-  --color-slate-300: #435471;
-  --color-slate-400: #6b7a92;
-  --color-slate-500: #94a3b8;
-  --color-slate-600: #a9b6c9;
-  --color-slate-700: #c4cedc;
-  --color-slate-800: #dde4ee;
-  --color-slate-900: #f1f5f9;
-  --color-slate-950: #f8fafc;
+  --color-slate-50: #060d2b;
+  --color-slate-100: #111d55;
+  --color-slate-200: #27357a;
+  --color-slate-300: #3b4d95;
+  --color-slate-400: #5c6fb5;
+  --color-slate-500: #a9b7e0;
+  --color-slate-600: #b8c6f2;
+  --color-slate-700: #cbd6f5;
+  --color-slate-800: #eaf0ff;
+  --color-slate-900: #eaf0ff;
+  --color-slate-950: #ffffff;
 
-  --color-teal-50: #022f2e;
-  --color-teal-100: #0b4f4a;
-  --color-teal-200: #005f5a;
-  --color-teal-300: #00786f;
-  --color-teal-400: #009689;
-  --color-teal-500: #00bba7;
-  --color-teal-600: #00d5be;
-  --color-teal-700: #46ecd5;
-  --color-teal-800: #96f7e4;
-  --color-teal-900: #cbfbf1;
-  --color-teal-950: #f0fdfa;
+  --color-teal-50: #16246b;
+  --color-teal-100: #1e2f85;
+  --color-teal-200: #2a3ea0;
+  --color-teal-300: #3b52c0;
+  --color-teal-400: #5e78e0;
+  --color-teal-500: #7b96f5;
+  --color-teal-600: #8fb0ff;
+  --color-teal-700: #8fb0ff;
+  --color-teal-800: #9db9ff;
+  --color-teal-900: #c5d5ff;
+  --color-teal-950: #e4eaff;
+
+  --color-brand: #8fb0ff;
+  --color-on-brand: #030a24;
+  --color-side: #030a24;
+  --color-danger: #d4203d;
 
   --color-red-50: #460809;
   --color-red-100: #82181a;
@@ -77,7 +82,7 @@ html[data-theme="dark"] {
   --color-sky-900: #dff2fe;
   --color-sky-950: #f0f9ff;
 
-  --focus: #5eead4;
+  --focus: #8fb0ff;
 }
 
 html[data-theme="dark"] dialog::backdrop {

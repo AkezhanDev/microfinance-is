@@ -4,10 +4,10 @@ import { cn } from "../lib/cn";
 
 export function Card({ title, action, children, className }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("min-w-0 rounded-lg border border-slate-200 bg-white p-4 shadow-sm", className)}>
+    <section className={cn("min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-[var(--shadow-card)]", className)}>
       {(title || action) && (
         <div className="mb-3 flex items-center justify-between gap-3">
-          {title && <h2 className="text-base font-semibold text-slate-900">{title}</h2>}
+          {title && <h2 className="text-lg font-bold text-slate-900">{title}</h2>}
           {action}
         </div>
       )}
@@ -19,7 +19,7 @@ export function Card({ title, action, children, className }: { title?: ReactNode
 /** A big number with a caption. */
 export function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
-    <div role="group" aria-label={label} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <div role="group" aria-label={label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[var(--shadow-card)]">
       <div className="text-2xl font-semibold tabular-nums text-slate-900">{value}</div>
       <div className="mt-1 text-sm text-slate-600">{label}</div>
     </div>

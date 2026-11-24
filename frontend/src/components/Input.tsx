@@ -10,7 +10,7 @@ interface FieldProps {
 }
 
 const control =
-  "block w-full min-h-10 rounded-md border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 " +
+  "block w-full min-h-12 rounded-xl border-[1.5px] bg-white px-4 text-sm text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-4 focus:ring-teal-700/20 " +
   "disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 disabled:placeholder:text-slate-600";
 
 function Field({ id, label, error, hint, className, children }: FieldProps & { id: string; children: ReactNode }) {

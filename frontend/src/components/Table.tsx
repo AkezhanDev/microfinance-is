@@ -5,7 +5,7 @@ import { cn } from "../lib/cn";
 /** A table that scrolls inside its own box on small screens (the page itself never scrolls sideways). */
 export function Table({ children, label }: { children: ReactNode; label?: string }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white" role="region" aria-label={label} tabIndex={0}>
+    <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-[var(--shadow-card)]" role="region" aria-label={label} tabIndex={0}>
       <table className="w-full text-left text-sm">{children}</table>
     </div>
   );

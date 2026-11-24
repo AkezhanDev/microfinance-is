@@ -7,6 +7,7 @@ import { useAuth } from "../auth/AuthContext";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Input } from "../components/Input";
+import { Logo } from "../components/Layout";
 import { LanguageSwitch } from "../components/LanguageSwitch";
 import { Loading } from "../components/States";
 import { showToast } from "../lib/toast";
@@ -39,18 +40,21 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-4 py-10">
+    <div className="min-h-screen lg:grid lg:grid-cols-2">
+      <div className="hero tex hidden p-12 lg:block" aria-hidden="true">
+        <div className="relative"><Logo /></div>
+        <div className="absolute bottom-24 left-1/2 size-56 -translate-x-1/2 rotate-45 rounded-3xl bg-accent/90" />
+      </div>
+      <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-4 px-4 py-10 lg:max-w-lg">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xl font-bold tracking-tight text-teal-800">
-          Microfinance <span className="text-slate-900">IS</span>
-        </span>
-        <div className="flex items-center gap-2">
+        <span className="lg:hidden"><Logo dark /></span>
+        <div className="ml-auto flex items-center gap-2">
           <LanguageSwitch />
           <ThemeSwitch />
         </div>
       </div>
-      <Card>
-        <h1 className="text-2xl font-semibold text-slate-900">{t("login.title")}</h1>
+      <Card className="p-8 shadow-lg">
+        <h1 className="font-display text-3xl font-semibold uppercase tracking-wide text-slate-900">{t("login.title")}</h1>
         <p className="mt-1 mb-4 text-sm text-slate-600">{t("login.hint")}</p>
         <form onSubmit={(event) => void submit(event)} className="space-y-4">
           <Input label={t("login.username")} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoFocus required />
@@ -64,6 +68,7 @@ export default function LoginPage() {
       {import.meta.env.VITE_HIDE_DEMO_HINT !== "1" && (
         <p className="text-center text-xs text-slate-500">{t("login.demo")}</p>
       )}
-    </main>
+      </main>
+    </div>
   );
 }

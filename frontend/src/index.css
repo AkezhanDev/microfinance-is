@@ -2,23 +2,59 @@
 @import "./theme-dark.css";
 
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-display: "Oswald", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* A little darker than the Tailwind value: muted text keeps 4.5:1 on tinted rows. */
-  --color-slate-500: #5b6d86;
+  /* Colours of the design (bis.css). The Tailwind names stay, so the pages need no change:
+     slate = page, borders and text, teal = the brand blue (links, active items), white = the surface of cards. */
+  --color-slate-50: #eef3fa;
+  --color-slate-100: #e9eff9;
+  --color-slate-200: #d3ddec;
+  --color-slate-300: #b4c2db;
+  --color-slate-400: #7c8fb3;
+  --color-slate-500: #4b5a7a;
+  --color-slate-600: #3e4a63;
+  --color-slate-700: #2a3557;
+  --color-slate-800: #0a1433;
+  --color-slate-900: #0a1433;
+  --color-slate-950: #050a1e;
 
-  /* Buttons look the same in both themes, so their colours do not change with the theme. */
-  --color-accent: #0f766e;
-  --color-accent-hover: #115e59;
-  --color-danger: #b91c1c;
-  --color-danger-hover: #991b1b;
-  --color-on-accent: #ffffff;
+  --color-teal-50: #e4eaff;
+  --color-teal-100: #d2dbfa;
+  --color-teal-200: #b3c2f5;
+  --color-teal-300: #8aa0ec;
+  --color-teal-400: #5a74dd;
+  --color-teal-500: #2d48c4;
+  --color-teal-600: #1a35b6;
+  --color-teal-700: #0b25a8;
+  --color-teal-800: #0b25a8;
+  --color-teal-900: #061a6b;
+  --color-teal-950: #040f40;
+
+  /* The brand colour for switches, and the dark side menu. */
+  /* Always white (in the dark theme `white` is the dark colour of the cards). */
+  --color-snow: #ffffff;
+
+  --color-brand: #0b25a8;
+  --color-on-brand: #ffffff;
+  --color-side: #061a6b;
+  --color-side-text: #dce4ff;
+  --color-side-muted: #b8c6f2;
+
+  /* The main button is cyan with dark text in both themes. */
+  --color-accent: #00e8da;
+  --color-accent-hover: #00cfc2;
+  --color-danger: #c1122f;
+  --color-danger-hover: #9e0f26;
+  --color-on-accent: #041240;
+
+  --shadow-card: 0 1px 2px rgb(10 20 51 / 0.06), 0 4px 16px rgb(10 20 51 / 0.06);
 }
 
 html {
   -webkit-text-size-adjust: 100%;
-  --focus: #0f766e;
+  --focus: #0b25a8;
 }
 
 /* The theme script and ThemeProvider set data-theme. color-scheme restyles native controls and scrollbars. */
@@ -47,3 +83,19 @@ body {
 dialog::backdrop {
   background: rgb(15 23 42 / 0.45);
 }
+
+/* The page header and the login picture: a blue gradient with a pattern of diamonds (from the design). */
+.hero {
+  background-color: #061a6b;
+  background-image: radial-gradient(520px 260px at 92% 0%, rgb(0 232 218 / 0.28), transparent 70%), linear-gradient(120deg, #0b25a8 0%, #061a6b 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.tex {
+  background-image: linear-gradient(135deg, rgb(255 255 255 / 0.055) 25%, transparent 25%), linear-gradient(225deg, rgb(255 255 255 / 0.055) 25%, transparent 25%),
+    linear-gradient(45deg, rgb(255 255 255 / 0.055) 25%, transparent 25%), linear-gradient(315deg, rgb(255 255 255 / 0.055) 25%, transparent 25%);
+  background-size: 48px 48px;
+  background-position: 24px 0, 24px 0, 0 0, 0 0;
+}
+

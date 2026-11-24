@@ -16,7 +16,7 @@ export function LanguageSwitch() {
   }
 
   return (
-    <div role="group" aria-label={t("nav.language")} className="inline-flex overflow-hidden rounded-md border border-slate-500 bg-white">
+    <div role="group" aria-label={t("nav.language")} className="inline-flex overflow-hidden rounded-xl border-[1.5px] border-brand bg-white">
       {LANGUAGES.map((code) => (
         <button
           key={code}
@@ -24,8 +24,8 @@ export function LanguageSwitch() {
           onClick={() => void choose(code)}
           aria-pressed={i18n.language === code}
           className={cn(
-            "min-h-9 min-w-10 px-2 text-xs font-semibold uppercase",
-            i18n.language === code ? "bg-accent text-on-accent" : "text-slate-700 hover:bg-slate-100",
+            "min-h-10 min-w-11 px-2 text-xs font-semibold uppercase",
+            i18n.language === code ? "bg-brand text-on-brand" : "text-brand hover:bg-teal-50",
           )}
         >
           {code}
