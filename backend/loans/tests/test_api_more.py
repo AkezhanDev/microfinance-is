@@ -3,7 +3,7 @@ import json
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 
-from loans import services
+from loans import bank_import, services
 from loans.models import AuditLog, UnmatchedPayment
 
 from .api_base import ApiBase
@@ -52,7 +52,7 @@ class ImportApiTests(ApiBase):
         self.assertEqual(UnmatchedPayment.objects.get(bank_ref="B-3").note, "text")
 
     def test_resolve_needs_a_loan_number(self):
-        services.import_payments_csv(csv_file("bank_ref,loan_id,amount_kzt,paid_at\nX,999,1,2026-01-01\n"), None)
+        bank_import.import_payments_csv(csv_file("bank_ref,loan_id,amount_kzt,paid_at\nX,999,1,2026-01-01\n"), None)
         item = UnmatchedPayment.objects.get()
         r = self.c.post(f"/api/payments/unmatched/{item.pk}/resolve/", {}, format="json")
         self.assertIn("loan_id", self.assert_error(r, 400, "validation_error")["fields"])

@@ -1,12 +1,14 @@
 """Shared set-up for the reconciliation tests: named clients, loans and unmatched rows."""
+import os
 from decimal import Decimal
 from itertools import count
+from unittest import mock
 
 from loans import services
 from loans.models import AuditLog, Installment, Loan, Payment, UnmatchedPayment
 
 from .api_base import ApiBase
-from .helpers import ago, make_active_loan, make_client, make_staff
+from .helpers import ago, make_active_loan, make_client
 
 _n = count(1)
 
@@ -32,6 +34,9 @@ def snapshot():
 class ReconcileBase(ApiBase):
     def setUp(self):
         super().setUp()
+        env = mock.patch.dict(os.environ, {"AI_RECONCILE_MODE": "", "GROQ_API_KEY": "", "MISTRAL_API_KEY": ""})  # a shell setting must not leak in
+        env.start()
+        self.addCleanup(env.stop)
         self.aigerim = make_client("Aigerim Bekova", income=5_000_000)
         self.marat = make_client("Marat Seitkali", income=5_000_000)
         self.dana = make_client("Dana Omarova", income=5_000_000)

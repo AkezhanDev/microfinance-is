@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 
-from loans import services
+from loans import bank_import, services
 from loans.models import Loan, Payment, UnmatchedPayment
 
 from .helpers import ago, make_active_loan, make_client, make_product, make_staff
@@ -23,7 +23,7 @@ class BankImportTests(TestCase):
         self.day = ago(5).isoformat()
 
     def run_import(self, body):
-        return services.import_payments_csv(csv_file("bank_ref,loan_id,amount_kzt,paid_at\n" + body), self.user)
+        return bank_import.import_payments_csv(csv_file("bank_ref,loan_id,amount_kzt,paid_at\n" + body), self.user)
 
     def test_good_rows_are_posted(self):
         res = self.run_import(f"A-1,{self.loan.pk},10000,{self.day}\nA-2,{self.loan.pk},5000,{self.day}\n")
@@ -75,9 +75,9 @@ class BankImportTests(TestCase):
 
     def test_wrong_columns_and_bad_files(self):
         with self.assertRaises(services.ServiceError):
-            services.import_payments_csv(csv_file("a,b\n1,2\n"), self.user)
+            bank_import.import_payments_csv(csv_file("a,b\n1,2\n"), self.user)
         with self.assertRaises(services.ServiceError):
-            services.import_payments_csv(
+            bank_import.import_payments_csv(
                 SimpleUploadedFile("x.csv", b"\xff\xfe\x00bad", content_type="text/csv"), self.user
             )
 
@@ -85,7 +85,7 @@ class BankImportTests(TestCase):
         text = "bank_ref;loan_id;amount_kzt;paid_at\nS-1;%d;7000;%s\n" % (
             self.loan.pk, ago(3).strftime("%d.%m.%Y"),
         )
-        res = services.import_payments_csv(csv_file(text), self.user)
+        res = bank_import.import_payments_csv(csv_file(text), self.user)
         self.assertEqual(res.posted, 1)
 
     def test_resolve_unmatched_posts_money_to_the_chosen_loan(self):
@@ -111,8 +111,10 @@ class BankImportTests(TestCase):
 
     def test_parse_amount_variants(self):
         for raw, expected in [("45000", "45000.00"), ("45 000 tg", "45000.00"), ("45,000.50", "45000.50"),
-                              ("45000,5", "45000.50"), ("1 000 KZT", "1000.00")]:
-            self.assertEqual(services.parse_amount(raw), Decimal(expected), raw)
+                              ("45000,5", "45000.50"), ("1 000 KZT", "1000.00"),
+                              ("45,000", "45000.00"), ("1,500 tg", "1500.00"), ("1,234,567", "1234567.00"),
+                              ("45000,50", "45000.50"), ("0,50", "0.50"), ("12,5", "12.50")]:
+            self.assertEqual(bank_import.parse_amount(raw), Decimal(expected), raw)
         for bad in ["", "abc", "0", "-5", "NaN", "Infinity"]:
             with self.assertRaises(ValueError):
-                services.parse_amount(bad)
+                bank_import.parse_amount(bad)

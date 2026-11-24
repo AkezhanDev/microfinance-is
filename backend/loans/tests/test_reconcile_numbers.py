@@ -29,7 +29,7 @@ class TextCheckTests(ReconcileBase):
         tools.run_tool(self.ctx, "get_unpaid_installments", {"loan_id": self.l_aig.pk})
 
     def allowed(self):
-        return numbers.allowed_numbers(self.row, self.ctx.calls, self.ctx.results)
+        return numbers.allowed_numbers(self.row, self.ctx.results)
 
     def test_numbers_of_the_row_the_arguments_and_the_results_are_allowed(self):
         allowed = self.allowed()

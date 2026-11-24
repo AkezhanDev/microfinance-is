@@ -10,7 +10,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TransactionTestCase
 
-from loans import services
+from loans import bank_import, services
 from loans.models import Loan, Payment, UnmatchedPayment
 from loans.reconcile import rules, service
 
@@ -43,7 +43,7 @@ class DemoFileTests(TransactionTestCase):
         call_command("seed_demo", "--reset", stdout=StringIO())
         self.collector = get_user_model().objects.get(username="collector")
         data = (Path(settings.BASE_DIR) / "demo" / "bank_ai_demo.csv").read_bytes()
-        self.result = services.import_payments_csv(SimpleUploadedFile("bank_ai_demo.csv", data), self.collector)
+        self.result = bank_import.import_payments_csv(SimpleUploadedFile("bank_ai_demo.csv", data), self.collector)
 
     def rows(self):
         return {r.bank_ref: r for r in UnmatchedPayment.objects.filter(bank_ref__startswith="AI-")}

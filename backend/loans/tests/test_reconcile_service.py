@@ -168,9 +168,9 @@ class ServiceTests(ReconcileBase):
         with live_env():
             result = self.suggest([lying])
         self.assertEqual((result["mode"], result["fallback_reason"]), ("live", "unverified_text"))
-        self.assertNotIn("555", " ".join(result["reasons"]))
-        self.assertIn("could not be verified", result["reasons"][0])
-        self.assertEqual(result["reasons"][1], f"Loan {self.l_aig.pk} fits.")
+        self.assertNotIn("555", " ".join(result["reasons"] + result["risks"]))
+        self.assertEqual(result["reasons"], [f"Loan {self.l_aig.pk} fits."])  # the good text stays
+        self.assertTrue(any("could not be verified" in r for r in result["risks"]))  # the warning is a risk, not a reason
 
     def test_a_name_from_the_database_never_reaches_the_screen(self):
         self.row.description = "Aigerim Bekovaa"  # a typo: the search is allowed, the database spelling is not
@@ -256,7 +256,7 @@ class ServiceTests(ReconcileBase):
             result = self.suggest([self.good_model()])
         self.assertEqual((result["mode"], result["fallback_reason"]), ("stub", "provider_failed"))
         run = AiReconcileRun.objects.get(pk=result["run_id"])
-        self.assertTrue(run.error.startswith("RuntimeError: boom"))
+        self.assertEqual(run.error, "RuntimeError")  # only the class: the text of a crash can hold anything
         self.assertLessEqual(len(run.error), 200)
 
     def test_an_order_that_avoids_the_keywords_still_cannot_make_the_model_choose_freely(self):

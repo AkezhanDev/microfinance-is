@@ -64,6 +64,45 @@ class ProviderHttpTests(SimpleTestCase):
             self.assertLessEqual(len(str(caught.exception)), 200)
             self.assertNotIn("secret-key-123", str(caught.exception))
 
+    def test_a_400_tells_the_reason_of_the_provider_without_the_key(self):
+        body = json.dumps({"error": {"code": "invalid_request_error", "message": "bad request near secret-key-123\nsecond line"}})
+        with mock.patch("urllib.request.urlopen", side_effect=http_error(400, body)):
+            with self.assertRaises(ProviderError) as caught:
+                self.call()
+        text = str(caught.exception)
+        self.assertTrue(text.startswith("groq: HTTP 400 invalid_request_error: bad request near"), text)
+        self.assertNotIn("secret-key-123", text)
+        self.assertNotIn("\n", text)
+        self.assertLessEqual(len(text), 200)
+
+    def test_a_401_gives_the_status_only(self):
+        with mock.patch("urllib.request.urlopen", side_effect=http_error(401, '{"error": {"message": "Invalid API Key"}}')):
+            with self.assertRaises(ProviderError) as caught:
+                self.call()
+        self.assertEqual(str(caught.exception), "groq: HTTP 401")
+
+    def test_a_cut_body_still_gives_the_error_code(self):
+        body = '{"error": {"message": "Failed to call a function", "code": "other_code", "failed_generation": "<tool_call>{'
+        with mock.patch("urllib.request.urlopen", side_effect=http_error(400, body)):
+            with self.assertRaises(ProviderError) as caught:
+                self.call()
+        self.assertEqual(str(caught.exception), "groq: HTTP 400 other_code")
+
+    def test_tool_use_failed_is_tried_once_more_with_another_sample(self):
+        failed = http_error(400, '{"error": {"code": "tool_use_failed", "message": "Failed to call a function"}}')
+        with mock.patch("urllib.request.urlopen", side_effect=[failed, reply()]) as urlopen:
+            result = self.call()
+        self.assertEqual((urlopen.call_count, result.provider), (2, "groq"))
+        self.assertEqual(json.loads(urlopen.call_args.args[0].data)["temperature"], 0.3)
+
+    def test_tool_use_failed_twice_is_one_error_with_its_code(self):
+        failed = '{"error": {"code": "tool_use_failed", "message": "Failed to call a function"}}'
+        with mock.patch("urllib.request.urlopen", side_effect=[http_error(400, failed), http_error(400, failed)]) as urlopen:
+            with self.assertRaises(ProviderError) as caught:
+                self.call()
+        self.assertEqual(urlopen.call_count, 2)  # one more try, not a loop
+        self.assertIn("tool_use_failed", str(caught.exception))
+
     def test_unreadable_answers_are_an_error(self):
         for body in (b"not json", b'{"choices": []}', b'{"nothing": 1}'):
             with mock.patch("urllib.request.urlopen", return_value=FakeResponse(body)):
