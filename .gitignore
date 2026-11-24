@@ -8,5 +8,7 @@ staticfiles/
 .DS_Store
 backups/*.json
 backups/*.sql
+backend/backups/*.json
+backend/backups/*.sql
 playwright-report/
 test-results/

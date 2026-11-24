@@ -1,11 +1,15 @@
 """Input checks for the API (what the client may send). Business rules stay in services.py."""
+import re
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from ..models import Client, LoanDecision, LoanProduct, Role
+from ..text_checks import is_digits
 
 
 class LoginSerializer(serializers.Serializer):
@@ -23,6 +27,18 @@ class ClientSerializer(serializers.ModelSerializer):
     class Meta:
         model = Client
         fields = ["iin", "full_name", "phone", "city", "monthly_income_kzt"]
+
+    # The model validators use \d, which also accepts Arabic or full-width digits: the same person could then be
+    # entered twice (the unique IIN would not see it). Here only the digits 0-9 are accepted.
+    def validate_iin(self, value):
+        if not (len(value) == 12 and is_digits(value)):
+            raise serializers.ValidationError(_("IIN must have exactly 12 digits."))
+        return value
+
+    def validate_phone(self, value):
+        if not re.fullmatch(r"\+?[0-9]{10,15}", value):
+            raise serializers.ValidationError(_("Phone must have 10 to 15 digits. It may start with +."))
+        return value
 
 
 class LoanCreateSerializer(serializers.Serializer):
@@ -93,7 +109,7 @@ class ProductSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.Serializer):
     """Create or edit an employee: login, name, role, password."""
 
-    username = serializers.CharField(max_length=150)
+    username = serializers.CharField(max_length=150, validators=[UnicodeUsernameValidator()])  # letters, digits and @ . + - _ only
     full_name = serializers.CharField(max_length=200)
     role = serializers.ChoiceField(choices=[r for r, _label in Role.EMPLOYEE_CHOICES])
     password = serializers.CharField(write_only=True, trim_whitespace=False, required=False)

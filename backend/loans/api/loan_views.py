@@ -12,6 +12,7 @@ from django.utils.translation import gettext as _
 from .. import mock_bank, services
 from ..models import Loan, LoanBalance, LoanChange, Role
 from ..permissions import get_client, get_employee, get_role
+from ..text_checks import as_id
 from . import present
 from .helpers import local_date, m, paginate, text_param
 from .permissions import ALL_ROLES, DECIDERS, STAFF
@@ -36,8 +37,8 @@ class LoanListView(APIView):
             loans = loans.filter(status=status)
         if q:
             cond = Q(client__full_name__icontains=q)
-            if q.isdigit():
-                cond |= Q(pk=int(q))
+            if as_id(q):
+                cond |= Q(pk=as_id(q))
             loans = loans.filter(cond)
         return Response(paginate(request, loans, present.loan_rows))
 

@@ -227,7 +227,7 @@ MOCK_BANK_ENABLED = os.environ.get("MOCK_BANK_ENABLED", "1") == "1"
 
 # Bank import limits
 MAX_IMPORT_BYTES = 2 * 1024 * 1024
-MAX_IMPORT_ROWS = 5000
+MAX_IMPORT_ROWS = 500  # every row costs several database queries: more rows would not fit in the 30 seconds of the web server
 
 BACKUP_DIR = BASE_DIR / "backups"
 
@@ -254,7 +254,10 @@ LOGGING = {
     "disable_existing_loggers": False,
     "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s: %(message)s"}},
     "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
-    "loggers": {"loans": {"handlers": ["console"], "level": "INFO"}},
+    "loggers": {
+        "loans": {"handlers": ["console"], "level": "INFO"},
+        "django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False},  # a 500 leaves a traceback in the log
+    },
 }
 
 

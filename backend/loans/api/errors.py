@@ -34,7 +34,11 @@ def api_exception_handler(exc, context):
         # The database refuses: other rows still use this one. Show its text.
         return Response(body(exc.args[0], "protected"), status=400)
     if isinstance(exc, DatabaseError):
-        return Response(body(str(exc).splitlines()[0], "database"), status=400)
+        # The text of OUR database rules (a trigger that says what is not allowed) is shown. Any other database error
+        # (a value too long, a number too big ...) says things about tables and columns: it gets a plain sentence.
+        if getattr(exc.__cause__, "sqlstate", "") == "P0001":
+            return Response(body(str(exc).splitlines()[0], "database"), status=400)
+        return Response(body(_("The database refused this value. Please check the form."), "database"), status=400)
     if isinstance(exc, (Http404, ObjectDoesNotExist)):
         return Response(body(_("Not found."), "not_found"), status=404)
     response = exception_handler(exc, context)

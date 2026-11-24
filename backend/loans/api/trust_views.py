@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 from .. import trust
 from ..models import Client, Role
 from ..permissions import get_client
+from ..text_checks import as_int
 from .helpers import m
 from .permissions import STAFF
 
@@ -27,10 +28,10 @@ def trust_data(summary):
 
 def extra_param(request):
     """?extra=0..4 : "what if I close this many more loans on time"."""
-    raw = request.query_params.get("extra", "0")
-    if not raw.isdigit() or not 0 <= int(raw) <= trust.MAX_LEVEL:
+    extra = as_int(request.query_params.get("extra", "0"))
+    if extra is None or extra > trust.MAX_LEVEL:
         raise ValidationError({"extra": _("Enter a number from 0 to 4.")})
-    return int(raw)
+    return extra
 
 
 class MyTrustView(APIView):

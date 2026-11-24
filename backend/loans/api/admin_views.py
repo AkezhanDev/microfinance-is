@@ -100,7 +100,7 @@ class UserListView(APIView):
 
     @extend_schema(responses={200: dict})
     def get(self, request):
-        users = User.objects.select_related("employee").order_by("username")
+        users = User.objects.select_related("employee", "client_profile").order_by("username")
         return Response([present.user_row(u) for u in users])
 
     @extend_schema(request=UserSerializer, responses={201: dict})
