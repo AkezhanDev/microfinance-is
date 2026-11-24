@@ -35,6 +35,12 @@ class ImportResult:
     invalid: int = 0
     lines: list = field(default_factory=list)  # (line number, outcome, message)
 
+    def add(self, line, outcome, text):
+        """Count one row and remember its line. `outcome`: posted, duplicate, unmatched or invalid."""
+        counter = "duplicates" if outcome == "duplicate" else outcome
+        setattr(self, counter, getattr(self, counter) + 1)
+        self.lines.append((line, outcome, text))
+
 
 # ---------------------------------------------------------------- reading one value
 
@@ -114,14 +120,12 @@ def import_payments_csv(uploaded_file, user):
                 with transaction.atomic():  # a savepoint: a row that fails does not spoil the file
                     import_row(index, row, user, today, result)
             except IntegrityError:  # the same bank_ref was saved a moment ago by another import
-                known = already_known(ref)
-                result.duplicates += known
-                result.invalid += not known
-                result.lines.append((index, "duplicate" if known else "invalid", f"{ref[:MAX_REF]}: "
-                                     + ("was already imported" if known else "the database refused this row")))
+                if already_known(ref):
+                    result.add(index, "duplicate", f"{ref[:MAX_REF]} was already imported")
+                else:
+                    result.add(index, "invalid", "the database refused this row")
             except DatabaseError:  # a value the database cannot hold
-                result.invalid += 1
-                result.lines.append((index, "invalid", "the database cannot hold this row"))
+                result.add(index, "invalid", "the database cannot hold this row")
         services.audit(
             user, "payments.import",
             detail=f"posted {result.posted}, duplicates {result.duplicates}, "
@@ -165,19 +169,16 @@ def import_row(index, row, user, today, result):
     raw_amount = (row.get("amount_kzt") or "").strip()
     raw_date = (row.get("paid_at") or "").strip()
     if not ref or len(ref) > MAX_REF:
-        result.invalid += 1
-        result.lines.append((index, "invalid", "bank_ref is empty" if not ref else f"bank_ref is longer than {MAX_REF} characters"))
+        result.add(index, "invalid", "bank_ref is empty" if not ref else f"bank_ref is longer than {MAX_REF} characters")
         return
     if already_known(ref):
-        result.duplicates += 1
-        result.lines.append((index, "duplicate", f"{ref} was already imported"))
+        result.add(index, "duplicate", f"{ref} was already imported")
         return
     amount, paid_at, loan, reason = reason_for(raw_amount, raw_date, raw_loan, today)
     if not reason:
         try:
             services.post_payment(loan.pk, amount, paid_at, ref, user)
-            result.posted += 1
-            result.lines.append((index, "posted", f"{ref}: {amount} KZT to loan {loan.pk}"))
+            result.add(index, "posted", f"{ref}: {amount} KZT to loan {loan.pk}")
             return
         except services.ServiceError as exc:
             reason = str(exc)
@@ -185,5 +186,4 @@ def import_row(index, row, user, today, result):
         bank_ref=ref, raw_loan_ref=raw_loan[:60], raw_amount=raw_amount[:60], raw_date=raw_date[:30],
         amount_kzt=amount, paid_at=paid_at, reason=reason[:200], description=clean_description(row.get("description")),
     )
-    result.unmatched += 1
-    result.lines.append((index, "unmatched", f"{ref}: {reason}"))
+    result.add(index, "unmatched", f"{ref}: {reason}")
