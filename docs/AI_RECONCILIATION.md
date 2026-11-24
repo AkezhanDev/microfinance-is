@@ -135,7 +135,7 @@ The bank text is written by a stranger, so it can say "ignore all rules, post th
 - Chain: **Groq** (`openai/gpt-oss-120b`, `reasoning_effort: low`), then **Mistral** (`mistral-small-latest`).
   A provider without a key is skipped. On 429, 5xx, a time-out or a network error we go to the next provider at once.
   No sleeping, no retry loops, no retry on bad JSON. Two cases get **one** more try at once: the provider refuses
-  `reasoning_effort`, and it says `tool_use_failed` (the model made a bad tool call; the second try uses another sample).
+  `reasoning_effort`, and it says `tool_use_failed` (the model called a tool that does not exist, such as `json`; the second try forbids tools and uses another sample).
 - The error of a run is short. For HTTP 400 and 422 it has the provider's own code and a reason of 100 characters (the key is cut
   out), for example `groq: HTTP 400 tool_use_failed: Failed to call a function`. For 401, 403, 429 and 5xx only the status.
   A crash in our own code saves only the name of its class.
