@@ -37,7 +37,7 @@ class AgentTests(ReconcileBase):
         with live_env():
             out, _ctx = self.run_agent(fake)
         self.assertEqual((out.fallback, fake.calls), ("run_cap", 4))
-        self.assertEqual(fake.seen[-1]["tool_choice"], "none")  # the last call must answer, not ask for more tools
+        self.assertEqual(fake.seen[-1]["tool_choice"], providers.FORCE_FINAL)  # the last call must send the answer, not ask for more tools
         self.assertEqual({s["tool_choice"] for s in fake.seen[:-1]}, {"auto"})
 
     def test_the_number_of_steps_can_be_changed(self):
@@ -119,3 +119,35 @@ class AgentTests(ReconcileBase):
         prompt, completion = providers.estimate_tokens([{"role": "user", "content": "x" * 400}], {"content": "y" * 80})
         self.assertGreaterEqual(prompt, 100)
         self.assertGreaterEqual(completion, 20)
+
+
+class FinalAnswerToolTests(ReconcileBase):
+    """The model can finish with the tool final_answer (the real model tried to "call" json or answer to finish)."""
+
+    def setUp(self):
+        super().setUp()
+        self.row = make_row(raw_loan_ref=str(self.l_aig.pk), amount_kzt=Decimal("1000"), description="Aigerim")
+
+    def call(self, **arguments):
+        return {"role": "assistant", "content": None, "tool_calls": [
+            {"id": "9", "type": "function", "function": {"name": providers.FINAL_ANSWER, "arguments": json.dumps(arguments)}}]}
+
+    def test_the_tool_exists_and_asks_for_every_field(self):
+        schema = next(s for s in tools.SCHEMAS if s["function"]["name"] == providers.FINAL_ANSWER)["function"]["parameters"]
+        self.assertEqual(set(schema["required"]), {"action", "loan_id", "confidence", "reasons", "risks"})
+
+    def test_a_final_answer_call_is_the_answer_and_is_not_run_as_a_tool(self):
+        fake = FakeProvider([self.call(action="needs_human", loan_id=None, confidence="low", reasons=["r"], risks=[])])
+        ctx = tools.Context(self.row)
+        out = agent.run(self.row, "en", Chain([fake]), ctx)
+        self.assertEqual((out.answer["action"], out.fallback, fake.calls, ctx.steps), ("needs_human", "", 1, []))
+
+    def test_arguments_that_are_not_an_object_are_a_bad_output(self):
+        bad = {"role": "assistant", "content": None, "tool_calls": [
+            {"id": "9", "type": "function", "function": {"name": providers.FINAL_ANSWER, "arguments": "[1, 2"}}]}
+        out = agent.run(self.row, "en", Chain([FakeProvider([bad])]), tools.Context(self.row))
+        self.assertEqual((out.answer, out.fallback), (None, "bad_output"))
+
+    def test_the_plain_json_answer_still_works(self):
+        out = agent.run(self.row, "en", Chain([FakeProvider([final("needs_human", None, "low")])]), tools.Context(self.row))
+        self.assertEqual(out.answer["action"], "needs_human")

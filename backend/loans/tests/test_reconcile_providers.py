@@ -94,7 +94,7 @@ class ProviderHttpTests(SimpleTestCase):
             result = self.call()
         self.assertEqual((urlopen.call_count, result.provider), (2, "groq"))
         second = json.loads(urlopen.call_args.args[0].data)
-        self.assertEqual((second["temperature"], second["tool_choice"]), (0.3, "none"))  # the retry must write text
+        self.assertEqual((second["temperature"], second["tool_choice"]), (0.3, providers.FORCE_FINAL))  # the retry must send the answer
 
     def test_tool_use_failed_twice_is_one_error_with_its_code(self):
         failed = '{"error": {"code": "tool_use_failed", "message": "Failed to call a function"}}'

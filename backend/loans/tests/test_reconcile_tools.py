@@ -151,7 +151,7 @@ class ToolTests(ReconcileBase):
         self.assertEqual(len(ctx.calls), 2)
         self.assertEqual(len(ctx.results), 2)
 
-    def test_the_schemas_describe_the_five_tools(self):
+    def test_the_schemas_describe_the_five_tools_and_the_final_answer(self):
         names = [s["function"]["name"] for s in tools.SCHEMAS]
-        self.assertEqual(names, ["find_clients", "get_loan", "get_unpaid_installments", "get_payoff_quote", "find_similar_payments"])
-        self.assertEqual(set(names), set(tools.TOOLS))
+        self.assertEqual(names, ["find_clients", "get_loan", "get_unpaid_installments", "get_payoff_quote", "find_similar_payments", "final_answer"])
+        self.assertEqual(set(names) - {"final_answer"}, set(tools.TOOLS))  # final_answer is not a tool that is run: the agent reads it
