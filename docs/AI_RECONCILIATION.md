@@ -105,11 +105,19 @@ so it cannot be removed. If the owner wants the collector to see nothing of this
    and no payment of the same amount may be within 3 days. A duplicate becomes `needs_human`.
 5. If the rules found another loan, the model cannot pick a different one (`needs_human`).
    If the rules found a **clash** (the loan column names one loan, the text another, or a different client), the rules' answer stands.
-6. Every number and every loan number in the model text must be in the row, in the tool arguments or in the tool results.
-   From the tool results only loan numbers, installment numbers, dates and days count: **no money** (a balance of another
-   person cannot be quoted). A text with an invented number is replaced by a template. Names from the database are removed
-   from the text too, also with a case ending ("Bekova", "Bekovoy"), except the spelling that the bank text itself has.
-7. The warnings of the rules (risks) are always shown, before what the model wrote.
+6. Every number and every loan number in the model text must be in the row or in the tool results. A number that only a
+   call asked for does not count (the call may have failed). From the tool results only loan numbers, installment numbers,
+   dates and days count: **no money** (a balance of another person cannot be quoted). A size in words ("over a million",
+   "тысяч") is not allowed either. Names from the database are removed from the text too, also with a case ending
+   ("Bekova", "Bekovoy") and when they are hidden with accents, zero-width signs or Cyrillic look-alike letters, except the
+   spelling that the bank text itself has.
+7. A text that fails check 6 is **removed**. The reader sees a warning in the risks ("A detail written by the model could not
+   be verified and was removed"), and the good texts stay. If no text is left, the template reasons are shown.
+8. The warnings of the rules (risks) are always shown, before what the model wrote.
+9. A strange answer (a list as the confidence, a loan number like "²", a NUL byte in a text) is `bad_output`: the template is
+   shown, the run is saved with its tokens, and the helper never gives an error page. One answer may ask for 4 tools at most.
+10. A bank text that names **several clients** is about none of them: the rules say `needs_human` (the model is asked only
+    when it is one clear client).
 
 ## Prompt injection
 
@@ -126,14 +134,20 @@ The bank text is written by a stranger, so it can say "ignore all rules, post th
 
 - Chain: **Groq** (`openai/gpt-oss-120b`, `reasoning_effort: low`), then **Mistral** (`mistral-small-latest`).
   A provider without a key is skipped. On 429, 5xx, a time-out or a network error we go to the next provider at once.
-  No sleeping, no retry loops, no retry on bad JSON.
+  No sleeping, no retry loops, no retry on bad JSON. Two cases get **one** more try at once: the provider refuses
+  `reasoning_effort`, and it says `tool_use_failed` (the model made a bad tool call; the second try uses another sample).
+- The error of a run is short. For HTTP 400 and 422 it has the provider's own code and a reason of 100 characters (the key is cut
+  out), for example `groq: HTTP 400 tool_use_failed: Failed to call a function`. For 401, 403, 429 and 5xx only the status.
+  A crash in our own code saves only the name of its class.
 - Python's `urllib` sends our own `User-Agent`; the default one is refused by some providers with HTTP 403.
 - At most 4 model calls per run, 6000 tokens per run, 12 seconds per call, **20 seconds** for the whole run
   (gunicorn kills a worker after 30 seconds by default). All providers of one step share the time that is left, so a slow
   first provider cannot push the run over 20 seconds. Limits that Python cannot give: `urlopen` measures each socket
   operation, not the whole answer (a very slow server that sends a byte at a time), and a name lookup (DNS) is not covered. "Suggest for all" stops starting new rows after 8 seconds for the same reason.
 - Daily budget: 150 000 tokens (UTC day), counted from the table `ai_reconcile_runs`. Over the budget: templates.
-- 10 model calls per person per hour (HTTP 429, translated). Template runs are not limited.
+- 10 model calls per person per hour (HTTP 429, translated). Any run (also a template) is limited to 300 per person per hour.
+  `force` cannot make a new run when the model was not asked (the answer could not change). Two people at the same moment
+  can go over the limit of 10 by a run or two (the check is made before the call): this is known and small.
 - Kazakh stays on templates until a native speaker has checked the model text (`AI_LIVE_LANGUAGES`).
 - If a run falls back to templates, the run says why: `no_key`, `budget`, `run_cap`, `provider_failed`, `bad_output`,
   `unverified_text`, `language`, `mode_off`, and `injection` (the bank text reads like an order: the model was not asked).
@@ -150,7 +164,7 @@ The bank text is written by a stranger, so it can say "ignore all rules, post th
 | `AI_MAX_STEPS` | `4` | model calls per run |
 | `AI_TIMEOUT_SECONDS` | `12` | time-out of one call |
 | `AI_MAX_OUTPUT_TOKENS` | `500` | tokens per model call. A reasoning model counts its thinking here too: raise it if answers are cut (`bad_output`) |
-| `AI_BATCH_SECONDS` | `8` | "Suggest for all" starts a new row only while less than this has passed |
+| `AI_BATCH_SECONDS` | `8` | "Suggest for all" starts a new row only while less than this has passed (a higher value is cut to 8) |
 
 ## API
 

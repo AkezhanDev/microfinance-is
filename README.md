@@ -195,7 +195,7 @@ docker compose exec backend python manage.py seed_demo --reset      # put demo d
 docker compose exec backend python manage.py db_roles               # create and check database roles
 docker compose exec backend python manage.py db_roles --check       # only check the roles
 docker compose exec backend python manage.py mark_late              # nightly job: mark late installments
-docker compose exec backend python manage.py ai_smoke               # one real AI run on a demo row (needs a key in the environment)
+docker compose exec -e GROQ_API_KEY backend python manage.py ai_smoke   # one real AI run on a demo row (the key comes from your shell and is not stored)
 docker compose exec backend python manage.py backup                 # JSON (+ SQL) into backend/backups/
 docker compose exec backend python manage.py restore backups/FILE.json
 docker compose down -v                                              # stop and delete everything
@@ -217,12 +217,15 @@ Start the site with `docker compose up`, then in `frontend/` run `npm install` a
 Vite runs on http://localhost:5173 and sends `/api` and `/admin` to the running site on port 8000
 (change it with `BACKEND_URL`).
 
-Bank import file (CSV). Examples are in `backend/demo/`:
+### Bank import file (CSV)
+
+Examples are in `backend/demo/`. The column `description` (the text of the bank) is optional. A file has at most 500 rows
+and 2 MB. A bad row never stops the file: it goes to the Unmatched list. An amount like `45,000` means 45 000.
 
 ```
-bank_ref,loan_id,amount_kzt,paid_at
-KASPI-0101,101,90000,2026-10-01
-HALYK-0102,102,45 000 tg,2026-10-02
+bank_ref,loan_id,amount_kzt,paid_at,description
+KASPI-0101,101,90000,2026-10-01,Aigerim Bekova monthly payment
+HALYK-0102,102,45 000 tg,2026-10-02,
 ```
 
 ## Deploy on Render and Neon (free)

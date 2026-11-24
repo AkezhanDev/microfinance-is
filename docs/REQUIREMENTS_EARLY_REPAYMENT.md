@@ -60,7 +60,8 @@ due_now           = sum of (amount_due - paid)               for installments wi
 future_principal  = sum of (principal - paid, at least 0)    for installments with due_date  > D
 fee               = round_half_up(future_principal * fee_percent / 100, 2)
 payoff_total      = due_now + future_principal + fee
-saved_interest    = sum of the interest of installments with due_date > D
+saved_interest    = sum of the interest that is still unpaid in installments with due_date > D
+                    (an installment that was paid in advance has no saved interest left)
 ```
 
 Money is `Decimal`, never float. Restructured installments are not counted.
