@@ -199,5 +199,5 @@ def suggest(user, unmatched_id, language, force=False, provider_chain=None, toda
         action=result["action"], loan_id=result["loan_id"], confidence=result["confidence"], steps=result["steps"],
         result=result, error=(outcome.error if outcome else "")[:200],
     )
-    services.audit(user, "payment.ai_suggest", row, f"{result['mode']} {result['action']} loan {result['loan_id']}")
+    services.audit(user, "payment.ai_suggest", row, f"{result['mode']} {result['action']} loan {result['loan_id'] or '-'}")
     return payload(run, language=language)

@@ -31,8 +31,8 @@ def api_exception_handler(exc, context):
     if isinstance(exc, ServiceError):
         return Response(body(exc, "rule_broken"), status=400)
     if isinstance(exc, (ProtectedError, RestrictedError)):
-        # The database refuses: other rows still use this one. Show its text.
-        return Response(body(exc.args[0], "protected"), status=400)
+        # The database refuses: other rows still use this one. The text of Django names models and fields, so we use our own.
+        return Response(body(_("This record is used by other records, so it cannot be deleted."), "protected"), status=400)
     if isinstance(exc, DatabaseError):
         # The text of OUR database rules (a trigger that says what is not allowed) is shown. Any other database error
         # (a value too long, a number too big ...) says things about tables and columns: it gets a plain sentence.
