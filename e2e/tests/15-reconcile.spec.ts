@@ -25,7 +25,7 @@ test("15. collector imports the demo file with texts, asks for suggestions, appl
 
   // --- suggest for the newest rows: every answer is a template and nothing is posted
   await collector.getByRole("button", { name: "Suggest for all (max 5)" }).click();
-  await expect(collector.getByText("Rows checked: 5.")).toBeVisible();
+  await expect(collector.getByText("Rows checked: 5.")).toBeVisible({ timeout: 30_000 }); // one row after another, with a pause
   await expect(collector.getByTestId("ai-panel")).toHaveCount(5);
   await expect(collector.getByTestId("ai-source").filter({ hasNotText: "Template" })).toHaveCount(0);
 
