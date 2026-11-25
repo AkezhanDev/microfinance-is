@@ -24,6 +24,7 @@ from .ids import loan_number
 log = logging.getLogger(__name__)
 ANY_RUNS_PER_HOUR = 300  # template runs are free, but a person who sends thousands fills the table
 NO_MODEL = ("mode_off", "language", "no_key", "budget", "injection")  # reasons where the model was not called
+NOT_COUNTED = (*NO_MODEL, "provider_failed")  # a call the provider did not answer is not counted in the hourly limit
 STABLE = ("mode_off", "language", "no_key", "injection")  # a template run with such a reason is repeated only when the reason changes
 
 
@@ -41,10 +42,10 @@ def tokens_used_today():
 
 
 def check_rate(user, model=True):
-    """10 model calls per user per hour (only runs where the model was tried count). Any run: 300 per hour."""
+    """10 model calls per user per hour. Runs without a model call and runs where the provider failed do not count. Any run: 300 per hour."""
     since = timezone.now() - timedelta(hours=1)
     runs = AiReconcileRun.objects.filter(created_by=user, created_at__gte=since)
-    too_many_model = model and runs.exclude(fallback_reason__in=NO_MODEL).count() >= config.calls_per_hour()
+    too_many_model = model and runs.exclude(fallback_reason__in=NOT_COUNTED).count() >= config.calls_per_hour()
     if too_many_model or runs.count() >= ANY_RUNS_PER_HOUR:
         raise Throttled(detail=_("Too many AI suggestions. Try again in a while."))
 
