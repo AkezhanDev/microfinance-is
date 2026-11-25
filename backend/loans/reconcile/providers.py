@@ -5,11 +5,13 @@ Rules of this file:
 - only two cases get ONE more try at once: the provider refuses `reasoning_effort`, and it says `tool_use_failed`
   (the model made a bad tool call, for example of a tool `json` that does not exist; the second try forbids tools and uses another sample);
 - a bad JSON answer is not retried here (the agent treats it as `bad_output`);
-- keys, prompts and raw answers are never logged or stored; an error text is short (200 characters at most).
+- every failure of a provider writes ONE warning line (provider, model, HTTP status, error class, ms, short reason);
+- keys, prompts, bank texts and raw answers are never logged or stored; an error text is short (200 characters at most).
   For HTTP 400 and 422 it also holds the provider's own short reason (100 characters, the key cut out), so a person can see what was wrong.
 """
 import http.client
 import json
+import logging
 import re
 import time
 import urllib.error
@@ -18,6 +20,7 @@ from dataclasses import dataclass, field
 
 from . import config
 
+log = logging.getLogger(__name__)
 USER_AGENT = "mf55-reconcile/1.0"  # some providers refuse the default Python agent with 403
 
 
@@ -32,7 +35,7 @@ class ProviderError(Exception):
 
 
 class HTTPFailure(Exception):
-    """An HTTP error answer. `body` is kept only for 400 and 422, where it says what was wrong with the request."""
+    """An HTTP error answer. `body` (4000 characters at most) is used for the log, and for 400 and 422 also for the error text."""
 
     def __init__(self, code, body=""):
         super().__init__(code)
@@ -55,8 +58,9 @@ def estimate_tokens(messages, message):
 
 
 class OpenAICompatible:
-    def __init__(self, name, url, key_name, model, reasoning=False):
+    def __init__(self, name, url, key_name, model, reasoning=False, limit_field="max_tokens"):
         self.name, self.url, self.key_name, self.model, self.reasoning = name, url, key_name, model, reasoning
+        self.limit_field = limit_field  # Groq wants max_completion_tokens (max_tokens is its old name), Mistral max_tokens
 
     def configured(self):
         return bool(config.key(self.key_name))
@@ -71,7 +75,7 @@ class OpenAICompatible:
             with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 (fixed https address)
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            raise HTTPFailure(exc.code, exc.read(4000).decode("utf-8", "replace") if exc.code in (400, 422) else "") from None
+            raise HTTPFailure(exc.code, exc.read(4000).decode("utf-8", "replace")) from None
 
     def _send(self, payload, timeout):
         """One request. A refused reasoning_effort and `tool_use_failed` get one more try, inside the same time."""
@@ -109,9 +113,32 @@ class OpenAICompatible:
         detail = ": ".join(x for x in (code, message) if x)
         return f"{text} {detail}".strip()[:200]
 
+    def safe_body(self, body, messages):
+        """A short reason for the log: the error code and message (not the raw body), 200 characters, no key, no bank text."""
+        try:
+            error = json.loads(body).get("error") or {}
+            text = ": ".join(str(x) for x in (error.get("code") or error.get("type"), error.get("message")) if x)
+        except (ValueError, AttributeError):
+            text = body
+        secrets = [config.key(self.key_name)]
+        try:  # the bank row is in the first user message: whatever the provider echoes of it is cut out
+            row = json.loads(next(m["content"] for m in messages if m.get("role") == "user"))
+            secrets += [str(row.get(k) or "") for k in ("description", "bank_ref", "system_reason")]
+        except (StopIteration, ValueError, AttributeError, TypeError, KeyError):
+            pass
+        for secret in secrets:
+            if len(secret) >= 3:
+                text = text.replace(secret, "***")
+        return re.sub(r"[\w-]{24,}", "...", " ".join(text.split()))[:200]
+
+    def warn(self, started, status, error_class, body, messages):
+        log.warning("AI provider failed: provider=%s model=%s status=%s error=%s ms=%d reason=%s", self.name, self.model,
+                    status, error_class, (time.monotonic() - started) * 1000, self.safe_body(body, messages))
+
     def complete(self, messages, tools, tool_choice, timeout, max_tokens):
         payload = {"model": self.model, "messages": messages, "tools": tools, "tool_choice": tool_choice,
-                   "max_tokens": max_tokens, "temperature": 0}
+                   self.limit_field: max_tokens, "temperature": 0}
+        started = time.monotonic()
         if self.reasoning and self.name not in REASONING_REFUSED:
             payload["reasoning_effort"] = "low"
         try:
@@ -119,10 +146,13 @@ class OpenAICompatible:
             message = data["choices"][0]["message"]
             usage = data.get("usage") or {}
         except HTTPFailure as exc:
+            self.warn(started, exc.code, "HTTPError", exc.body, messages)
             raise ProviderError(self.what_was_wrong(exc)) from None
         except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as exc:
+            self.warn(started, "-", type(exc).__name__, "", messages)
             raise ProviderError(f"{self.name}: {type(exc).__name__}") from None
-        except (ValueError, KeyError, IndexError, TypeError):
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            self.warn(started, "-", type(exc).__name__, "", messages)  # the answer text is not logged
             raise ProviderError(f"{self.name}: unreadable answer") from None
         prompt, completion = usage.get("prompt_tokens"), usage.get("completion_tokens")
         if not isinstance(prompt, int) or not isinstance(completion, int):
@@ -186,7 +216,7 @@ class Chain:
 
 def default_chain():
     groq = OpenAICompatible("groq", "https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY",
-                            config.groq_model(), reasoning=True)
+                            config.groq_model(), reasoning=True, limit_field="max_completion_tokens")
     mistral = OpenAICompatible("mistral", "https://api.mistral.ai/v1/chat/completions", "MISTRAL_API_KEY",
                                config.mistral_model())
     return Chain([groq, mistral])
