@@ -81,6 +81,33 @@ class DuplicateRuleTests(ReconcileBase):
         self.assertTrue(any("uplicate" in r for r in result["risks"]))
 
 
+class ManyLoanNumbersTests(ReconcileBase):
+    def text(self):
+        return f"Dana Omarova payment for loan {self.l_dana.pk} and loan {self.l_dana_new.pk}"
+
+    def test_two_loan_numbers_need_a_person_in_every_language(self):
+        row = make_row(description=self.text(), amount_kzt=self.installment(self.l_dana))
+        found = rules.rule_suggestion(row)
+        self.assertEqual((found["action"], found["confidence"], found["loan_id"]), ("needs_human", "low", None))
+        self.assertIn("many_loan_numbers", found["codes"])
+        for lang, word in (("en", "Several loan numbers"), ("ru", "Несколько номеров займа"), ("kk", "бірнеше несие нөмірі")):
+            risks = memo.render(found["codes"], None, lang)[1]
+            self.assertTrue(any(word in r for r in risks), (lang, risks))
+
+    def test_one_number_repeated_is_still_one_loan(self):
+        row = make_row(description=f"Dana Omarova loan {self.l_dana.pk} and loan {self.l_dana.pk}", amount_kzt=self.installment(self.l_dana))
+        self.assertNotIn("many_loan_numbers", rules.rule_suggestion(row)["codes"])
+
+    def test_the_model_cannot_turn_it_into_a_post(self):
+        row = make_row(description=self.text(), amount_kzt=self.installment(self.l_dana))
+        model = FakeProvider([tool_call("get_loan", {"loan_id": self.l_dana.pk}),
+                              final("post_to_loan", self.l_dana.pk, "high", [f"Loan {self.l_dana.pk} is right."])])
+        with live_env():
+            result = service.suggest(self.collector, row.pk, "en", provider_chain=[model])
+        self.assertEqual((result["action"], result["confidence"]), ("needs_human", "low"))
+        self.assertTrue(any("Several loan numbers" in r for r in result["risks"]))
+
+
 class NameInitialAmountTests(ReconcileBase):
     def rule(self, **kw):
         return rules.rule_suggestion(make_row(**kw))
