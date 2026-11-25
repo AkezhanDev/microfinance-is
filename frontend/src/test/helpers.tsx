@@ -21,15 +21,15 @@ export function me(role: Me["role"], menu: readonly string[]): Me {
   };
 }
 
-type Handler = (url: string, init?: RequestInit) => { status?: number; body: unknown };
+type Handler = (url: string, init?: RequestInit) => { status?: number; body: unknown; headers?: Record<string, string> };
 
 /** Replaces fetch. Each call is answered by `handler`; the calls are returned for checks. */
 export function mockApi(handler: Handler) {
   const calls: Array<{ url: string; init?: RequestInit }> = [];
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
     calls.push({ url, init });
-    const { status = 200, body } = handler(url, init);
-    return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+    const { status = 200, body, headers = {} } = handler(url, init);
+    return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...headers } });
   }));
   return calls;
 }

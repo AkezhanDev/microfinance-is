@@ -12,6 +12,8 @@ import UnmatchedPage from "../pages/UnmatchedPage";
 import { showToast } from "../lib/toast";
 import { me, mockApi, renderWithApp } from "./helpers";
 
+vi.mock("../lib/sleep", () => ({ sleep: () => Promise.resolve() })); // no real pauses in tests
+
 afterEach(() => vi.unstubAllGlobals());
 
 function suggestion(patch: Partial<AiSuggestion> = {}): AiSuggestion {
@@ -147,28 +149,92 @@ describe("unmatched page with AI suggestions", () => {
     expect(screen.getByRole("button", { name: "AI suggest" })).toBeEnabled();
   });
 
-  it("the batch button reports how many rows were checked", async () => {
-    server([row()], (url, init) => (url.endsWith("/ai-suggest-batch/") && init?.method === "POST"
-      ? { body: { suggestions: { 7: suggestion() }, stopped: "" } } : undefined));
+  const post = (url: string, init?: RequestInit) => init?.method === "POST" && /\/payments\/unmatched\/\d+\/ai-suggest\/$/.test(url);
+
+  it("the batch button asks row by row (never the batch endpoint) and reports how many rows were checked", async () => {
+    const calls = server([row({ id: 7 }), row({ id: 8, bank_ref: "AI-002" })], (url, init) => (post(url, init) ? { body: { suggestion: suggestion() } } : undefined));
+    renderWithApp(<UnmatchedPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Suggest for all (max 5)" }));
+    expect(await screen.findByText("Rows checked: 2.")).toBeInTheDocument();
+    const asked = calls.filter((c) => post(c.url, c.init)).map((c) => c.url.match(/unmatched\/(\d+)\//)![1]);
+    expect(asked).toEqual(["7", "8"]); // in the order of the table, one after the other
+    expect(calls.some((c) => c.url.includes("ai-suggest-batch"))).toBe(false);
+  });
+
+  it("the batch takes at most 5 rows and skips rows that already have a suggestion", async () => {
+    const rows = [1, 2, 3, 4, 5, 6, 7].map((id) => row({ id, bank_ref: `B-${id}`, suggestion: id === 2 ? suggestion() : null }));
+    const calls = server(rows, (url, init) => (post(url, init) ? { body: { suggestion: suggestion() } } : undefined));
+    renderWithApp(<UnmatchedPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Suggest for all (max 5)" }));
+    expect(await screen.findByText("Rows checked: 5.")).toBeInTheDocument();
+    expect(calls.filter((c) => post(c.url, c.init)).map((c) => c.url.match(/unmatched\/(\d+)\//)![1])).toEqual(["1", "3", "4", "5", "6"]);
+  });
+
+  it("a 429 with Retry-After stops the batch and shows the seconds; the spinner goes away", async () => {
+    let n = 0;
+    server([row({ id: 7 }), row({ id: 8, bank_ref: "AI-002" })], (url, init) => {
+      if (!post(url, init)) return undefined;
+      n += 1;
+      return n === 1 ? { body: { suggestion: suggestion() } }
+        : { status: 429, headers: { "Retry-After": "40" }, body: { detail: "Too many AI suggestions. Try again in 40 s.", code: "throttled", fields: {} } };
+    });
+    renderWithApp(<UnmatchedPage />);
+    const button = await screen.findByRole("button", { name: "Suggest for all (max 5)" });
+    await userEvent.click(button);
+    expect(await screen.findByText("The hourly limit of AI calls is reached. Rows checked: 1. Try again in 40 s.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Suggest for all (max 5)" })).toBeEnabled();
+  });
+
+  it("a short 429 is waited for once and the row is tried again", async () => {
+    let n = 0;
+    const calls = server([row({ id: 7 })], (url, init) => {
+      if (!post(url, init)) return undefined;
+      n += 1;
+      return n === 1 ? { status: 429, headers: { "Retry-After": "3" }, body: { detail: "wait", code: "throttled", fields: {} } } : { body: { suggestion: suggestion() } };
+    });
     renderWithApp(<UnmatchedPage />);
     await userEvent.click(await screen.findByRole("button", { name: "Suggest for all (max 5)" }));
     expect(await screen.findByText("Rows checked: 1.")).toBeInTheDocument();
+    expect(calls.filter((c) => post(c.url, c.init))).toHaveLength(2);
+  });
+
+  it("two rows that fail twice stop the batch with a clear text, and the button works again", async () => {
+    const calls = server([row({ id: 7 }), row({ id: 8, bank_ref: "AI-002" }), row({ id: 9, bank_ref: "AI-003" })], (url, init) =>
+      post(url, init) ? { status: 500, body: { detail: "boom", code: "error", fields: {} } } : undefined);
+    renderWithApp(<UnmatchedPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "Suggest for all (max 5)" }));
+    expect(await screen.findByText("The AI service is busy. Rows checked: 0. Press the button again later.")).toBeInTheDocument();
+    expect(calls.filter((c) => post(c.url, c.init))).toHaveLength(4); // two rows, each tried twice; the third row was not asked
+    expect(screen.getByRole("button", { name: "Suggest for all (max 5)" })).toBeEnabled();
   });
 
   it("the batch button says when the daily budget stopped it", async () => {
-    server([row()], (url, init) => (url.endsWith("/ai-suggest-batch/") && init?.method === "POST"
-      ? { body: { suggestions: { 7: suggestion({ fallback_reason: "budget" }) }, stopped: "budget" } } : undefined));
+    server([row()], (url, init) => (post(url, init) ? { body: { suggestion: suggestion({ fallback_reason: "budget" }) } } : undefined));
     renderWithApp(<UnmatchedPage />);
     await userEvent.click(await screen.findByRole("button", { name: "Suggest for all (max 5)" }));
     expect(await screen.findByText("The daily AI budget is used. The rest were not checked.")).toBeInTheDocument();
   });
 
-  it("the batch button says when the time of one request was used", async () => {
-    server([row()], (url, init) => (url.endsWith("/ai-suggest-batch/") && init?.method === "POST"
-      ? { body: { suggestions: { 7: suggestion() }, stopped: "time" } } : undefined));
+  it("a 429 on one row shows the seconds on the button", async () => {
+    server([row()], (url, init) => (post(url, init)
+      ? { status: 429, headers: { "Retry-After": "30" }, body: { detail: "Too many AI suggestions. Try again in 30 s.", code: "throttled", fields: {} } } : undefined));
     renderWithApp(<UnmatchedPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "Suggest for all (max 5)" }));
-    expect(await screen.findByText("Rows checked: 1. Press the button again for the rest.")).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "AI suggest" }));
+    const waiting = await screen.findByRole("button", { name: "Wait 30 s" });
+    expect(waiting).toBeDisabled();
+  });
+
+  it("the spinner of one row goes away after a network error", async () => {
+    mockApi((url, init) => {
+      if (url.includes("/auth/me/")) return { body: me("collector", ["dashboard", "unmatched"]) };
+      if (url.includes("/payments/unmatched/") && (init?.method ?? "GET") === "GET") return { body: { count: 1, page: 1, pages: 1, results: [row()] } };
+      if (url.includes("/ai-runs/")) return { body: [] };
+      if (post(url, init)) throw new TypeError("offline");
+      return { body: {} };
+    });
+    renderWithApp(<UnmatchedPage />);
+    await userEvent.click(await screen.findByRole("button", { name: "AI suggest" }));
+    expect(await screen.findByRole("button", { name: "AI suggest" })).toBeEnabled();
   });
 
   it("only the admin gets the run log", async () => {
