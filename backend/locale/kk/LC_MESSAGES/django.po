@@ -438,8 +438,10 @@ msgid "The name in the payment text matches a client who has no active loan."
 msgstr "Төлем мәтініндегі аты белсенді несиесі жоқ клиентпен сәйкес келеді."
 
 #: loans/reconcile/memo.py
-msgid "The name in the payment text matches a client who has several active loans."
-msgstr "Төлем мәтініндегі аты бірнеше белсенді несиесі бар клиентпен сәйкес келеді."
+msgid ""
+"The name in the payment text matches a client who has several active loans."
+msgstr ""
+"Төлем мәтініндегі аты бірнеше белсенді несиесі бар клиентпен сәйкес келеді."
 
 #: loans/reconcile/memo.py
 msgid "This client has one active loan: %(loan)s."
@@ -534,8 +536,12 @@ msgid "Too many AI suggestions. Try again in a while."
 msgstr "ИИ кеңестері тым көп. Сәл кейін қайталап көріңіз."
 
 #: loans/reconcile/memo.py
-msgid "Possible duplicate: a repeat marker or a similar payment or row was found. A person must decide."
-msgstr "Қайталану мүмкін: мәтінде «қайталау» белгісі бар немесе ұқсас төлем не жол табылды. Адам шешеді."
+msgid ""
+"Possible duplicate: a repeat marker or a similar payment or row was found. A"
+" person must decide."
+msgstr ""
+"Қайталану мүмкін: мәтінде «қайталау» белгісі бар немесе ұқсас төлем не жол "
+"табылды. Адам шешеді."
 
 #: loans/reconcile/memo.py
 msgid "Too many AI suggestions. Try again in %(sec)s s."
@@ -740,3 +746,7 @@ msgid ""
 msgstr ""
 "%(level)s деңгейіне (%(name)s) жету үшін тағы бір несиені кешіктірмей "
 "жабыңыз."
+
+#: loans/reconcile/memo.py
+msgid "Several loan numbers in the text. A person must choose."
+msgstr "Мәтінде бірнеше несие нөмірі бар. Адам таңдауы керек."

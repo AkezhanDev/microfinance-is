@@ -132,6 +132,8 @@ def rule_suggestion(row, today=None):
     """The answer of the rules, after the duplicate guard."""
     if looks_like_instruction(row.description):
         return result("needs_human", None, "low", ["injection_suspected"])
+    if len(ids_in_text(row.description)) >= 2:  # "loan 103 and loan 105": a person must choose
+        return result("needs_human", None, "low", ["many_loan_numbers"])
     found, loan = _rule_suggestion(row, today or timezone.localdate())
     return guard_duplicate(row, loan, found)
 

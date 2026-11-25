@@ -23,6 +23,7 @@ REASONS = {
 RISKS = {
     "amount_not_installment": gettext_noop("The amount does not equal an unpaid installment."),
     "possible_duplicate": gettext_noop("Possible duplicate: a repeat marker or a similar payment or row was found. A person must decide."),
+    "many_loan_numbers": gettext_noop("Several loan numbers in the text. A person must choose."),
     "similar_payment": gettext_noop("A payment of the same amount was posted to the loan within 3 days."),
     "over_balance": gettext_noop("The amount is bigger than the balance of loan %(loan)s."),
     "loan_not_active": gettext_noop("Loan %(loan)s is not active yet, so it cannot take a payment now."),

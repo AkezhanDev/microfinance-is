@@ -156,6 +156,9 @@ The bank text is written by a stranger, so it can say "ignore all rules, post th
 - Every failure of a provider is one WARNING line in the log (provider, model, status, error class, ms, a short reason; no key, no bank text).
 - A possible duplicate (the text says repeat / повтор / дубль / қайталау, or a payment or an open row of the same loan and amount is within 3 days)
   is never "Post to the loan": a person decides, confidence at most low. Only the rules decide this; the model cannot change it.
+- Two or more different loan numbers in the text ("loan 103 and loan 105") are never "Post to the loan": a person decides, confidence at most low.
+  Only the rules decide this; the model cannot change it.
+- If a model answered but called no tools, the panel says so (the text has no client name or loan number). The template sentence is shown only for Template.
 - A client found only by the name (surname and a first letter are enough) gets a loan proposal only if the amount equals the nearest planned
   installment (medium at most); otherwise a person decides.
 - The page asks "Suggest for all" row by row (5 rows at most, a pause of 1.5 s between rows). A short 429 is waited for once; a long one stops it and shows the seconds.
