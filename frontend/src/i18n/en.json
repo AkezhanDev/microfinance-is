@@ -154,6 +154,9 @@
     "stopped": "The daily AI budget is used. The rest were not checked.",
     "stoppedTime": "Rows checked: {{count}}. Press the button again for the rest.",
     "stoppedLimit": "The hourly limit of AI calls is reached. Rows checked: {{count}}. Try again later.",
+    "waitSeconds": "Wait {{sec}} s",
+    "stoppedLimitWait": "The hourly limit of AI calls is reached. Rows checked: {{count}}. Try again in {{sec}} s.",
+    "stoppedBusy": "The AI service is busy. Rows checked: {{count}}. Press the button again later.",
     "action": {
       "post_to_loan": "Post to the loan",
       "needs_human": "A person must decide",

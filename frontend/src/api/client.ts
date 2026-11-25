@@ -10,12 +10,15 @@ export class ApiError extends Error {
   status: number;
   code: string;
   fields: FieldErrors;
+  /** Seconds from the Retry-After header (a 429 says when to try again), or null. */
+  retryAfter: number | null;
 
-  constructor(status: number, detail: string, code: string, fields: FieldErrors = {}) {
+  constructor(status: number, detail: string, code: string, fields: FieldErrors = {}, retryAfter: number | null = null) {
     super(detail);
     this.status = status;
     this.code = code;
     this.fields = fields;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -52,11 +55,13 @@ async function request(method: string, path: string, body?: unknown): Promise<Re
 }
 
 async function toError(response: Response): Promise<ApiError> {
+  const wait = Number(response.headers.get("Retry-After"));
+  const retryAfter = Number.isFinite(wait) && wait > 0 ? Math.ceil(wait) : null;
   try {
     const data = await response.json();
-    return new ApiError(response.status, String(data.detail ?? ""), String(data.code ?? "error"), data.fields ?? {});
+    return new ApiError(response.status, String(data.detail ?? ""), String(data.code ?? "error"), data.fields ?? {}, retryAfter);
   } catch {
-    return new ApiError(response.status, i18n.t("error.generic"), "error");
+    return new ApiError(response.status, i18n.t("error.generic"), "error", {}, retryAfter);
   }
 }
 

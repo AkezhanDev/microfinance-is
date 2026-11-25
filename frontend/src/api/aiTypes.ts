@@ -20,10 +20,6 @@ export interface AiSuggestion {
   created_at: string;
   cached: boolean;
 }
-export interface AiBatch {
-  suggestions: Record<string, AiSuggestion>;
-  stopped: "" | "budget" | "time" | "limit";
-}
 export interface AiRun {
   run_id: number;
   unmatched_id: number;

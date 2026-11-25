@@ -119,7 +119,6 @@ export const useResolve = () =>
 export const useAiSuggest = () =>
   useChange((b: { id: number; force?: boolean }) =>
     api.post<{ suggestion: T.AiSuggestion }>(`/payments/unmatched/${b.id}/ai-suggest/`, { force: !!b.force }));
-export const useAiSuggestBatch = () => useChange(() => api.post<T.AiBatch>("/payments/unmatched/ai-suggest-batch/", {}));
 export const useAiRuns = (enabled: boolean) =>
   useQuery({ queryKey: ["ai-runs"], queryFn: () => api.get<T.AiRun[]>("/ai-runs/"), enabled });
 export const useDismiss = () =>
