@@ -434,6 +434,14 @@ msgid "The name in the payment text matches the client of loan %(loan)s."
 msgstr "Имя в тексте платежа совпадает с клиентом кредита %(loan)s."
 
 #: loans/reconcile/memo.py
+msgid "The name in the payment text matches a client who has no active loan."
+msgstr "Имя в тексте платежа совпадает с клиентом, у которого нет активного займа."
+
+#: loans/reconcile/memo.py
+msgid "The name in the payment text matches a client who has several active loans."
+msgstr "Имя в тексте платежа совпадает с клиентом, у которого несколько активных займов."
+
+#: loans/reconcile/memo.py
 msgid "This client has one active loan: %(loan)s."
 msgstr "У этого клиента один действующий кредит: %(loan)s."
 

@@ -15,6 +15,9 @@ REASONS = {
     "fits_balance": gettext_noop("The amount fits the balance of loan %(loan)s."),
     "amount_installment": gettext_noop("The amount equals an unpaid installment of loan %(loan)s."),
     "amount_payoff": gettext_noop("The amount equals the payoff of loan %(loan)s."),
+    # name_match when no single loan is known (see render):
+    "name_match_no_loan": gettext_noop("The name in the payment text matches a client who has no active loan."),
+    "name_match_many": gettext_noop("The name in the payment text matches a client who has several active loans."),
 }
 
 RISKS = {
@@ -39,6 +42,9 @@ RISKS = {
 def render(codes, loan_id, language):
     """(reasons, risks): the texts of the codes, in the language. Unknown codes are skipped."""
     values = {"loan": loan_id if loan_id is not None else "-"}
+    if loan_id is None and "name_match" in codes:  # no loan number to write: say why there is none
+        own = "name_match_no_loan" if "no_active_loan" in codes else "name_match_many"
+        codes = [own if c == "name_match" else c for c in codes]
     with translation.override(language):
         reasons = [gettext(REASONS[c]) % values for c in codes if c in REASONS]
         risks = [gettext(RISKS[c]) % values for c in codes if c in RISKS]
