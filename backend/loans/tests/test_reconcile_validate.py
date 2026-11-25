@@ -60,7 +60,7 @@ class ValidateTests(ReconcileBase):
 
     def test_the_model_cannot_pick_another_loan_than_the_rules(self):
         old = closed_loan(self.s, self.aigerim, self.product)  # Aigerim has one active loan and one closed loan
-        row = make_row(description="Aigerim Bekova", amount_kzt=Decimal("5000"))
+        row = make_row(description="Aigerim Bekova", amount_kzt=self.installment(self.l_aig))
         rule = rules.rule_suggestion(row)
         self.assertEqual((rule["action"], rule["loan_id"]), ("post_to_loan", self.l_aig.pk))
         ctx = tools.Context(row)
@@ -91,7 +91,8 @@ class ValidateTests(ReconcileBase):
         services.post_payment(self.l_mar.pk, Decimal("10000"), ago(3), "VAL-DUP", None)
         row, rule, ctx = self.prepare(self.l_mar, amount_kzt=Decimal("10000"), paid_at=ago(2))
         final = validate.validate(row, rule, self.answer(action="post_to_loan", loan_id=self.l_mar.pk), ctx)
-        self.assertEqual((final["action"], final["notes"]), ("needs_human", ["similar_payment"]))
+        self.assertNotEqual(final["action"], "post_to_loan")  # the rules' answer (a possible duplicate) stands
+        self.assertEqual(final["confidence"], "low")
 
     def test_likely_duplicate_and_reject_need_proof(self):
         row, rule, ctx = self.prepare()

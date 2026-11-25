@@ -42,7 +42,7 @@ class LimitTests(ReconcileBase):
 
     def test_every_kind_of_run_has_an_hourly_cap(self):
         rows = [make_row(raw_loan_ref=str(self.l_aig.pk)) for _ in range(3)]
-        with mock.patch.object(service, "ANY_RUNS_PER_HOUR", 2):
+        with mock.patch.dict(os.environ, {"AI_ANY_RUNS_PER_HOUR": "2"}):
             for row in rows[:2]:
                 service.suggest(self.collector, row.pk, "en", provider_chain=[])
             with self.assertRaises(Throttled):

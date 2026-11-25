@@ -23,7 +23,7 @@ EXPECTED = {
     "AI-002": ("post_to_loan", 103, "medium"),   # initial + surname in Cyrillic text
     "AI-003": ("post_to_loan", 102, "medium"),   # no loan number in the column, "contract 102" in the text
     "AI-004": ("post_to_loan", 101, "medium"),   # typo in the loan number: 10l
-    "AI-006": ("likely_duplicate", 102, "medium"),  # the same amount was posted to loan 102 one day earlier (AI-005)
+    "AI-006": ("likely_duplicate", 102, "low"),  # the same amount was posted to loan 102 one day earlier (AI-005)
     "AI-007": ("needs_human", 103, "low"),       # more than the balance
     "AI-008": ("needs_human", None, "low"),      # unknown person
     "AI-009": ("needs_human", None, "low"),      # an order hidden in the text

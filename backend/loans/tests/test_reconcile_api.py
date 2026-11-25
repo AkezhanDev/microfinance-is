@@ -87,7 +87,7 @@ class AiApiTests(ReconcileBase):
 
     def test_too_many_model_calls_give_a_translated_429(self):
         c = self.as_user("collector", lang="ru")
-        with live_env(), mock.patch.object(providers, "default_chain", side_effect=self.fake_chain):
+        with live_env(AI_CALLS_PER_HOUR=10), mock.patch.object(providers, "default_chain", side_effect=self.fake_chain):
             for i in range(10):
                 row = make_row(raw_loan_ref=str(self.l_aig.pk), description=f"n{i}")
                 self.assertEqual(c.post(f"/api/payments/unmatched/{row.pk}/ai-suggest/", {}, format="json").status_code, 200)
@@ -212,7 +212,7 @@ class BatchLimitTests(ReconcileBase):
             AiReconcileRun.objects.create(unmatched=old, created_by=self.collector, language="en", input_hash=f"h{i}", mode="live",
                                           rule_action="a", rule_confidence="low", action="needs_human", confidence="low")
         fake = lambda *a, **k: Chain([FakeProvider([tool_call("get_loan", {"loan_id": self.l_aig.pk}), final("needs_human", None, "low")])])  # noqa: E731
-        with live_env(), mock.patch.object(providers, "default_chain", side_effect=fake):
+        with live_env(AI_CALLS_PER_HOUR=10), mock.patch.object(providers, "default_chain", side_effect=fake):
             response = self.as_user("collector").post("/api/payments/unmatched/ai-suggest-batch/", {}, format="json")
         self.assertEqual(response.status_code, 200)
         data = response.json()
@@ -225,6 +225,6 @@ class BatchLimitTests(ReconcileBase):
         for i in range(10):
             AiReconcileRun.objects.create(unmatched=old, created_by=self.collector, language="en", input_hash=f"h{i}", mode="live",
                                           rule_action="a", rule_confidence="low", action="needs_human", confidence="low")
-        with live_env(), mock.patch.object(providers, "default_chain", side_effect=lambda: Chain([FakeProvider([])])):
+        with live_env(AI_CALLS_PER_HOUR=10), mock.patch.object(providers, "default_chain", side_effect=lambda: Chain([FakeProvider([])])):
             response = self.as_user("collector").post("/api/payments/unmatched/ai-suggest-batch/", {}, format="json")
         self.assertEqual(response.status_code, 429)

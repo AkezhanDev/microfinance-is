@@ -3,6 +3,7 @@ from decimal import Decimal
 from unittest import mock
 
 from loans import services
+from loans.models import UnmatchedPayment
 from loans.reconcile import checks, names, rules
 
 from .helpers import ago, make_active_loan, make_client
@@ -70,10 +71,10 @@ class RuleTests(ReconcileBase):
         self.assertIn("one_active_loan", r["codes"])
 
     def test_cyrillic_name_with_an_initial(self):
-        r = self.rule(description="оплата кредита D. Omarova")
+        r = self.rule(description="оплата кредита D. Omarova", amount_kzt=self.installment(self.l_dana))
         self.assertEqual((r["action"], r["loan_id"]), ("post_to_loan", self.l_dana.pk))  # the applied loan is not a candidate
         r = self.rule(description="Омарова Дана, платёж")
-        self.assertEqual(r["loan_id"], self.l_dana.pk)
+        self.assertEqual(r["loan_id"], self.l_dana.pk)  # the loan is named, even if a person must decide the amount
 
     def test_two_active_loans_of_one_client_need_a_person(self):
         make_active_loan(self.s, self.aigerim, self.product, 100_000, 3, disbursed=ago(10))
@@ -104,11 +105,12 @@ class RuleTests(ReconcileBase):
         services.post_payment(self.l_mar.pk, Decimal("10000"), ago(5), "DUP-1", None)
         row = dict(raw_loan_ref=str(self.l_mar.pk), amount_kzt=Decimal("10000"))
         near = self.rule(paid_at=ago(3), **row)  # 2 days after the first payment
-        self.assertEqual((near["action"], near["confidence"]), ("likely_duplicate", "medium"))
+        self.assertEqual((near["action"], near["confidence"]), ("likely_duplicate", "low"))  # a possible duplicate is never above low
         same_day = self.rule(paid_at=ago(5), **row)
-        self.assertEqual((same_day["action"], same_day["confidence"]), ("likely_duplicate", "high"))
+        self.assertEqual((same_day["action"], same_day["confidence"]), ("likely_duplicate", "low"))
         edge = self.rule(paid_at=ago(2), **row)  # exactly 3 days after: still near
         self.assertEqual(edge["action"], "likely_duplicate")
+        UnmatchedPayment.objects.update(status="dismissed")  # the rows made above are not open duplicates of the next one
         far = self.rule(paid_at=ago(1), **row)  # 4 days after: not a duplicate
         self.assertEqual(far["action"], "post_to_loan")
 
