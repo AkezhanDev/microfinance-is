@@ -147,9 +147,18 @@ The bank text is written by a stranger, so it can say "ignore all rules, post th
   first provider cannot push the run over 20 seconds. Limits that Python cannot give: `urlopen` measures each socket
   operation, not the whole answer (a very slow server that sends a byte at a time), and a name lookup (DNS) is not covered. "Suggest for all" stops starting new rows after 8 seconds for the same reason.
 - Daily budget: 150 000 tokens (UTC day), counted from the table `ai_reconcile_runs`. Over the budget: templates.
-- 10 model calls per person per hour (HTTP 429, translated). Any run (also a template) is limited to 300 per person per hour.
+- 30 model calls per person per hour (`AI_CALLS_PER_HOUR`; HTTP 429, translated, with `Retry-After` and the seconds in the text).
+  A run where the provider failed is not counted. Any run (also a template) is limited to 300 per person per hour (`AI_ANY_RUNS_PER_HOUR`).
   `force` cannot make a new run when the model was not asked (the answer could not change). Two people at the same moment
-  can go over the limit of 10 by a run or two (the check is made before the call): this is known and small.
+  can go over the limit by a run or two (the check is made before the call): this is known and small.
+- The headers of Groq (`x-ratelimit-remaining-tokens`, `x-ratelimit-reset-tokens`, `retry-after`) are remembered in memory.
+  When the tokens of the minute are too few for the next request, that provider is skipped and the next one (Mistral) is used at once.
+- Every failure of a provider is one WARNING line in the log (provider, model, status, error class, ms, a short reason; no key, no bank text).
+- A possible duplicate (the text says repeat / повтор / дубль / қайталау, or a payment or an open row of the same loan and amount is within 3 days)
+  is never "Post to the loan": a person decides, confidence at most low. Only the rules decide this; the model cannot change it.
+- A client found only by the name (surname and a first letter are enough) gets a loan proposal only if the amount equals the nearest planned
+  installment (medium at most); otherwise a person decides.
+- The page asks "Suggest for all" row by row (5 rows at most, a pause of 1.5 s between rows). A short 429 is waited for once; a long one stops it and shows the seconds.
 - Kazakh stays on templates until a native speaker has checked the model text (`AI_LIVE_LANGUAGES`).
 - If a run falls back to templates, the run says why: `no_key`, `budget`, `run_cap`, `provider_failed`, `bad_output`,
   `unverified_text`, `language`, `mode_off`, and `injection` (the bank text reads like an order: the model was not asked).
@@ -166,6 +175,9 @@ The bank text is written by a stranger, so it can say "ignore all rules, post th
 | `AI_MAX_STEPS` | `4` | model calls per run |
 | `AI_TIMEOUT_SECONDS` | `12` | time-out of one call |
 | `AI_MAX_OUTPUT_TOKENS` | `500` | tokens per model call. A reasoning model counts its thinking here too: raise it if answers are cut (`bad_output`) |
+| `AI_CALLS_PER_HOUR` | `30` | model runs per person per hour (the daily budget above stays the hard stop) |
+| `AI_ANY_RUNS_PER_HOUR` | `300` | all runs per person per hour |
+| `AI_BATCH_LIMIT` | `5` | rows of the batch endpoint |
 | `AI_BATCH_SECONDS` | `8` | "Suggest for all" starts a new row only while less than this has passed (a higher value is cut to 8) |
 
 ## API
