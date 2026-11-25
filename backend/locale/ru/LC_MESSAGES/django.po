@@ -532,6 +532,14 @@ msgstr "Эта строка уже закрыта."
 msgid "Too many AI suggestions. Try again in a while."
 msgstr "Слишком много подсказок ИИ. Попробуйте позже."
 
+#: loans/reconcile/memo.py
+msgid "Possible duplicate: a repeat marker or a similar payment or row was found. A person must decide."
+msgstr "Возможный дубликат: в тексте есть слово «повтор» или найден похожий платёж или строка. Решает человек."
+
+#: loans/reconcile/memo.py
+msgid "Too many AI suggestions. Try again in %(sec)s s."
+msgstr "Слишком много подсказок ИИ. Повторите через %(sec)s с."
+
 #: loans/services.py
 msgid "This product is not active."
 msgstr "Этот продукт не активен."

@@ -60,3 +60,15 @@ def similar_payments(loan_id, amount, paid_at, days=SIMILAR_DAYS):
     found = Payment.objects.filter(loan_id=loan_id, amount_kzt=amount, paid_at__range=(low, high))
     return list(found.order_by("-paid_at")[:5])
 
+
+
+def nearest_installment_matches(loan, amount):
+    """True when the amount equals the nearest planned installment of the loan (what is left of it, or the whole one).
+
+    The nearest installment is the first one that is not fully paid. Decimal is compared as it is, no rounding.
+    """
+    for inst in loan.installments.exclude(status=Installment.Status.RESTRUCTURED).order_by("number"):
+        left = inst.amount_due_kzt - inst.paid_kzt
+        if left > 0:
+            return amount in (left, inst.amount_due_kzt)
+    return False

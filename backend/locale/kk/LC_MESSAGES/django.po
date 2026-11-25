@@ -533,6 +533,14 @@ msgstr "Бұл жол бұрын жабылған."
 msgid "Too many AI suggestions. Try again in a while."
 msgstr "ИИ кеңестері тым көп. Сәл кейін қайталап көріңіз."
 
+#: loans/reconcile/memo.py
+msgid "Possible duplicate: a repeat marker or a similar payment or row was found. A person must decide."
+msgstr "Қайталану мүмкін: мәтінде «қайталау» белгісі бар немесе ұқсас төлем не жол табылды. Адам шешеді."
+
+#: loans/reconcile/memo.py
+msgid "Too many AI suggestions. Try again in %(sec)s s."
+msgstr "ЖИ кеңестері тым көп. %(sec)s с кейін қайталаңыз."
+
 #: loans/services.py
 msgid "This product is not active."
 msgstr "Бұл өнім белсенді емес."

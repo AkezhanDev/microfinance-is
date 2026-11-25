@@ -38,7 +38,7 @@ def human(rule, note, loan_id=None):
 def validate(row, rule, answer, ctx, today=None):
     """-> {"action", "loan_id", "confidence", "codes", "notes"}. `codes` are the rules' codes, `notes` the checks' risk codes."""
     today = today or timezone.localdate()
-    if {"injection_suspected", "conflict"} & set(rule["codes"]):  # an order in the text, or a clash the rules found: the rules' answer stands
+    if {"injection_suspected", "conflict", "possible_duplicate"} & set(rule["codes"]):  # an order, a clash or a possible duplicate: the rules' answer stands
         return {"action": rule["action"], "loan_id": rule["loan_id"], "confidence": rule["confidence"],
                 "codes": list(rule["codes"]), "notes": []}
     read = read_answer(answer)
