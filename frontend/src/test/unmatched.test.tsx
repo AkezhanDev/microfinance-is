@@ -85,6 +85,14 @@ describe("unmatched page with AI suggestions", () => {
     expect(within(panel).getByText(/12 ms/)).toBeInTheDocument();
   });
 
+  it("AI answer with no tools: says the model answered without tools, not that templates were used", async () => {
+    server([row({ suggestion: suggestion({ mode: "live", fallback_reason: "", provider: "groq", model: "gpt-oss", steps: [] }) })]);
+    renderWithApp(<UnmatchedPage />);
+    const panel = await screen.findByTestId("ai-panel");
+    expect(within(panel).getByText("The model answered without tools: the text has no client name or loan number.")).toBeInTheDocument();
+    expect(within(panel).queryByText(/fixed templates/)).toBeNull();
+  });
+
   it("shows a hint when some AI text was removed", async () => {
     server([row({ suggestion: suggestion({ mode: "live", fallback_reason: "unverified_text" }) })]);
     renderWithApp(<UnmatchedPage />);

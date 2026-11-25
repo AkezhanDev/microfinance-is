@@ -111,7 +111,7 @@ export function SuggestionPanel({ row, suggestion }: { row: UnmatchedRow; sugges
       <details>
         <summary className="cursor-pointer text-teal-800 underline-offset-2 hover:underline">{t("ai.checked")}</summary>
         {suggestion.steps.length === 0 ? (
-          <p className="mt-1 text-slate-600">{t("ai.noTools")}</p>
+          <p className="mt-1 text-slate-600">{t(live ? "ai.noToolsModel" : "ai.noTools")}</p>
         ) : (
           <ul className="mt-1 list-disc pl-5">
             {suggestion.steps.map((step, i) => <li key={i}>{t(`ai.tool.${step.tool}`, { defaultValue: step.tool })} · {t("ai.ms", { ms: step.ms })}</li>)}

@@ -148,6 +148,7 @@
     "checked": "What the agent checked",
     "ms": "{{ms}} ms",
     "noTools": "No tools were used. This text comes from fixed templates.",
+    "noToolsModel": "The model answered without tools: the text has no client name or loan number.",
     "applied": "The payment was posted to loan {{loan}}.",
     "batchDone": "Rows checked: {{count}}.",
     "batchNone": "Nothing new to check.",
