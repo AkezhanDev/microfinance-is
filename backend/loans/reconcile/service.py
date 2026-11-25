@@ -22,7 +22,6 @@ from . import agent, config, memo, names, numbers, providers, rules, tools, vali
 from .ids import loan_number
 
 log = logging.getLogger(__name__)
-ANY_RUNS_PER_HOUR = 300  # template runs are free, but a person who sends thousands fills the table
 NO_MODEL = ("mode_off", "language", "no_key", "budget", "injection")  # reasons where the model was not called
 NOT_COUNTED = (*NO_MODEL, "provider_failed")  # a call the provider did not answer is not counted in the hourly limit
 STABLE = ("mode_off", "language", "no_key", "injection")  # a template run with such a reason is repeated only when the reason changes
@@ -42,12 +41,16 @@ def tokens_used_today():
 
 
 def check_rate(user, model=True):
-    """10 model calls per user per hour. Runs without a model call and runs where the provider failed do not count. Any run: 300 per hour."""
-    since = timezone.now() - timedelta(hours=1)
-    runs = AiReconcileRun.objects.filter(created_by=user, created_at__gte=since)
-    too_many_model = model and runs.exclude(fallback_reason__in=NOT_COUNTED).count() >= config.calls_per_hour()
-    if too_many_model or runs.count() >= ANY_RUNS_PER_HOUR:
-        raise Throttled(detail=_("Too many AI suggestions. Try again in a while."))
+    """AI_CALLS_PER_HOUR model calls per user per hour (default 30). Runs without a model call and runs where the
+    provider failed do not count. Any run: AI_ANY_RUNS_PER_HOUR per hour. The 429 tells how many seconds to wait."""
+    now = timezone.now()
+    runs = AiReconcileRun.objects.filter(created_by=user, created_at__gte=now - timedelta(hours=1))
+    counted = runs.exclude(fallback_reason__in=NOT_COUNTED)
+    for blocked, qs, limit in ((model, counted, config.calls_per_hour()), (True, runs, config.any_runs_per_hour())):
+        if blocked and qs.count() >= limit:
+            oldest = qs.order_by("created_at").first().created_at  # the hour ends when the oldest counted run is an hour old
+            wait = max(1, int((oldest + timedelta(hours=1) - now).total_seconds()) + 1)
+            raise Throttled(wait=wait, detail=_("Too many AI suggestions. Try again in %(sec)s s.") % {"sec": wait})
 
 
 def check_role(user):

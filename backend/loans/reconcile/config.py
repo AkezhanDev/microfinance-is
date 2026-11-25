@@ -55,11 +55,17 @@ def max_output_tokens():
 
 
 def calls_per_hour():
-    return 10
+    """Model runs per person per hour. The daily token budget (AI_DAILY_TOKEN_BUDGET) stays as the hard stop."""
+    return _int("AI_CALLS_PER_HOUR", 30)
+
+
+def any_runs_per_hour():
+    """All runs (also template runs) per person per hour."""
+    return _int("AI_ANY_RUNS_PER_HOUR", 300)
 
 
 def batch_limit():
-    return 5
+    return max(1, _int("AI_BATCH_LIMIT", 5))
 
 
 def key(name):

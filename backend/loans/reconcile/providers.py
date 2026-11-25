@@ -1,6 +1,7 @@
 """Model providers: Groq first, then Mistral. Both speak the OpenAI chat format, so plain urllib is enough.
 
 Rules of this file:
+- a provider that says it has no tokens left (headers x-ratelimit-remaining-tokens, retry-after) is skipped until its minute ends;
 - no retry loops and no sleeping: on 429, 5xx, a time-out or a network error we go to the next provider at once;
 - only two cases get ONE more try at once: the provider refuses `reasoning_effort`, and it says `tool_use_failed`
   (the model made a bad tool call, for example of a tool `json` that does not exist; the second try forbids tools and uses another sample);
@@ -12,6 +13,7 @@ Rules of this file:
 import http.client
 import json
 import logging
+import math
 import re
 import time
 import urllib.error
@@ -26,6 +28,8 @@ USER_AGENT = "mf55-reconcile/1.0"  # some providers refuse the default Python ag
 
 FINAL_ANSWER = "final_answer"  # the tool with which the model sends its answer
 FORCE_FINAL = {"type": "function", "function": {"name": FINAL_ANSWER}}  # tool_choice: the model must call it now
+
+LIMITS = {}  # provider name -> {"remaining": tokens left in this minute, "until": when the minute ends} (from the response headers)
 
 REASONING_REFUSED = set()  # provider names that answered HTTP 400 about reasoning_effort (remembered until restart)
 
@@ -51,6 +55,20 @@ class Reply:
     model: str
 
 
+def seconds_of(text):
+    """'7.66s', '2m59.56s', '1h2m3s' or '30' -> seconds (float), else None."""
+    text = (text or "").strip()
+    try:
+        number = float(text)
+        return number if math.isfinite(number) else None
+    except ValueError:
+        pass
+    parts = re.findall(r"(\d+(?:\.\d+)?)(ms|h|m|s)", text)
+    if not parts or "".join(n + u for n, u in parts) != text:
+        return None
+    return sum(float(n) * {"h": 3600, "m": 60, "s": 1, "ms": 0.001}[u] for n, u in parts)
+
+
 def estimate_tokens(messages, message):
     """When the provider sends no usage numbers: characters / 4."""
     chars = sum(len(json.dumps(m, ensure_ascii=False)) for m in messages)
@@ -65,6 +83,34 @@ class OpenAICompatible:
     def configured(self):
         return bool(config.key(self.key_name))
 
+    def note_limits(self, headers, refused=False):
+        """Remember how many tokens the provider says are left (x-ratelimit-remaining-tokens) and for how long (retry-after)."""
+        get = getattr(headers, "get", None)
+        if get is None:
+            return
+        try:
+            left = int(get("x-ratelimit-remaining-tokens"))
+        except (TypeError, ValueError):
+            left = None
+        reset = seconds_of(get("x-ratelimit-reset-tokens"))
+        retry = seconds_of(get("retry-after"))
+        if refused and retry is not None:  # a 429: nothing may be sent until retry-after has passed
+            LIMITS[self.name] = {"remaining": 0, "until": time.monotonic() + min(retry, 3600)}
+        elif left is not None and reset is not None:
+            LIMITS[self.name] = {"remaining": left, "until": time.monotonic() + min(reset, 3600)}
+
+    def tokens_wait(self, messages, max_tokens):
+        """Seconds to wait when the provider has too few tokens left for this request (0 = go on)."""
+        info = LIMITS.get(self.name)
+        if not info:
+            return 0
+        left = info["until"] - time.monotonic()
+        if left <= 0:
+            LIMITS.pop(self.name, None)
+            return 0
+        need = estimate_tokens(messages, {})[0] + max_tokens
+        return int(left) + 1 if info["remaining"] < need else 0
+
     def _post(self, payload, timeout):
         request = urllib.request.Request(
             self.url, data=json.dumps(payload).encode("utf-8"), method="POST",
@@ -73,8 +119,10 @@ class OpenAICompatible:
         )
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 (fixed https address)
+                self.note_limits(getattr(response, "headers", None))
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
+            self.note_limits(exc.headers, refused=exc.code == 429)
             raise HTTPFailure(exc.code, exc.read(4000).decode("utf-8", "replace")) from None
 
     def _send(self, payload, timeout):
@@ -206,6 +254,11 @@ class Chain:
             if left < 1:
                 errors.append("no time left")
                 break
+            wait = getattr(provider, "tokens_wait", lambda *_: 0)(messages, max_tokens)
+            if wait:  # the provider has no tokens for this request now: do not call it, use the next one at once
+                log.warning("AI provider skipped: provider=%s out of tokens, wait %s s", provider.name, wait)
+                errors.append(f"{provider.name}: out of tokens, wait {wait} s")
+                continue
             try:
                 return provider.complete(messages, tools, tool_choice, left, max_tokens)
             except ProviderError as exc:
