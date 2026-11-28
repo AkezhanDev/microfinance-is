@@ -299,3 +299,8 @@ class SummaryAndLogTests(ReconcileBase):
         self.assertNotIn("\n", line["error"])
         self.assertIn("HTTP 401", line["error"])
         self.assertEqual(summary.clean_error(None), "")
+
+    def test_the_runs_page_is_in_the_admin_menu_only(self):
+        for user in ("admin", "collector", "officer1", "risk", "anna"):
+            menu = self.as_user(user).get("/api/auth/me/").json()["menu"]
+            self.assertEqual("airuns" in menu, user == "admin", user)
