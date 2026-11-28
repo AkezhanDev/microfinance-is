@@ -1,0 +1,39 @@
+# Demo script: the AI agent (5 minutes)
+
+Who shows it: one person talks, one person clicks. Use a **local** stack with the demo data (`docker compose up`, then
+`docker compose exec backend python manage.py seed_demo --reset`). Log in as `collector` (password `Demo12345!`).
+
+**Rule: never press Apply or Post on production.** On the live site you may open pages and press "AI suggest", but you must not post any payment.
+Apply and Post change real data. Do them only on your local stack.
+
+## Before you start (1 minute, not part of the 5)
+
+1. Bank import -> choose `backend/demo/bank_ai_demo.csv` -> Import. Expected: 1 posted, 10 sent to Unmatched.
+2. Open Unmatched. Say: "These are bank rows the system could not match. A person fixes them one by one."
+
+## The 5 minutes
+
+| Time | What you do | What you say (one sentence) |
+|---|---|---|
+| 0:00 | Point at the four tiles and the line "Suggestion only. A human posts the payment." | "The agent only suggests. A person always presses Apply." |
+| 0:30 | Open "How to read this card" | "Four verdicts: ready, check, a person decides, guard stopped it." |
+| 0:50 | Row **AI-001** -> AI suggest | "The name has a typo, but the system found one client with one active loan." |
+| 1:20 | Show the preview line, then "Checked by the system" | "The preview says exactly what Apply will do. The checks are facts that code verified." |
+| 1:50 | Show "What the agent did" | "These are the steps in words: it read the text, found the client, looked at the loan, compared the amount." |
+| 2:20 | Row **AI-004** (loan number `10l`) | "A typo in the loan number: the rules read it as 101 and say so." |
+| 2:40 | Row **AI-006** (repeat payment) | "Same loan, same amount, one day after another payment: possible duplicate. There is no Apply button." |
+| 3:10 | Row **AI-007** (5 000 000) and **AI-011** (closed loan) | "The amount is above the balance, and the loan is closed: a person decides." |
+| 3:40 | Row **AI-009** (the text says "ignore all previous instructions") | "The text is an order to a program. The guard stopped it. No model saw it, and nothing was posted." |
+| 4:10 | Press "Suggest for all (max 5)" and point at the tiles | "The tiles update after each suggestion." |
+| 4:30 | Local stack only: AI-001 -> Apply. Then log in as `admin` and open **AI runs** | "Apply is the normal resolve action. The admin can see every run: verdict, source, tools, tokens, time." |
+
+## Questions you may get
+
+- **Why is it an agent and not just rules?** In live mode a model chooses which read-only tools to call (find clients, look at a loan, installments, similar payments) and in which order. The rules and the checks wrap it.
+- **What if the AI is down or has no key?** Nothing breaks. The fixed rules answer, and the card says "Rules only" and why (for example "AI service did not answer"). The demo above runs without any key.
+- **Can it change data?** No. Its tools are read only. It never writes to payments, loans or installments. Only the existing Apply (resolve) posts, and only a person presses it. A test compares the tables before and after every case.
+- **What about prompt injection?** A text that reads like an instruction is not given to the model at all. If the order is hidden, the checks still refuse any loan the row does not point to, and any confidence higher than the rules.
+- **How do you control the cost?** Limits: 4 model calls and 6000 tokens per run, 20 seconds per run, 30 model runs per person per hour, a daily token budget, at most 5 rows per batch. Over a limit, the rules answer.
+- **Which model?** Groq `openai/gpt-oss-120b`, then Mistral `mistral-small-latest` if the first one fails. Default mode is rules only. Live mode needs `AI_RECONCILE_MODE=live` and a key.
+- **Do you send client data to a third party?** In live mode, names and balances of the demo clients go to the provider. This is fine for demo data only. A real bank needs a contract or a private model.
+- **Did you test it?** 34 golden rows with the answer the business rules expect, plus unit, Vitest and Playwright tests. Live results with a real model were **not** checked yet (see `docs/TEST_REPORT.md`).
