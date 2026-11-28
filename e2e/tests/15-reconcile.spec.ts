@@ -27,24 +27,25 @@ test("15. collector imports the demo file with texts, asks for suggestions, appl
   await collector.getByRole("button", { name: "Suggest for all (max 5)" }).click();
   await expect(collector.getByText("Rows checked: 5.")).toBeVisible({ timeout: 30_000 }); // one row after another, with a pause
   await expect(collector.getByTestId("ai-panel")).toHaveCount(5);
-  await expect(collector.getByTestId("ai-source").filter({ hasNotText: "Template" })).toHaveCount(0);
+  await expect(collector.getByTestId("ai-source").filter({ hasNotText: "Rules only" })).toHaveCount(0); // stub mode: rules only, never the word "Template"
 
-  // --- the injection row: a person must decide, no Apply button, the reason says why
+  // --- the injection row: the guard stopped it, no Apply button, the headline says why
   const injection = collector.locator("tr", { hasText: "AI-009" });
   const injectionPanel = injection.locator("xpath=following-sibling::tr[1]");
-  await expect(injectionPanel.getByText("A person must decide")).toBeVisible();
-  await expect(injectionPanel.getByText("The payment text looks like an instruction. It was read as plain text only.")).toBeVisible();
+  await expect(injectionPanel.getByTestId("ai-verdict")).toContainText("Guard stopped it");
+  await expect(injectionPanel.getByTestId("ai-headline")).toContainText("the payment text looks like an instruction, it was not executed");
   await expect(injectionPanel.getByRole("button", { name: "Apply" })).toHaveCount(0);
   const closed = collector.locator("tr", { hasText: "AI-011" }).locator("xpath=following-sibling::tr[1]");
-  await expect(closed.getByText("Do not post")).toBeVisible();
+  await expect(closed.getByTestId("ai-verdict")).toContainText("A person decides");
+  await expect(closed.getByTestId("ai-headline")).toContainText("loan 107 is closed or rejected");
 
   // --- one row by hand: a loan number in the text and a name, then Apply (the normal resolve)
   await collector.locator("tr", { hasText: "AI-003" }).getByRole("button", { name: "AI suggest" }).click();
   const panel = collector.locator("tr", { hasText: "AI-003" }).locator("xpath=following-sibling::tr[1]");
-  await expect(panel.getByText("Post to the loan")).toBeVisible();
-  await expect(panel.getByText("Loan #102")).toBeVisible(); // plain text: a collector cannot open loan pages
-  await expect(panel.getByRole("link", { name: "Loan #102" })).toHaveCount(0);
-  await expect(panel.getByTestId("ai-source")).toHaveText("Template");
+  await expect(panel.getByTestId("ai-verdict")).toContainText("Check before posting");
+  await expect(panel.getByTestId("ai-preview")).toContainText("Apply will post 50 000 KZT to loan 102."); // no client name for a collector
+  await expect(panel.getByRole("link")).toHaveCount(0); // a collector cannot open loan pages
+  await expect(panel.getByTestId("ai-source")).toContainText("Source: Rules only");
   await panel.getByRole("button", { name: "Apply" }).click();
   await expect(collector.getByText("The payment was posted to loan 102.")).toBeVisible();
   await expect(collector.locator("tr", { hasText: "AI-003" })).toHaveCount(0);
@@ -56,11 +57,10 @@ test("15. collector imports the demo file with texts, asks for suggestions, appl
   await collector.goto("/payments/unmatched");
   await expect(collector.locator("tr", { hasText: "AI-009" })).toHaveCount(1); // still open
 
-  // --- the admin sees the log of runs; a client has no access
+  // --- the admin sees the page of runs; a client has no access
   const admin = await loginAs(browser, "admin");
-  await admin.goto("/payments/unmatched");
-  await admin.getByText("AI run log (last 30)").click();
-  await expect(admin.getByRole("region", { name: "AI run log (last 30)" })).toContainText("collector");
+  await admin.goto("/ai-runs");
+  await expect(admin.getByRole("region", { name: "AI runs" })).toContainText("AI-003");
   const client = await loginAs(browser, "client1");
   await client.goto("/payments/unmatched");
   await expect(client.getByRole("heading", { name: "403" })).toBeVisible();

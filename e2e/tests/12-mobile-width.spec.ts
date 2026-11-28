@@ -8,7 +8,7 @@ const PAGES: Record<string, string[]> = {
   risk: ["/", "/clients", "/loans", "/loans/102", "/payments", "/collections", "/search", "/reports", "/account"],
   collector: ["/", "/payments", "/payments/import", "/payments/unmatched", "/collections", "/account"],
   admin: ["/", "/clients", "/clients/1/edit", "/loans", "/payments", "/payments/import", "/payments/unmatched", "/collections",
-    "/search", "/reports", "/backup", "/audit", "/users", "/products", "/account"],
+    "/search", "/reports", "/backup", "/audit", "/users", "/products", "/ai-runs", "/account"],
   client1: ["/", "/loans/101", "/loans/106", "/trust", "/account"],
   client2: ["/", "/trust", "/loans/107", "/account"],
 };
