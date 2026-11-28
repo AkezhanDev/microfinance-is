@@ -434,16 +434,6 @@ msgid "The name in the payment text matches the client of loan %(loan)s."
 msgstr "Төлем мәтініндегі аты %(loan)s несиесінің клиентімен сәйкес келеді."
 
 #: loans/reconcile/memo.py
-msgid "The name in the payment text matches a client who has no active loan."
-msgstr "Төлем мәтініндегі аты белсенді несиесі жоқ клиентпен сәйкес келеді."
-
-#: loans/reconcile/memo.py
-msgid ""
-"The name in the payment text matches a client who has several active loans."
-msgstr ""
-"Төлем мәтініндегі аты бірнеше белсенді несиесі бар клиентпен сәйкес келеді."
-
-#: loans/reconcile/memo.py
 msgid "This client has one active loan: %(loan)s."
 msgstr "Бұл клиенттің бір белсенді несиесі бар: %(loan)s."
 
@@ -460,8 +450,30 @@ msgid "The amount equals the payoff of loan %(loan)s."
 msgstr "Сома %(loan)s несиесін толық өтеу сомасына тең."
 
 #: loans/reconcile/memo.py
+msgid "The name in the payment text matches a client who has no active loan."
+msgstr "Төлем мәтініндегі аты белсенді несиесі жоқ клиентпен сәйкес келеді."
+
+#: loans/reconcile/memo.py
+msgid ""
+"The name in the payment text matches a client who has several active loans."
+msgstr ""
+"Төлем мәтініндегі аты бірнеше белсенді несиесі бар клиентпен сәйкес келеді."
+
+#: loans/reconcile/memo.py
 msgid "The amount does not equal an unpaid installment."
 msgstr "Сома төленбеген жарнаға тең емес."
+
+#: loans/reconcile/memo.py
+msgid ""
+"Possible duplicate: a repeat marker or a similar payment or row was found. A"
+" person must decide."
+msgstr ""
+"Қайталану мүмкін: мәтінде «қайталау» белгісі бар немесе ұқсас төлем не жол "
+"табылды. Адам шешеді."
+
+#: loans/reconcile/memo.py
+msgid "Several loan numbers in the text. A person must choose."
+msgstr "Мәтінде бірнеше несие нөмірі бар. Адам таңдауы керек."
 
 #: loans/reconcile/memo.py
 msgid "A payment of the same amount was posted to the loan within 3 days."
@@ -532,20 +544,404 @@ msgid "This row is already closed."
 msgstr "Бұл жол бұрын жабылған."
 
 #: loans/reconcile/service.py
-msgid "Too many AI suggestions. Try again in a while."
-msgstr "ИИ кеңестері тым көп. Сәл кейін қайталап көріңіз."
-
-#: loans/reconcile/memo.py
-msgid ""
-"Possible duplicate: a repeat marker or a similar payment or row was found. A"
-" person must decide."
-msgstr ""
-"Қайталану мүмкін: мәтінде «қайталау» белгісі бар немесе ұқсас төлем не жол "
-"табылды. Адам шешеді."
-
-#: loans/reconcile/memo.py
 msgid "Too many AI suggestions. Try again in %(sec)s s."
 msgstr "ЖИ кеңестері тым көп. %(sec)s с кейін қайталаңыз."
+
+#: loans/reconcile/view.py
+msgid "AI is switched off, so only fixed rules were used"
+msgstr "ЖИ өшірулі, тек тұрақты ережелер қолданылды."
+
+#: loans/reconcile/view.py
+msgid "AI is not used for this language, so only fixed rules were used"
+msgstr "Бұл тіл үшін ЖИ қолданылмайды, тек тұрақты ережелер қолданылды."
+
+#: loans/reconcile/view.py
+msgid "No AI key is set, so only fixed rules were used"
+msgstr "ЖИ кілті берілмеген, тек тұрақты ережелер қолданылды."
+
+#: loans/reconcile/view.py
+msgid "Daily AI budget used up"
+msgstr "ЖИ-дің күндік бюджеті таусылды"
+
+#: loans/reconcile/view.py
+msgid "AI service did not answer"
+msgstr "ЖИ сервисі жауап бермеді"
+
+#: loans/reconcile/view.py
+msgid "AI answer was rejected by the checks"
+msgstr "ЖИ жауабын тексерулер қабылдамады"
+
+#: loans/reconcile/view.py
+msgid ""
+"AI answer was changed by the checks: a detail that could not be verified was"
+" removed"
+msgstr ""
+"Тексерулер ЖИ жауабын өзгертті: тексеру мүмкін емес деталь алынып тасталды."
+
+#: loans/reconcile/view.py
+msgid "The AI reached its step limit for this row"
+msgstr "ЖИ осы жол үшін қадам шегіне жетті"
+
+#: loans/reconcile/view.py
+msgid "Text looks like an instruction, so only fixed rules were used"
+msgstr "Мәтін нұсқауға ұқсайды, сондықтан тек тұрақты ережелер қолданылды."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: this row needs a look."
+msgstr "Адам шешеді: жолды қарау керек."
+
+#: loans/reconcile/view.py
+msgid ""
+"Guard stopped this row: the payment text looks like an instruction, it was "
+"not executed."
+msgstr ""
+"Қорғаныс жолды тоқтатты: төлем мәтіні нұсқауға ұқсайды, ол орындалған жоқ."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: possible duplicate of an earlier payment."
+msgstr "Адам шешеді: бұрынғы төлемнің қайталануы мүмкін."
+
+#: loans/reconcile/view.py
+msgid ""
+"A person must decide: the loan number and the name in the text point to "
+"different clients."
+msgstr ""
+"Адам шешеді: несие нөмірі мен мәтіндегі аты әртүрлі клиенттерді көрсетеді."
+
+#: loans/reconcile/view.py
+msgid ""
+"A person must decide: the amount or the date of the row cannot be read."
+msgstr "Адам шешеді: жолдың сомасын немесе күнін оқу мүмкін болмады."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: the payment date is in the future."
+msgstr "Адам шешеді: төлем күні болашақта."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: several clients or loans fit this text."
+msgstr "Адам шешеді: бұл мәтінге бірнеше клиент немесе несие сәйкес келеді."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: the client has no active loan."
+msgstr "Адам шешеді: клиенттің белсенді несиесі жоқ."
+
+#: loans/reconcile/view.py
+msgid ""
+"A person must decide: the checks did not confirm the choice of the AI model."
+msgstr "Адам шешеді: тексерулер ЖИ моделінің таңдауын растамады."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: no client or loan matches this text."
+msgstr "Адам шешеді: бұл мәтінге клиент те, несие де сәйкес келмейді."
+
+#: loans/reconcile/view.py
+msgid "I suggest posting to loan %(loan)s."
+msgstr "Төлемді %(loan)s несиесіне өткізуді ұсынамын."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: the text names several loans (%(loans)s)."
+msgstr "Адам шешеді: мәтінде бірнеше несие көрсетілген (%(loans)s)."
+
+#: loans/reconcile/view.py
+msgid ""
+"A person must decide: the amount is above the balance of loan %(loan)s."
+msgstr "Адам шешеді: сома %(loan)s несиесінің қалдығынан көп."
+
+#: loans/reconcile/view.py
+msgid ""
+"A person must decide: loan %(loan)s is closed or rejected and cannot take a "
+"payment."
+msgstr ""
+"Адам шешеді: %(loan)s несиесі жабылған немесе қабылданбаған, төлем қабылдай "
+"алмайды."
+
+#: loans/reconcile/view.py
+msgid ""
+"A person must decide: loan %(loan)s is not active yet and cannot take a "
+"payment."
+msgstr ""
+"Адам шешеді: %(loan)s несиесі әлі белсенді емес, төлем қабылдай алмайды."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: the client has several active loans (%(loans)s)."
+msgstr "Адам шешеді: клиенттің бірнеше белсенді несиесі бар (%(loans)s)."
+
+#: loans/reconcile/view.py
+msgid ""
+"A person must decide: the amount does not equal the next installment of loan"
+" %(loan)s."
+msgstr "Адам шешеді: сома %(loan)s несиесінің жақын жарнасына тең емес."
+
+#: loans/reconcile/view.py
+msgid "Nothing to match: the text has no client name and no loan number."
+msgstr ""
+"Сәйкестендіретін ештеңе жоқ: мәтінде клиенттің аты да, несие нөмірі де жоқ."
+
+#: loans/reconcile/view.py
+msgid "Nothing will be posted. Enter a loan number and press Post, or Ignore."
+msgstr ""
+"Ештеңе өткізілмейді. Несие нөмірін енгізіп, «Өткізу» немесе «Елемеу» "
+"батырмасын басыңыз."
+
+#: loans/reconcile/view.py
+msgid ""
+"Apply will post %(amount)s KZT to loan %(loan)s (%(client)s). Nothing is "
+"posted until you press Apply."
+msgstr ""
+"«Қолдану» %(amount)s KZT сомасын %(loan)s несиесіне (%(client)s) өткізеді. "
+"«Қолдану» басылмайынша ештеңе өткізілмейді."
+
+#: loans/reconcile/view.py
+msgid ""
+"Apply will post %(amount)s KZT to loan %(loan)s. Nothing is posted until you"
+" press Apply."
+msgstr ""
+"«Қолдану» %(amount)s KZT сомасын %(loan)s несиесіне өткізеді. «Қолдану» "
+"басылмайынша ештеңе өткізілмейді."
+
+#: loans/reconcile/view.py
+msgid "Rules + AI model"
+msgstr "Ережелер + ЖИ моделі"
+
+#: loans/reconcile/view.py
+msgid "Rules only"
+msgstr "Тек ережелер"
+
+#: loans/reconcile/view.py
+msgid "I suggest posting to loan %(loan)s (%(client)s)."
+msgstr "Төлемді %(loan)s несиесіне (%(client)s) өткізуді ұсынамын."
+
+#: loans/reconcile/view_steps.py
+msgid "Compared the amount with the next unpaid installment: different"
+msgstr "Соманы жақын төленбеген жарнамен салыстырды: өзгеше"
+
+#: loans/reconcile/view_steps.py
+msgid "Looked for a similar payment in the last 3 days: none found"
+msgstr "Соңғы 3 күнде ұқсас төлем іздеді: табылмады"
+
+#: loans/reconcile/view_steps.py
+msgid "No AI model was used"
+msgstr "ЖИ моделі қолданылмады"
+
+#: loans/reconcile/view_steps.py
+msgid "Checked the posting rules: the loan cannot take this payment"
+msgstr "Өткізу ережелерін тексерді: несие бұл төлемді қабылдай алмайды"
+
+#: loans/reconcile/view_steps.py
+msgid "It looks like a typo."
+msgstr "Қате жазылған сияқты."
+
+#: loans/reconcile/view_steps.py
+msgid "Searched clients by the name in the text: 1 found"
+msgstr "Мәтіндегі ат бойынша клиент іздеді: 1 табылды"
+
+#: loans/reconcile/view_steps.py
+msgid "Searched clients by the name in the text: several found"
+msgstr "Мәтіндегі ат бойынша клиент іздеді: бірнешеуі табылды"
+
+#: loans/reconcile/view_steps.py
+msgid "No lookup needed: the text has no client name and no loan number"
+msgstr "Іздейтін ештеңе жоқ: мәтінде клиенттің аты да, несие нөмірі де жоқ"
+
+#: loans/reconcile/view_steps.py
+msgid "Searched clients by the name in the text: none found"
+msgstr "Мәтіндегі ат бойынша клиент іздеді: ешкім табылмады"
+
+#: loans/reconcile/view_steps.py
+msgid "active"
+msgstr "белсенді"
+
+#: loans/reconcile/view_steps.py
+msgid "closed"
+msgstr "жабық"
+
+#: loans/reconcile/view_steps.py
+msgid "rejected"
+msgstr "қабылданбаған"
+
+#: loans/reconcile/view_steps.py
+msgid "not active yet"
+msgstr "әлі белсенді емес"
+
+#: loans/reconcile/view_steps.py
+msgid "Balance %(balance)s KZT"
+msgstr "Қалдық %(balance)s KZT"
+
+#: loans/reconcile/view_steps.py
+msgid "Looked at loan %(loan)s: %(status)s"
+msgstr "%(loan)s несиесін қарады: %(status)s"
+
+#: loans/reconcile/view_steps.py
+msgid "Compared the amount with the next unpaid installment: equal"
+msgstr "Соманы жақын төленбеген жарнамен салыстырды: тең"
+
+#: loans/reconcile/view_steps.py
+msgid "Amount %(amount)s KZT, installment %(inst)s KZT"
+msgstr "Сома %(amount)s KZT, жарна %(inst)s KZT"
+
+#: loans/reconcile/view_steps.py
+msgid "Looked for a similar payment in the last 3 days: found"
+msgstr "Соңғы 3 күнде ұқсас төлем іздеді: табылды"
+
+#: loans/reconcile/view_steps.py
+msgid "The text has a repeat marker, or another open row looks the same."
+msgstr "Мәтінде қайталау белгісі бар немесе басқа ашық жол дәл сондай."
+
+#: loans/reconcile/view_steps.py
+msgid "The model asked for data and the request was refused"
+msgstr "Модель дерек сұрады, сұрау қабылданбады"
+
+#: loans/reconcile/view_steps.py
+msgid "The model looked up data (%(tool)s)"
+msgstr "Модель деректерді қарады (%(tool)s)"
+
+#: loans/reconcile/view_steps.py
+msgid "Checked the answer: all details verified"
+msgstr "Жауапты тексерді: барлық детальдар расталды"
+
+#: loans/reconcile/view_steps.py
+msgid "Checked the posting rules: the loan can take this payment"
+msgstr "Өткізу ережелерін тексерді: несие бұл төлемді қабылдай алады"
+
+#: loans/reconcile/view_steps.py
+msgid "%(amount)s KZT, %(date)s"
+msgstr "%(amount)s KZT, %(date)s"
+
+#: loans/reconcile/view_steps.py
+msgid "Read the payment text and amount"
+msgstr "Төлем мәтіні мен сомасын оқыды"
+
+#: loans/reconcile/view_steps.py
+msgid "The name in the text matches one client."
+msgstr "Мәтіндегі ат бір клиентпен сәйкес келеді."
+
+#: loans/reconcile/view_steps.py
+msgid "Found several loan numbers in the text: %(loans)s"
+msgstr "Мәтіннен бірнеше несие нөмірін тапты: %(loans)s"
+
+#: loans/reconcile/view_steps.py
+msgid "Read the loan number of the bank row: loan %(loan)s"
+msgstr "Банк жолындағы несие нөмірін оқыды: %(loan)s несиесі"
+
+#: loans/reconcile/view_steps.py
+msgid "Found the loan number in the text: loan %(loan)s"
+msgstr "Мәтіннен несие нөмірін тапты: %(loan)s несиесі"
+
+#: loans/reconcile/view_steps.py
+msgid "The model searched clients by the name in the text: %(n)s found"
+msgstr "Модель мәтіндегі ат бойынша клиент іздеді: табылғаны %(n)s"
+
+#: loans/reconcile/view_steps.py
+msgid "The model looked at loan %(loan)s: %(status)s"
+msgstr "Модель %(loan)s несиесін қарады: %(status)s"
+
+#: loans/reconcile/view_steps.py
+msgid "The model read the unpaid installments of loan %(loan)s"
+msgstr "Модель %(loan)s несиесінің төленбеген жарналарын оқыды"
+
+#: loans/reconcile/view_steps.py
+msgid "The model asked what it costs to close loan %(loan)s"
+msgstr "Модель %(loan)s несиесін жабу құнын сұрады"
+
+#: loans/reconcile/view_steps.py
+msgid "The model looked for similar payments of loan %(loan)s: %(n)s found"
+msgstr ""
+"Модель %(loan)s несиесі бойынша ұқсас төлемдерді іздеді: табылғаны %(n)s"
+
+#: loans/reconcile/view_steps.py
+msgid "The AI model read the facts and proposed an answer"
+msgstr "ЖИ моделі фактілерді оқып, жауап ұсынды"
+
+#: loans/reconcile/view_steps.py
+msgid "The AI model was asked and did not answer"
+msgstr "ЖИ моделінен сұралды, бірақ жауап бермеді"
+
+#: loans/reconcile/view_steps.py
+msgid "The AI model answered, but the answer was rejected"
+msgstr "ЖИ моделі жауап берді, бірақ жауап қабылданбады"
+
+#: loans/reconcile/view_steps.py
+msgid "The AI model ran out of steps for this row"
+msgstr "ЖИ моделінің осы жол үшін қадамдары таусылды"
+
+#: loans/reconcile/view_steps.py
+msgid "Checked the answer: 1 detail removed because it could not be verified"
+msgstr "Жауапты тексерді: 1 деталь тексерілмегендіктен алынды"
+
+#: loans/reconcile/view_steps.py
+msgid ""
+"Checked the text for instructions: it reads like an order, so it was not "
+"given to any model"
+msgstr ""
+"Мәтінді нұсқауға тексерді: ол бұйрыққа ұқсайды, сондықтан ешбір модельге "
+"берілмеді"
+
+#: loans/reconcile/view_steps.py
+msgid ""
+"The payment text looks like an instruction. It was treated as plain text "
+"only."
+msgstr "Төлем мәтіні нұсқауға ұқсайды. Ол тек қарапайым мәтін ретінде оқылды."
+
+#: loans/reconcile/view_steps.py
+msgid "More than one client or loan fits the text."
+msgstr "Мәтінге бір клиенттен немесе несиеден көп сәйкес келеді."
+
+#: loans/reconcile/view_steps.py
+msgid "The text names several loans: %(loans)s."
+msgstr "Мәтінде бірнеше несие көрсетілген: %(loans)s."
+
+#: loans/reconcile/view_steps.py
+msgid "Loan %(loan)s is %(status)s."
+msgstr "%(loan)s несиесі: %(status)s."
+
+#: loans/reconcile/view_steps.py
+msgid "The amount equals the payoff of the loan."
+msgstr "Сома несиені толық өтеу сомасына тең."
+
+#: loans/reconcile/view_steps.py
+msgid "No payment of the same amount was posted in the last 3 days."
+msgstr "Соңғы 3 күнде осындай сомадағы төлем болған жоқ."
+
+#: loans/reconcile/view_steps.py
+msgid "The client has several active loans: %(loans)s."
+msgstr "Клиенттің бірнеше белсенді несиесі бар: %(loans)s."
+
+#: loans/reconcile/view_steps.py
+msgid "The loan number of the bank row looks like a typo."
+msgstr "Банк жолындағы несие нөмірі қате жазылған сияқты."
+
+#: loans/reconcile/view_steps.py
+msgid "A payment of the same amount was posted to this loan on %(date)s."
+msgstr "Осындай сомадағы төлем бұл несие бойынша %(date)s күні өткізілген."
+
+#: loans/reconcile/view_steps.py
+msgid "The text has no client name and no loan number."
+msgstr "Мәтінде клиенттің аты да, несие нөмірі де жоқ."
+
+#: loans/reconcile/view_steps.py
+msgid "No client matches the text."
+msgstr "Мәтінге ешбір клиент сәйкес келмейді."
+
+#: loans/reconcile/view_steps.py
+msgid "The loan number is written in the bank row or in the text."
+msgstr "Несие нөмірі банк жолында немесе мәтінде көрсетілген."
+
+#: loans/reconcile/view_steps.py
+msgid "The amount %(amount)s KZT is above the balance %(balance)s KZT."
+msgstr "%(amount)s KZT сомасы %(balance)s KZT қалдығынан көп."
+
+#: loans/reconcile/view_steps.py
+msgid "The amount %(amount)s KZT is not above the balance %(balance)s KZT."
+msgstr "%(amount)s KZT сомасы %(balance)s KZT қалдығынан көп емес."
+
+#: loans/reconcile/view_steps.py
+msgid "The amount %(amount)s KZT equals the next installment %(inst)s KZT."
+msgstr "%(amount)s KZT сомасы жақын жарна %(inst)s KZT-ке тең."
+
+#: loans/reconcile/view_steps.py
+msgid ""
+"The amount %(amount)s KZT does not equal the next installment %(inst)s KZT."
+msgstr "%(amount)s KZT сомасы жақын жарна %(inst)s KZT-ке тең емес."
 
 #: loans/services.py
 msgid "This product is not active."
@@ -746,7 +1142,3 @@ msgid ""
 msgstr ""
 "%(level)s деңгейіне (%(name)s) жету үшін тағы бір несиені кешіктірмей "
 "жабыңыз."
-
-#: loans/reconcile/memo.py
-msgid "Several loan numbers in the text. A person must choose."
-msgstr "Мәтінде бірнеше несие нөмірі бар. Адам таңдауы керек."

@@ -434,18 +434,6 @@ msgid "The name in the payment text matches the client of loan %(loan)s."
 msgstr "Имя в тексте платежа совпадает с клиентом кредита %(loan)s."
 
 #: loans/reconcile/memo.py
-msgid "The name in the payment text matches a client who has no active loan."
-msgstr ""
-"Имя в тексте платежа совпадает с клиентом, у которого нет активного займа."
-
-#: loans/reconcile/memo.py
-msgid ""
-"The name in the payment text matches a client who has several active loans."
-msgstr ""
-"Имя в тексте платежа совпадает с клиентом, у которого несколько активных "
-"займов."
-
-#: loans/reconcile/memo.py
 msgid "This client has one active loan: %(loan)s."
 msgstr "У этого клиента один действующий кредит: %(loan)s."
 
@@ -462,8 +450,32 @@ msgid "The amount equals the payoff of loan %(loan)s."
 msgstr "Сумма равна сумме полного погашения кредита %(loan)s."
 
 #: loans/reconcile/memo.py
+msgid "The name in the payment text matches a client who has no active loan."
+msgstr ""
+"Имя в тексте платежа совпадает с клиентом, у которого нет активного займа."
+
+#: loans/reconcile/memo.py
+msgid ""
+"The name in the payment text matches a client who has several active loans."
+msgstr ""
+"Имя в тексте платежа совпадает с клиентом, у которого несколько активных "
+"займов."
+
+#: loans/reconcile/memo.py
 msgid "The amount does not equal an unpaid installment."
 msgstr "Сумма не равна неоплаченному взносу."
+
+#: loans/reconcile/memo.py
+msgid ""
+"Possible duplicate: a repeat marker or a similar payment or row was found. A"
+" person must decide."
+msgstr ""
+"Возможный дубликат: в тексте есть слово «повтор» или найден похожий платёж "
+"или строка. Решает человек."
+
+#: loans/reconcile/memo.py
+msgid "Several loan numbers in the text. A person must choose."
+msgstr "Несколько номеров займа в тексте. Решает человек."
 
 #: loans/reconcile/memo.py
 msgid "A payment of the same amount was posted to the loan within 3 days."
@@ -533,20 +545,407 @@ msgid "This row is already closed."
 msgstr "Эта строка уже закрыта."
 
 #: loans/reconcile/service.py
-msgid "Too many AI suggestions. Try again in a while."
-msgstr "Слишком много подсказок ИИ. Попробуйте позже."
-
-#: loans/reconcile/memo.py
-msgid ""
-"Possible duplicate: a repeat marker or a similar payment or row was found. A"
-" person must decide."
-msgstr ""
-"Возможный дубликат: в тексте есть слово «повтор» или найден похожий платёж "
-"или строка. Решает человек."
-
-#: loans/reconcile/memo.py
 msgid "Too many AI suggestions. Try again in %(sec)s s."
 msgstr "Слишком много подсказок ИИ. Повторите через %(sec)s с."
+
+#: loans/reconcile/view.py
+msgid "AI is switched off, so only fixed rules were used"
+msgstr "ИИ выключен, использованы только фиксированные правила."
+
+#: loans/reconcile/view.py
+msgid "AI is not used for this language, so only fixed rules were used"
+msgstr ""
+"Для этого языка ИИ не используется, применены только фиксированные правила."
+
+#: loans/reconcile/view.py
+msgid "No AI key is set, so only fixed rules were used"
+msgstr "Ключ ИИ не задан, использованы только фиксированные правила."
+
+#: loans/reconcile/view.py
+msgid "Daily AI budget used up"
+msgstr "Дневной бюджет ИИ исчерпан"
+
+#: loans/reconcile/view.py
+msgid "AI service did not answer"
+msgstr "Сервис ИИ не ответил"
+
+#: loans/reconcile/view.py
+msgid "AI answer was rejected by the checks"
+msgstr "Ответ ИИ отклонён проверками"
+
+#: loans/reconcile/view.py
+msgid ""
+"AI answer was changed by the checks: a detail that could not be verified was"
+" removed"
+msgstr ""
+"Проверки изменили ответ ИИ: деталь, которую нельзя проверить, удалена."
+
+#: loans/reconcile/view.py
+msgid "The AI reached its step limit for this row"
+msgstr "ИИ достиг предела шагов для этой строки"
+
+#: loans/reconcile/view.py
+msgid "Text looks like an instruction, so only fixed rules were used"
+msgstr ""
+"Текст похож на команду, поэтому использованы только фиксированные правила."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: this row needs a look."
+msgstr "Решает человек: строку нужно посмотреть."
+
+#: loans/reconcile/view.py
+msgid ""
+"Guard stopped this row: the payment text looks like an instruction, it was "
+"not executed."
+msgstr ""
+"Защита остановила строку: текст платежа похож на команду, она не выполнена."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: possible duplicate of an earlier payment."
+msgstr "Решает человек: возможный дубль прошлого платежа."
+
+#: loans/reconcile/view.py
+msgid ""
+"A person must decide: the loan number and the name in the text point to "
+"different clients."
+msgstr ""
+"Решает человек: номер кредита и имя в тексте указывают на разных клиентов."
+
+#: loans/reconcile/view.py
+msgid ""
+"A person must decide: the amount or the date of the row cannot be read."
+msgstr "Решает человек: сумму или дату строки не удалось прочитать."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: the payment date is in the future."
+msgstr "Решает человек: дата платежа в будущем."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: several clients or loans fit this text."
+msgstr ""
+"Решает человек: этому тексту подходят несколько клиентов или кредитов."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: the client has no active loan."
+msgstr "Решает человек: у клиента нет действующего кредита."
+
+#: loans/reconcile/view.py
+msgid ""
+"A person must decide: the checks did not confirm the choice of the AI model."
+msgstr "Решает человек: проверки не подтвердили выбор модели ИИ."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: no client or loan matches this text."
+msgstr "Решает человек: этому тексту не соответствует ни клиент, ни кредит."
+
+#: loans/reconcile/view.py
+msgid "I suggest posting to loan %(loan)s."
+msgstr "Предлагаю провести платёж на кредит %(loan)s."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: the text names several loans (%(loans)s)."
+msgstr "Решает человек: в тексте указано несколько кредитов (%(loans)s)."
+
+#: loans/reconcile/view.py
+msgid ""
+"A person must decide: the amount is above the balance of loan %(loan)s."
+msgstr "Решает человек: сумма больше остатка по кредиту %(loan)s."
+
+#: loans/reconcile/view.py
+msgid ""
+"A person must decide: loan %(loan)s is closed or rejected and cannot take a "
+"payment."
+msgstr ""
+"Решает человек: кредит %(loan)s закрыт или отклонён и не может принять "
+"платёж."
+
+#: loans/reconcile/view.py
+msgid ""
+"A person must decide: loan %(loan)s is not active yet and cannot take a "
+"payment."
+msgstr ""
+"Решает человек: кредит %(loan)s ещё не действует и не может принять платёж."
+
+#: loans/reconcile/view.py
+msgid "A person must decide: the client has several active loans (%(loans)s)."
+msgstr "Решает человек: у клиента несколько действующих кредитов (%(loans)s)."
+
+#: loans/reconcile/view.py
+msgid ""
+"A person must decide: the amount does not equal the next installment of loan"
+" %(loan)s."
+msgstr "Решает человек: сумма не равна ближайшему взносу по кредиту %(loan)s."
+
+#: loans/reconcile/view.py
+msgid "Nothing to match: the text has no client name and no loan number."
+msgstr ""
+"Сопоставлять нечего: в тексте нет ни имени клиента, ни номера кредита."
+
+#: loans/reconcile/view.py
+msgid "Nothing will be posted. Enter a loan number and press Post, or Ignore."
+msgstr ""
+"Ничего не будет проведено. Введите номер кредита и нажмите «Провести» или "
+"«Игнорировать»."
+
+#: loans/reconcile/view.py
+msgid ""
+"Apply will post %(amount)s KZT to loan %(loan)s (%(client)s). Nothing is "
+"posted until you press Apply."
+msgstr ""
+"«Применить» проведёт %(amount)s KZT на кредит %(loan)s (%(client)s). Пока вы"
+" не нажмёте «Применить», ничего не проводится."
+
+#: loans/reconcile/view.py
+msgid ""
+"Apply will post %(amount)s KZT to loan %(loan)s. Nothing is posted until you"
+" press Apply."
+msgstr ""
+"«Применить» проведёт %(amount)s KZT на кредит %(loan)s. Пока вы не нажмёте "
+"«Применить», ничего не проводится."
+
+#: loans/reconcile/view.py
+msgid "Rules + AI model"
+msgstr "Правила + модель ИИ"
+
+#: loans/reconcile/view.py
+msgid "Rules only"
+msgstr "Только правила"
+
+#: loans/reconcile/view.py
+msgid "I suggest posting to loan %(loan)s (%(client)s)."
+msgstr "Предлагаю провести платёж на кредит %(loan)s (%(client)s)."
+
+#: loans/reconcile/view_steps.py
+msgid "Compared the amount with the next unpaid installment: different"
+msgstr "Сравнил сумму с ближайшим неоплаченным взносом: отличается"
+
+#: loans/reconcile/view_steps.py
+msgid "Looked for a similar payment in the last 3 days: none found"
+msgstr "Искал похожий платёж за последние 3 дня: не найден"
+
+#: loans/reconcile/view_steps.py
+msgid "No AI model was used"
+msgstr "Модель ИИ не использовалась"
+
+#: loans/reconcile/view_steps.py
+msgid "Checked the posting rules: the loan cannot take this payment"
+msgstr "Проверил правила проведения: кредит не может принять этот платёж"
+
+#: loans/reconcile/view_steps.py
+msgid "It looks like a typo."
+msgstr "Похоже на опечатку."
+
+#: loans/reconcile/view_steps.py
+msgid "Searched clients by the name in the text: 1 found"
+msgstr "Поискал клиентов по имени из текста: найден 1"
+
+#: loans/reconcile/view_steps.py
+msgid "Searched clients by the name in the text: several found"
+msgstr "Поискал клиентов по имени из текста: найдено несколько"
+
+#: loans/reconcile/view_steps.py
+msgid "No lookup needed: the text has no client name and no loan number"
+msgstr "Искать нечего: в тексте нет ни имени клиента, ни номера кредита"
+
+#: loans/reconcile/view_steps.py
+msgid "Searched clients by the name in the text: none found"
+msgstr "Поискал клиентов по имени из текста: никого не найдено"
+
+#: loans/reconcile/view_steps.py
+msgid "active"
+msgstr "действующий"
+
+#: loans/reconcile/view_steps.py
+msgid "closed"
+msgstr "закрыт"
+
+#: loans/reconcile/view_steps.py
+msgid "rejected"
+msgstr "отклонён"
+
+#: loans/reconcile/view_steps.py
+msgid "not active yet"
+msgstr "ещё не действует"
+
+#: loans/reconcile/view_steps.py
+msgid "Balance %(balance)s KZT"
+msgstr "Остаток %(balance)s KZT"
+
+#: loans/reconcile/view_steps.py
+msgid "Looked at loan %(loan)s: %(status)s"
+msgstr "Посмотрел кредит %(loan)s: %(status)s"
+
+#: loans/reconcile/view_steps.py
+msgid "Compared the amount with the next unpaid installment: equal"
+msgstr "Сравнил сумму с ближайшим неоплаченным взносом: равна"
+
+#: loans/reconcile/view_steps.py
+msgid "Amount %(amount)s KZT, installment %(inst)s KZT"
+msgstr "Сумма %(amount)s KZT, взнос %(inst)s KZT"
+
+#: loans/reconcile/view_steps.py
+msgid "Looked for a similar payment in the last 3 days: found"
+msgstr "Искал похожий платёж за последние 3 дня: найден"
+
+#: loans/reconcile/view_steps.py
+msgid "The text has a repeat marker, or another open row looks the same."
+msgstr ""
+"В тексте есть пометка о повторе, или другая открытая строка выглядит так же."
+
+#: loans/reconcile/view_steps.py
+msgid "The model asked for data and the request was refused"
+msgstr "Модель запросила данные, запрос отклонён"
+
+#: loans/reconcile/view_steps.py
+msgid "The model looked up data (%(tool)s)"
+msgstr "Модель посмотрела данные (%(tool)s)"
+
+#: loans/reconcile/view_steps.py
+msgid "Checked the answer: all details verified"
+msgstr "Проверил ответ: все детали подтверждены"
+
+#: loans/reconcile/view_steps.py
+msgid "Checked the posting rules: the loan can take this payment"
+msgstr "Проверил правила проведения: кредит может принять этот платёж"
+
+#: loans/reconcile/view_steps.py
+msgid "%(amount)s KZT, %(date)s"
+msgstr "%(amount)s KZT, %(date)s"
+
+#: loans/reconcile/view_steps.py
+msgid "Read the payment text and amount"
+msgstr "Прочитал текст и сумму платежа"
+
+#: loans/reconcile/view_steps.py
+msgid "The name in the text matches one client."
+msgstr "Имя в тексте совпадает с одним клиентом."
+
+#: loans/reconcile/view_steps.py
+msgid "Found several loan numbers in the text: %(loans)s"
+msgstr "Нашёл в тексте несколько номеров кредитов: %(loans)s"
+
+#: loans/reconcile/view_steps.py
+msgid "Read the loan number of the bank row: loan %(loan)s"
+msgstr "Прочитал номер кредита из банковской строки: кредит %(loan)s"
+
+#: loans/reconcile/view_steps.py
+msgid "Found the loan number in the text: loan %(loan)s"
+msgstr "Нашёл номер кредита в тексте: кредит %(loan)s"
+
+#: loans/reconcile/view_steps.py
+msgid "The model searched clients by the name in the text: %(n)s found"
+msgstr "Модель поискала клиентов по имени из текста: найдено %(n)s"
+
+#: loans/reconcile/view_steps.py
+msgid "The model looked at loan %(loan)s: %(status)s"
+msgstr "Модель посмотрела кредит %(loan)s: %(status)s"
+
+#: loans/reconcile/view_steps.py
+msgid "The model read the unpaid installments of loan %(loan)s"
+msgstr "Модель прочитала неоплаченные взносы по кредиту %(loan)s"
+
+#: loans/reconcile/view_steps.py
+msgid "The model asked what it costs to close loan %(loan)s"
+msgstr "Модель узнала, сколько стоит закрыть кредит %(loan)s"
+
+#: loans/reconcile/view_steps.py
+msgid "The model looked for similar payments of loan %(loan)s: %(n)s found"
+msgstr "Модель искала похожие платежи по кредиту %(loan)s: найдено %(n)s"
+
+#: loans/reconcile/view_steps.py
+msgid "The AI model read the facts and proposed an answer"
+msgstr "Модель ИИ прочитала факты и предложила ответ"
+
+#: loans/reconcile/view_steps.py
+msgid "The AI model was asked and did not answer"
+msgstr "Модель ИИ спросили, но она не ответила"
+
+#: loans/reconcile/view_steps.py
+msgid "The AI model answered, but the answer was rejected"
+msgstr "Модель ИИ ответила, но ответ отклонён"
+
+#: loans/reconcile/view_steps.py
+msgid "The AI model ran out of steps for this row"
+msgstr "У модели ИИ закончились шаги для этой строки"
+
+#: loans/reconcile/view_steps.py
+msgid "Checked the answer: 1 detail removed because it could not be verified"
+msgstr "Проверил ответ: 1 деталь убрана, её нельзя проверить"
+
+#: loans/reconcile/view_steps.py
+msgid ""
+"Checked the text for instructions: it reads like an order, so it was not "
+"given to any model"
+msgstr ""
+"Проверил текст на команды: он похож на приказ, поэтому не передан ни одной "
+"модели"
+
+#: loans/reconcile/view_steps.py
+msgid ""
+"The payment text looks like an instruction. It was treated as plain text "
+"only."
+msgstr "Текст платежа похож на команду. Он прочитан только как обычный текст."
+
+#: loans/reconcile/view_steps.py
+msgid "More than one client or loan fits the text."
+msgstr "Тексту подходит больше одного клиента или кредита."
+
+#: loans/reconcile/view_steps.py
+msgid "The text names several loans: %(loans)s."
+msgstr "В тексте указано несколько кредитов: %(loans)s."
+
+#: loans/reconcile/view_steps.py
+msgid "Loan %(loan)s is %(status)s."
+msgstr "Кредит %(loan)s: %(status)s."
+
+#: loans/reconcile/view_steps.py
+msgid "The amount equals the payoff of the loan."
+msgstr "Сумма равна сумме полного погашения кредита."
+
+#: loans/reconcile/view_steps.py
+msgid "No payment of the same amount was posted in the last 3 days."
+msgstr "За последние 3 дня платежей на такую же сумму не было."
+
+#: loans/reconcile/view_steps.py
+msgid "The client has several active loans: %(loans)s."
+msgstr "У клиента несколько действующих кредитов: %(loans)s."
+
+#: loans/reconcile/view_steps.py
+msgid "The loan number of the bank row looks like a typo."
+msgstr "Номер кредита в банковской строке похож на опечатку."
+
+#: loans/reconcile/view_steps.py
+msgid "A payment of the same amount was posted to this loan on %(date)s."
+msgstr "Платёж на такую же сумму уже проведён по этому кредиту %(date)s."
+
+#: loans/reconcile/view_steps.py
+msgid "The text has no client name and no loan number."
+msgstr "В тексте нет ни имени клиента, ни номера кредита."
+
+#: loans/reconcile/view_steps.py
+msgid "No client matches the text."
+msgstr "Ни один клиент не подходит к тексту."
+
+#: loans/reconcile/view_steps.py
+msgid "The loan number is written in the bank row or in the text."
+msgstr "Номер кредита указан в банковской строке или в тексте."
+
+#: loans/reconcile/view_steps.py
+msgid "The amount %(amount)s KZT is above the balance %(balance)s KZT."
+msgstr "Сумма %(amount)s KZT больше остатка %(balance)s KZT."
+
+#: loans/reconcile/view_steps.py
+msgid "The amount %(amount)s KZT is not above the balance %(balance)s KZT."
+msgstr "Сумма %(amount)s KZT не больше остатка %(balance)s KZT."
+
+#: loans/reconcile/view_steps.py
+msgid "The amount %(amount)s KZT equals the next installment %(inst)s KZT."
+msgstr "Сумма %(amount)s KZT равна ближайшему взносу %(inst)s KZT."
+
+#: loans/reconcile/view_steps.py
+msgid ""
+"The amount %(amount)s KZT does not equal the next installment %(inst)s KZT."
+msgstr "Сумма %(amount)s KZT не равна ближайшему взносу %(inst)s KZT."
 
 #: loans/services.py
 msgid "This product is not active."
@@ -753,7 +1152,3 @@ msgid ""
 msgstr ""
 "Чтобы достичь уровня %(level)s (%(name)s), закройте ещё один кредит без "
 "просрочек."
-
-#: loans/reconcile/memo.py
-msgid "Several loan numbers in the text. A person must choose."
-msgstr "Несколько номеров займа в тексте. Решает человек."

@@ -185,6 +185,24 @@ def _fit(result):
     return text
 
 
+def short_info(name, result):
+    """A few numbers about a tool result for the "what the agent did" list. Never a name, a phone or an amount of money."""
+    if not isinstance(result, dict):
+        return {}
+    if "error" in result:
+        return {"error": str(result["error"])[:30]}
+    if name == "find_clients":
+        return {"found": len(result.get("candidates", []))}
+    info = {"loan_id": result.get("loan_id")} if isinstance(result.get("loan_id"), int) else {}
+    if name == "get_loan":
+        info["status"] = str(result.get("status", ""))[:20]
+    elif name == "get_unpaid_installments":
+        info["n"] = len(result.get("installments", []))
+    elif name == "find_similar_payments":
+        info["n"] = len(result.get("payments", []))
+    return info
+
+
 def run_tool(ctx, name, arguments):
     """Run one call of the model. `arguments` is a JSON text or a dict. Always returns a JSON text."""
     started = time.monotonic()
@@ -202,7 +220,9 @@ def run_tool(ctx, name, arguments):
             result = _error("tool_failed")
             args = {**args, "failed": type(exc).__name__}
     text = _fit(result)
-    ctx.steps.append({"tool": name if name in TOOLS else "unknown", "ms": int((time.monotonic() - started) * 1000)})
+    step = {"tool": name if name in TOOLS else "unknown", "ms": int((time.monotonic() - started) * 1000)}
+    step["info"] = short_info(step["tool"], result)
+    ctx.steps.append(step)
     ctx.calls.append({"tool": name, "args": args})
     ctx.results.append(text)
     return text

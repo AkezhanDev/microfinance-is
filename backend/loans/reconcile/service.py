@@ -16,9 +16,9 @@ from django.utils.translation import gettext as _
 
 from .. import services
 from ..api.permissions import BANK_ROLES
-from ..models import AiReconcileRun, UnmatchedPayment
+from ..models import AiReconcileRun, Role, UnmatchedPayment
 from ..permissions import get_role
-from . import agent, config, memo, names, numbers, providers, rules, tools, validate
+from . import agent, config, memo, names, numbers, providers, rules, tools, validate, view
 from .ids import loan_number
 
 log = logging.getLogger(__name__)
@@ -58,7 +58,12 @@ def check_role(user):
         raise PermissionDenied(_("Your role has no access to this page."))
 
 
-def payload(run, cached=False, language=None):
+def names_allowed(user):
+    """The collector never sees client names (only the late list has them): the card then writes loan numbers only."""
+    return get_role(user) != Role.COLLECTOR
+
+
+def payload(run, cached=False, language=None, show_names=True):
     """What the API returns for a saved run.
 
     A template run is written again in the language of the request (the codes are saved with it), so the texts
@@ -67,17 +72,18 @@ def payload(run, cached=False, language=None):
     result = dict(run.result)
     if language and language != run.language and run.mode == "stub" and "codes" in result:
         result["reasons"], result["risks"] = memo.render(result["codes"], result["loan_id"], language)
-    return {**result, "run_id": run.pk, "created_at": run.created_at.isoformat(), "cached": cached}
+    return {**result, "run_id": run.pk, "created_at": run.created_at.isoformat(), "cached": cached,
+            "view": view.build(run, language or run.language, show_names)}
 
 
 def latest(row):
     return AiReconcileRun.objects.filter(unmatched=row).first()
 
 
-def latest_results(ids, language=None):
-    """{unmatched id: payload} for a page of rows, in one query."""
-    runs = AiReconcileRun.objects.filter(unmatched_id__in=list(ids)).order_by("unmatched_id", "-created_at", "-run_id")
-    return {run.unmatched_id: payload(run, cached=True, language=language) for run in runs.distinct("unmatched_id")}
+def latest_results(ids, language=None, show_names=True):
+    """{unmatched id: payload} for a page of rows."""
+    runs = AiReconcileRun.objects.filter(unmatched_id__in=list(ids)).select_related("unmatched").order_by("unmatched_id", "-created_at", "-run_id")
+    return {run.unmatched_id: payload(run, cached=True, language=language, show_names=show_names) for run in runs.distinct("unmatched_id")}
 
 
 def live_ready(language, chain):
@@ -147,7 +153,7 @@ def checked_result(row, rule, language, outcome, ctx, today):
     if not reasons and final["loan_id"] == rule["loan_id"]:  # the model wrote nothing usable: use the template reasons
         reasons = rule_reasons
     result = {"action": final["action"], "loan_id": final["loan_id"], "confidence": final["confidence"],
-              "reasons": reasons[:4], "risks": risks[:4]}
+              "reasons": reasons[:4], "risks": risks[:4], "note_codes": codes}
     return result, outcome, ctx, ("unverified_text" if bad else "")
 
 
@@ -182,7 +188,7 @@ def suggest(user, unmatched_id, language, force=False, provider_chain=None, toda
     previous = AiReconcileRun.objects.filter(unmatched=row, input_hash=digest).first()
     same_template = previous and previous.fallback_reason in STABLE and previous.fallback_reason == fallback
     if previous and (previous.mode == "live" or same_template) and (not force or fallback in STABLE):
-        return payload(previous, cached=True, language=language)  # "force" cannot change a template that never asked the model
+        return payload(previous, cached=True, language=language, show_names=names_allowed(user))  # "force" cannot change a template that never asked the model
     check_rate(user, model=fallback is None)
     started = time.monotonic()
     outcome = ctx = None
@@ -194,7 +200,8 @@ def suggest(user, unmatched_id, language, force=False, provider_chain=None, toda
     live = outcome is not None and outcome.answer is not None
     result.update(mode="live" if live else "stub", fallback_reason=fallback or "",
                   provider=outcome.provider if live else "", model=outcome.model if live else "",
-                  steps=ctx.steps if ctx else [], rules={"action": rule["action"], "confidence": rule["confidence"]})
+                  steps=ctx.steps if ctx else [],
+                  rules={"action": rule["action"], "confidence": rule["confidence"], "codes": list(rule["codes"]), "notes": result.pop("note_codes", [])})
     run = AiReconcileRun.objects.create(
         unmatched=row, created_by=user, language=language, input_hash=digest, mode=result["mode"],
         fallback_reason=result["fallback_reason"], provider=result["provider"], model=result["model"],
@@ -204,4 +211,4 @@ def suggest(user, unmatched_id, language, force=False, provider_chain=None, toda
         result=result, error=(outcome.error if outcome else "")[:200],
     )
     services.audit(user, "payment.ai_suggest", row, f"{result['mode']} {result['action']} loan {result['loan_id'] or '-'}")
-    return payload(run, language=language)
+    return payload(run, language=language, show_names=names_allowed(user))

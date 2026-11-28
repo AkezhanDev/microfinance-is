@@ -373,3 +373,8 @@ from translations_audit import T_AUDIT  # noqa: E402
 
 T.update(T_RECONCILE)
 T.update(T_AUDIT)
+
+# Texts of the suggestion card (verdict, headline, preview, steps, checks).
+from translations_view import T_VIEW  # noqa: E402
+
+T.update(T_VIEW)
