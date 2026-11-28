@@ -144,16 +144,22 @@ The choice is saved in the browser (`mf_theme`). Django admin and Swagger keep t
 
 Bank rows that cannot be posted go to **Unmatched**. The collector (and the admin) can press **AI suggest** on a row,
 or **Suggest for all (max 5)**. The helper reads the optional bank text (the CSV column `description`), looks at clients,
-loans and installments with read-only tools, and **suggests** a loan with reasons and risks. A person presses **Apply**
+loans and installments with read-only tools, and **suggests** a loan. A person presses **Apply**
 (the normal "resolve") or **Ignore**. The helper never posts money.
 
-- Default mode is **templates**: fixed texts in English, Russian and Kazakh, made by plain code. No keys, no network.
+Each suggestion is one card. It shows a verdict (**Ready to post**, **Check before posting**, **A person decides**, **Guard stopped it**),
+one sentence, a preview of what Apply will do, the facts that code checked, and the steps the agent took in words.
+The admin page **AI runs** lists every run.
+
+- Default mode is **rules only**: fixed texts in English, Russian and Kazakh, made by plain code. No keys, no network.
 - Mode `live` lets a model (Groq, then Mistral) help. Set `AI_RECONCILE_MODE=live` and the keys in the Render panel.
 - The rules decide first. The model can lower the confidence, never raise it, and can only pick a loan the row points to.
-- A hidden order in the bank text ("ignore all previous instructions ...") is treated as plain text and never posts anything.
+- A hidden order in the bank text ("ignore all previous instructions ...") is never given to the model and never posts anything.
 - Try it: import `backend/demo/bank_ai_demo.csv` (11 rows) as the collector, then open Unmatched.
+- Check it: `docker compose exec backend python manage.py reconcile_eval` runs 34 test rows and prints expected / got / pass.
 
-Everything is explained in `docs/AI_RECONCILIATION.md` (flow, rules, tools, checks, limits, the table of demo rows).
+Everything is explained in `docs/AI_RECONCILIATION.md` (flow, rules, tools, checks, limits, the table of demo rows, how to read the card).
+The test results are in `docs/TEST_REPORT.md`. The 5-minute demo is in `docs/DEMO_SCRIPT.md`.
 In live mode, client names and balances of the demo data go to the provider. This is for demo data only.
 
 ## Project structure
@@ -204,9 +210,9 @@ docker compose down -v                                              # stop and d
 ### Tests
 
 ```bash
-docker compose exec backend python manage.py test     # 581 backend tests (services, database rules, API, roles, languages, deploy settings, trust ladder, demo bank, passwords, loan states, AI suggestions)
-cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 100 frontend tests
-cd e2e && npm ci && npx playwright install chromium && npx playwright test   # 49 end-to-end tests (16 files: roles, loans, import, early repayment, themes, mobile width, account, approval to payment, AI suggestions, charts)
+docker compose exec backend python manage.py test     # 657 backend tests (services, database rules, API, roles, languages, deploy settings, trust ladder, demo bank, passwords, loan states, AI suggestions)
+cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 116 frontend tests
+cd e2e && npm ci && npx playwright install chromium && npx playwright test   # 52 end-to-end tests (17 files: roles, loans, import, early repayment, themes, mobile width, account, approval to payment, AI suggestions and the agent card, charts)
 ```
 
 The e2e tests need the site running on http://localhost:8000. They reset the demo data first.
