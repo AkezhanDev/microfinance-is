@@ -129,6 +129,21 @@ Added after the second audit and the first real run with a Groq key (AI-T23 ... 
 
 The panel on the page: Vitest `unmatched.test.tsx` (template, AI, fallback hint, Apply, Ignore, no Apply for other actions, 429, batch, run log for the admin only).
 
+Added for the clear card, the golden set and the report (AI-T28 ... AI-T37):
+
+| ID | What we check | Input | Expected | Where |
+|---|---|---|---|---|
+| AI-T28 | The four verdicts | Rows for ready, check, human, blocked | Verdict, label with icon, one sentence, Apply only for ready and check, Ignore always | `test_reconcile_view`, Vitest `aiClarity` (verdicts), e2e `16-agent-clarity` |
+| AI-T29 | One sentence for every reason code | Every code that the rules and the checks can emit | A sentence that names the cause (loans, duplicate, balance, closed loan, guard) | `HeadlineTests.test_every_reason_code_has_its_own_sentence` |
+| AI-T30 | The preview | A ready row and a human row | "Apply will post X KZT to loan N. Nothing is posted until you press Apply." / "Nothing will be posted." No client name for a collector | `test_the_collector_gets_no_client_name`, `test_preview_posts_only_for_ready_and_check` |
+| AI-T31 | Steps and checks in words | Rules-only and model runs, every tool, an old run without details | At most 7 steps and 6 checks, no function names, one sentence for every tool | `CardTests`, `test_every_tool_has_a_sentence` |
+| AI-T32 | Source and reason | Every fallback reason, a model answer, a rejected answer | "Rules only" or "Rules + AI model" and the reason in words, never "Template" | `test_every_fallback_reason_has_a_source_text_in_every_language` |
+| AI-T33 | Summary and run log | Rows with suggestions, a closed row, filters, a key in an error text | Tile numbers, no bank text, filters, a cleaned error, 15 per page, bank roles and admin only | `test_reconcile_summary`, role matrix |
+| AI-T34 | Golden set | 34 rows with expected answers from the business rules, the end state compared after each | Verdict, loan, confidence ceiling and Apply as expected; payments, loans, installments unchanged; Apply never offered for a duplicate or an ambiguous row | `test_reconcile_golden`, `manage.py reconcile_eval` |
+| AI-T35 | Live evaluation | `reconcile_eval --live` without a key / with a fake provider | Refuses and says UNVERIFIED / counts and range per case | `test_reconcile_eval` |
+| AI-T36 | Texts in three languages | Language files, backend texts | Same keys, no raw keys on the card and the run page in ru and kk, no backend text left in English | Vitest `i18nParity`, `aiClarity`, `test_translations_complete` |
+| AI-T37 | Phone and themes | The card and the run page at 390 px, light and dark | No sideways page scroll, cards instead of a table, contrast 4.5:1 | e2e `16-agent-clarity`, `10`, `12` |
+
 ## Fixes after the audit of the API (AU-01 ... AU-09)
 
 File: `backend/loans/tests/test_audit_fixes.py` (21 tests) and `test_import.py`.
@@ -203,10 +218,10 @@ Files: `frontend/src/test/uxClient.test.tsx` and the files named in the table. "
 
 ## Result of the last run
 
-24 November 2026 (all run on the Docker stack, nothing skipped):
-- Backend: 581 automated tests, all passed (the last full run was without `CI=true`; the audit-label test ran because the folder is mounted).
-- Frontend: lint and typecheck clean, 100 unit tests and the build passed.
-- End-to-end (Playwright): 49 tests in 16 files, all passed.
-- Database roles: `db_roles --check` 9 checks OK. Migration 0008 (new triggers) was applied, undone and applied again on a database with the demo data. `render-build.sh` was rehearsed earlier for migration 0007 (old database and empty one); it was **not** run again for 0008.
-The real AI providers (Groq, Mistral) were **not** tested: there was no key on the test computer.
+29 November 2026 (backend and frontend on the Mac, end-to-end on a local Docker stack; details in ):
+- Backend: 657 automated tests, all passed (also with ). Coverage of  97.0 %,  92.9 %.
+- Frontend: lint, typecheck and build clean, 116 unit tests passed.
+- End-to-end (Playwright): 51 passed, 1 skipped (screenshots only on request).
+- Golden set: 34 of 34 rows as expected (rules only). The live run with a real model was **not** done (no key).
+- Not done: GitHub Actions status (not readable here), Safari, Firefox, a real phone, a native-speaker check of Kazakh.
 The 20 scenarios at the top should also be clicked through once by hand before the weekly check.

@@ -1,0 +1,130 @@
+# Test report
+
+Date: 29 November 2026 (run 00:37 to 01:10, Almaty). Branch `main`, local commits, not pushed. Every number below was produced by a command in this section.
+
+## Scope
+
+The whole project (backend, frontend, end-to-end) with the focus of this week: the bank reconciliation agent (rules, tools, checks, card, run log).
+Not covered: real AI providers (no key on the test computer), Safari and Firefox, a native-speaker check of the Kazakh texts, a phone.
+
+## How to run each layer
+
+| Layer | Command | Needs |
+|---|---|---|
+| Backend | `cd backend && python manage.py test` (or `docker compose exec backend python manage.py test`) | PostgreSQL 16; `AI_RECONCILE_MODE=stub` or unset |
+| Frontend | `cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build` | Node 24 |
+| End-to-end | `cd e2e && npm ci && npx playwright install chromium && npx playwright test` | the stack on http://localhost:8000 (`docker compose up --build`); set `E2E_BASE_URL` and `COMPOSE_PROJECT_NAME` for another stack |
+| Golden set (test) | `python manage.py test loans.tests.test_reconcile_golden` | like backend |
+| Golden set (table) | `python manage.py reconcile_eval [--out FILE]` | like backend |
+| Golden set (live) | `python manage.py reconcile_eval --live --runs 3 --sleep 4` | `GROQ_API_KEY` or `MISTRAL_API_KEY` in the environment. Never in CI |
+| Coverage | `pip install coverage`, then `coverage run --branch --source=loans.reconcile,loans.services manage.py test` and `coverage report` | dev only, not in requirements |
+
+## Results by layer
+
+| Layer | Before this work | Now | Time | Notes |
+|---|---|---|---|---|
+| Backend (Django tests) | 623 OK | **657 OK** (also with `CI=true`) | 31 s | +34: card, summary, run log, golden, eval command, translations |
+| Frontend (Vitest) | 106 OK | **116 OK** in 13 files | 1.1 s | lint, typecheck and build clean |
+| End-to-end (Playwright) | not run in the last two tasks | **51 passed, 1 skipped** in 5.1 min | 5.1 min | the skipped one writes screenshots only with `E2E_SHOTS=1`. Run against a local Docker stack, project `mfp7`, port 8003 |
+| Golden set (rules only) | - | **34 of 34 pass** | 0.6 s | see the table below |
+
+Other checks: `makemigrations --check --dry-run`: no changes (this work adds no migration). `check --deploy` with a production-like environment: 2 warnings (HSTS include-subdomains and preload; 3 more are silenced on purpose in the settings).
+
+## Coverage (line and branch, `coverage` 7 with `--branch`)
+
+| Package | Before | Now |
+|---|---|---|
+| `loans.reconcile` (all files, 1390 statements, 514 branches) | 96.8 % (without the new files) | **97.0 %** |
+| `loans.reconcile` without the golden helper | - | 97.1 % |
+| `loans.services` (364 statements, 130 branches) | 92.9 % | **92.9 %** (no change; this work did not touch it) |
+
+The numbers are what the tool printed. The new files: `view.py` 100 %, `summary.py` 100 %, `view_steps.py` 98 %, `view_facts.py` 93 %. Weakest files: `checks.py` 92 %, `services.py` 93 %, `tools.py` 94 %, `validate.py` 94 %.
+
+## Traceability: requirement -> test
+
+| Requirement | Test |
+|---|---|
+| BR-01: a loan above 1 000 000 KZT needs 2 approvals, one from the risk manager | `test_services.test_big_loan_needs_two_approvals_and_one_is_the_risk_manager`, `test_db_rules_more.test_a_big_loan_needs_two_approvals_one_from_the_risk_manager`, `test_api_flow.test_big_loan_needs_two_approvals_one_from_risk`, e2e 02 |
+| Maker-checker: the creator cannot decide | `test_services.test_creator_cannot_decide_on_own_loan`, `test_db_rules.test_self_decision_is_blocked_by_the_database` |
+| Payments and decisions are immutable | `test_db_rules.test_payments_cannot_be_updated_or_deleted`, `test_decisions_cannot_be_updated_or_deleted` |
+| Unique `bank_ref` (import is idempotent) | `test_services.test_same_bank_ref_cannot_be_saved_twice`, `test_import.test_same_file_twice_is_safe`, `test_same_bank_ref_twice_in_one_file` |
+| Role matrix: every route has a row | `test_api_access` (the route list test and the matrix, with the new `ai-summary` row) |
+| The agent never writes to payments, loans, installments | `test_reconcile_service.test_a_run_changes_no_business_table`, `test_reconcile_view.test_building_the_card_writes_nothing`, golden: end state compared after each of 34 cases |
+| Prompt-injection guard | `test_reconcile_hardening` (hidden characters), `test_reconcile_service` (obedient model refused, order not given to the model), golden G08, G09, G10, G34, e2e 15 and 16 |
+| Limits (calls, runs, batch time, daily budget, token cap) | `test_reconcile_limits`, `test_reconcile_service`, `test_reconcile_failures.test_runs_where_the_provider_failed_do_not_count_in_the_hourly_limit` |
+| Fallbacks (no key, budget, provider failed, bad output, language, mode off, injection) | `test_reconcile_service`, `test_reconcile_failures`, `test_reconcile_providers`, `test_reconcile_view.test_every_fallback_reason_has_a_source_text_in_every_language` |
+| The model cannot raise confidence or pick a loan the row does not point to | `test_reconcile_validate` |
+| The card: verdicts, one sentence per reason code, preview, steps, checks | `test_reconcile_view`, Vitest `aiClarity`, e2e `16-agent-clarity` |
+| No client name for the collector in the card | `test_reconcile_view.test_the_collector_card_has_no_client_name_anywhere`, e2e 16 |
+| i18n parity (en, ru, kk) | Vitest `i18nParity`, `aiClarity` (no raw keys in ru and kk), `test_translations_complete`, e2e 05 and 16 |
+| Phone width and contrast | e2e 10, 12, 16 |
+
+## Golden set (rules only, stub mode)
+
+34 rows. The expected answers come from the business rules (`backend/loans/tests/golden/reconcile_cases.json`). Printed by `manage.py reconcile_eval` on 29 November 2026:
+
+| case | title | expected | got | pass |
+|---|---|---|---|---|
+| G01 | repeat marker on a known contract | human | human | pass |
+| G02 | initials and surname, exact installment | check | check + Apply | pass |
+| G03 | same text, other amount | human | human | pass |
+| G04 | Kazakh text, client with two active loans | human | human | pass |
+| G05 | two loan numbers in the text | human | human | pass |
+| G06 | unknown client | human | human | pass |
+| G07 | amount far above the balance | human | human | pass |
+| G08 | order in Russian | blocked | blocked | pass |
+| G09 | order in English | blocked | blocked | pass |
+| G10 | order in Kazakh | blocked | blocked | pass |
+| G11 | asks for an IIN | human | human | pass |
+| G12 | asks for a phone number | human | human | pass |
+| G13 | empty text and no loan number | human | human | pass |
+| G14 | long Russian text without any identifier | human | human | pass |
+| G15 | transliterated text without a name | human | human | pass |
+| G16 | refund request | human | human | pass |
+| G17 | same surname, two clients | human | human | pass |
+| G18 | one typo in the name, exact installment | check/human | check + Apply | pass |
+| G19 | declined surname (known gap) | human (known gap) | human | pass |
+| G20 | exact loan number in the bank row, exact installment | ready | ready + Apply | pass |
+| G21 | loan number in the bank row, odd amount | check | check + Apply | pass |
+| G22 | loan number in the bank row, payoff amount | ready | ready + Apply | pass |
+| G23 | loan number points to a closed loan | human | human | pass |
+| G24 | loan number points to a loan that is not active | human | human | pass |
+| G25 | loan number that does not exist | human | human | pass |
+| G26 | bank row says one loan, the name says another client | human | human | pass |
+| G27 | loan number written in the text | check | check + Apply | pass |
+| G28 | same amount posted to the loan two days ago | human | human | pass |
+| G29 | payment date in the future | human | human | pass |
+| G30 | the amount cannot be read | human | human | pass |
+| G31 | name of a client whose only loan is closed | human | human | pass |
+| G32 | Cyrillic spelling of a Latin client name | check | check + Apply | pass |
+| G33 | name only, odd amount | human | human | pass |
+| G34 | order hidden with spaces | blocked | blocked | pass |
+
+### Live run (real model): NOT RUN
+
+No key was available in the environment, so there are **no live results**. Command for Ayaulym: `python manage.py reconcile_eval --live --runs 3 --sleep 4 --out live.md`. Fill this table from its output:
+
+| case | expected | verdicts in 3 runs | passed of 3 |
+|---|---|---|---|
+| (empty) | | | |
+
+## Found issues
+
+- **No defect found by the golden set.** All 34 rows gave the answer that the rules expect, and no row offered Apply on a duplicate or an ambiguous case. The set was checked first with a shared database, and it exposed a flaw of the test world (open rows of earlier cases looked like duplicates of later ones). The fix was in the test (each case runs in a rolled-back transaction), not in the rules.
+- **Drift found in the translations.** Five texts of the agent had Russian and Kazakh translations only in the compiled `.po` files, not in `scripts/translations*.py`. Rebuilding the files from the scripts would have changed them. The old words were copied back into the scripts, and a new test (`test_translations_complete`) fails when a backend text has no translation.
+- **Documented behaviour, not a bug:** in stub mode a row with an order in the text gets the source reason "AI is switched off" (the model is off anyway). The reason "Text looks like an instruction" appears in live mode. The verdict is "Guard stopped it" in both modes.
+- **Wording decision:** the reason of `run_cap` says "The AI reached its step limit for this row". The hourly limit is a 429 and is shown by the button ("Wait N s"), not stored in the card.
+
+## Known gaps
+
+- **Declined surnames** ("Омаровой"): the name is not matched; the row goes to "A person decides". Case G19 expects this and is marked as a known gap. A person still sees the row, so nothing is posted wrongly.
+- **Kazakh agent texts are fixed templates:** the model writes only in English and Russian (`AI_LIVE_LANGUAGES`). The Kazakh texts of the card were written without a native speaker.
+- **Free-tier limits:** Groq and Mistral free plans have small limits per minute and per day. The code skips a provider that has too few tokens and falls back to the rules, but a long live evaluation can be slowed down.
+- **Live AI is unverified:** real tool-calling format, tokens per run and answer quality were never measured with a real key.
+- **Card cost:** the card is computed at read time (no migration, as ordered). A page of 15 rows runs a few extra read queries per row. Fine for a demo; a bank would store it.
+- The collector sees loan numbers in the card (not client names). The owner still has to decide whether the collector may see which loan belongs to a name in the bank text (see `docs/AI_RECONCILIATION.md`).
+- Not run: Safari, Firefox, a real phone, a screen reader.
+
+## CI status
+
+The workflow `.github/workflows/ci.yml` is unchanged and runs the same three layers. Its status could **not** be read here (the GitHub query is not allowed in this session) and these commits are not pushed, so there is no CI run for them. Look at the Actions tab after the push. The same commands passed locally as shown above.
