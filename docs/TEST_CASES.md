@@ -218,8 +218,8 @@ Files: `frontend/src/test/uxClient.test.tsx` and the files named in the table. "
 
 ## Result of the last run
 
-29 November 2026 (backend and frontend on the Mac, end-to-end on a local Docker stack; details in ):
-- Backend: 657 automated tests, all passed (also with ). Coverage of  97.0 %,  92.9 %.
+29 November 2026 (backend and frontend on the Mac, end-to-end on a local Docker stack; details in `docs/TEST_REPORT.md`):
+- Backend: 657 automated tests, all passed (also with `CI=true`). Coverage of `loans.reconcile` 97.0 %, `loans.services` 92.9 %.
 - Frontend: lint, typecheck and build clean, 116 unit tests passed.
 - End-to-end (Playwright): 51 passed, 1 skipped (screenshots only on request).
 - Golden set: 34 of 34 rows as expected (rules only). The live run with a real model was **not** done (no key).
