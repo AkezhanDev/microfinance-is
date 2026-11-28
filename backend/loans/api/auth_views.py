@@ -60,7 +60,7 @@ def menu_for(role):
     if role in {Role.RISK_MANAGER, Role.ADMIN}:
         items += ["reports"]
     if role == Role.ADMIN:
-        items += ["backup", "audit", "users", "products"]
+        items += ["backup", "audit", "users", "products", "airuns"]
     return items
 
 
