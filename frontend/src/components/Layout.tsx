@@ -1,6 +1,6 @@
 import {
   Archive, BarChart3, Banknote, Boxes, FileClock, Home, LogOut, Menu, PhoneCall, Search, ShieldQuestion,
-  ShieldCheck, Upload, Users, UserSquare, Wallet, X, type LucideIcon,
+  ShieldCheck, Sparkles, Upload, Users, UserSquare, Wallet, X, type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,6 +28,7 @@ const ITEMS: Record<MenuItem, { to: string; icon: LucideIcon }> = {
   users: { to: "/users", icon: Users },
   products: { to: "/products", icon: Boxes },
   trust: { to: "/trust", icon: ShieldCheck },
+  airuns: { to: "/ai-runs", icon: Sparkles },
 };
 
 /** The logo: a cyan square with an M, and the name. `dark` is for a light background. */

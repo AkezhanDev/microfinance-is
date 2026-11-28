@@ -6,7 +6,7 @@ export * from "./aiTypes";
 export type Role = "loan_officer" | "risk_manager" | "collector" | "admin" | "client";
 export type MenuItem =
   | "dashboard" | "clients" | "loans" | "payments" | "import" | "unmatched"
-  | "collections" | "search" | "reports" | "backup" | "audit" | "users" | "products" | "trust";
+  | "collections" | "search" | "reports" | "backup" | "audit" | "users" | "products" | "trust" | "airuns";
 export type LoanStatus = "applied" | "approved" | "rejected" | "disbursed" | "closed";
 
 export interface Me {

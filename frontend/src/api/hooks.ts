@@ -119,8 +119,10 @@ export const useResolve = () =>
 export const useAiSuggest = () =>
   useChange((b: { id: number; force?: boolean }) =>
     api.post<{ suggestion: T.AiSuggestion }>(`/payments/unmatched/${b.id}/ai-suggest/`, { force: !!b.force }));
-export const useAiRuns = (enabled: boolean) =>
-  useQuery({ queryKey: ["ai-runs"], queryFn: () => api.get<T.AiRun[]>("/ai-runs/"), enabled });
+export const useAiSummary = () =>
+  useQuery({ queryKey: ["ai-summary"], queryFn: () => api.get<T.AiSummary>("/payments/unmatched/ai-summary/") });
+export const useAiRuns = (params: Params) =>
+  useQuery({ queryKey: ["ai-runs", params], queryFn: () => api.get<T.AiRunPage>("/ai-runs/" + qs(params)) });
 export const useDismiss = () =>
   useChange((b: { id: number; note: string }) => api.post(`/payments/unmatched/${b.id}/dismiss/`, { note: b.note }));
 

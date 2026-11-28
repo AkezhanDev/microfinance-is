@@ -18,8 +18,10 @@ import { cn } from "../lib/cn";
 import { useUrlParams } from "../lib/forms";
 import { sleep } from "../lib/sleep";
 import { showToast } from "../lib/toast";
-import { AiButton, SuggestionPanel } from "./unmatched/AiPanel";
-import { AiRunLog } from "./unmatched/AiRunLog";
+import { AiButton } from "./unmatched/AiButton";
+import { SuggestionPanel } from "./unmatched/AiCard";
+import { AiLegend, AiTiles } from "./unmatched/AiTiles";
+import { AiWorking } from "./unmatched/AiWorking";
 
 const small = "min-h-8 rounded-md border border-slate-500 bg-white px-2 text-sm text-slate-900 placeholder:text-slate-500";
 
@@ -99,7 +101,6 @@ async function suggestOne(id: number): Promise<One> {
 
 export default function UnmatchedPage() {
   const { t } = useTranslation();
-  const { user } = useAuth();
   const client = useQueryClient();
   const [running, setRunning] = useState(false);
   const url = useUrlParams();
@@ -163,6 +164,9 @@ export default function UnmatchedPage() {
         }
       />
       <p className="mb-3 text-sm font-medium text-slate-800" data-testid="ai-note">{t("ai.suggestOnly")}</p>
+      {running && <div className="mb-3"><AiWorking /></div>}
+      <AiTiles />
+      <AiLegend />
       <QueryBoundary query={query}>
         {(page) => (
           <>
@@ -205,7 +209,6 @@ export default function UnmatchedPage() {
               </tbody>
             </Table>
             <Pager page={page.page} pages={page.pages} count={page.count} onPage={(p) => url.set({ page: String(p) })} />
-            {user?.role === "admin" && <AiRunLog />}
           </>
         )}
       </QueryBoundary>

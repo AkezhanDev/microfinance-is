@@ -27,7 +27,7 @@
     "trust": "Trust ladder", "account": "My account",
     "dashboard": "Dashboard", "clients": "Clients", "loans": "Loans", "payments": "Payments",
     "import": "Bank import", "unmatched": "Unmatched", "collections": "Late clients", "search": "Search",
-    "reports": "Reports", "backup": "Backup", "audit": "Audit log", "users": "Users", "products": "Products",
+    "reports": "Reports", "backup": "Backup", "audit": "Audit log", "users": "Users", "products": "Products", "airuns": "AI runs",
     "logout": "Log out", "language": "Language", "main": "Main", "menu": "Menu", "swagger": "API docs",
     "djangoAdmin": "Django admin"
   },
@@ -142,13 +142,8 @@
     "paymentText": "Payment text",
     "loan": "Loan",
     "noLoan": "No loan proposed",
-    "why": "Why",
-    "check": "Check before posting",
     "panel": "AI suggestion",
-    "checked": "What the agent checked",
     "ms": "{{ms}} ms",
-    "noTools": "No tools were used. This text comes from fixed templates.",
-    "noToolsModel": "The model answered without tools: the text has no client name or loan number.",
     "applied": "The payment was posted to loan {{loan}}.",
     "batchDone": "Rows checked: {{count}}.",
     "batchNone": "Nothing new to check.",
@@ -158,32 +153,6 @@
     "waitSeconds": "Wait {{sec}} s",
     "stoppedLimitWait": "The hourly limit of AI calls is reached. Rows checked: {{count}}. Try again in {{sec}} s.",
     "stoppedBusy": "The AI service is busy. Rows checked: {{count}}. Press the button again later.",
-    "action": {
-      "post_to_loan": "Post to the loan",
-      "needs_human": "A person must decide",
-      "likely_duplicate": "Likely a duplicate",
-      "reject": "Do not post"
-    },
-    "confidence": {
-      "low": "Low confidence",
-      "medium": "Medium confidence",
-      "high": "High confidence"
-    },
-    "source": {
-      "live": "AI",
-      "stub": "Template"
-    },
-    "fallback": {
-      "no_key": "No AI key is set. Template text is shown.",
-      "budget": "The daily AI budget is used. Template text is shown.",
-      "run_cap": "The AI run was too long. Template text is shown.",
-      "provider_failed": "The AI service did not answer. Template text is shown.",
-      "bad_output": "The AI answer could not be used. Template text is shown.",
-      "unverified_text": "Some AI text was removed because it could not be verified.",
-      "language": "AI is not switched on for this language yet. Template text is shown.",
-      "mode_off": "The AI helper is switched off. Template text is shown.",
-      "injection": "The bank text looks like an instruction, so only the fixed rules were used."
-    },
     "tool": {
       "find_clients": "Searched clients by the name in the text",
       "get_loan": "Looked at the loan",
@@ -192,16 +161,69 @@
       "find_similar_payments": "Looked for similar payments",
       "unknown": "Asked for something that does not exist"
     },
+    "verdict": {
+      "ready": "Ready to post",
+      "check": "Check before posting",
+      "human": "A person decides",
+      "blocked": "Guard stopped it"
+    },
+    "working": "The agent is working (up to 20 s): {{sec}} s",
+    "attention": "check this",
+    "ok": "OK",
+    "warn": "Warning",
+    "checksTitle": "Checked by the system",
+    "stepsTitle": "What the agent did",
+    "modelNotes": "Model notes (written by the AI, not verified)",
+    "sourceLine": "Source: {{label}}",
+    "openLoan": "Open loan {{loan}}",
+    "tile": {
+      "open": "Open rows",
+      "openTip": "Bank rows that wait for a person.",
+      "suggested": "With a suggestion",
+      "suggestedTip": "Open rows that the agent has looked at.",
+      "human": "A person decides",
+      "humanTip": "The agent found no safe match.",
+      "blocked": "Guard stops",
+      "blockedTip": "The text looked like an instruction."
+    },
+    "legend": {
+      "title": "How to read this card",
+      "ready": "The rules are sure. Check the preview and press Apply.",
+      "check": "A match was found, but one detail is not certain. Look at the checks first.",
+      "human": "The agent found no safe match. Enter a loan number yourself, or ignore the row.",
+      "blocked": "The payment text looks like an instruction. It was not executed and no AI model saw it.",
+      "sources": "Sources",
+      "sourcesText": "\"Rules only\" means fixed rules wrote the answer. \"Rules + AI model\" means a model helped, and the rules still checked every detail.",
+      "never": "The agent never posts payments. A person presses Apply."
+    },
+    "fallback": {
+      "no_key": "No AI key is set, so only fixed rules were used.",
+      "budget": "Daily AI budget used up.",
+      "run_cap": "The AI reached its step limit for this row.",
+      "provider_failed": "AI service did not answer.",
+      "bad_output": "AI answer was rejected by the checks.",
+      "unverified_text": "AI answer was changed by the checks: a detail that could not be verified was removed.",
+      "language": "AI is not used for this language, so only fixed rules were used.",
+      "mode_off": "AI is switched off, so only fixed rules were used.",
+      "injection": "Text looks like an instruction, so only fixed rules were used."
+    },
     "log": {
-      "title": "AI run log (last 30)",
       "empty": "No runs yet.",
       "time": "Time",
-      "user": "User",
-      "mode": "Mode",
       "tokens": "Tokens",
-      "ms": "Time (ms)",
-      "rule": "Rules said",
-      "result": "Result"
+      "ms": "Time (ms)"
+    },
+    "runs": {
+      "title": "AI runs",
+      "help": "What the agent did, run by run. No prompts and no answers are stored.",
+      "verdict": "Verdict",
+      "source": "Source",
+      "sourceAi": "Rules + AI model",
+      "sourceRules": "Rules only",
+      "source_ai": "Rules + AI model",
+      "source_rules": "Rules only",
+      "tools": "Tools",
+      "reason": "Reason or error"
     }
   },
   "collections": {

@@ -4,6 +4,7 @@ import { RequireAuth, RequireFlag, RequireMenu } from "./auth/guards";
 import { Layout } from "./components/Layout";
 import { NotFoundView } from "./components/ErrorViews";
 import AccountPage from "./pages/AccountPage";
+import AiRunsPage from "./pages/AiRunsPage";
 import AuditPage from "./pages/AuditPage";
 import BackupPage from "./pages/BackupPage";
 import ClientDetailPage from "./pages/ClientDetailPage";
@@ -64,6 +65,9 @@ export default function App() {
           <Route element={<RequireMenu item="import" />}>
             <Route path="payments/import" element={<ImportPage />} />
             <Route path="payments/unmatched" element={<UnmatchedPage />} />
+          </Route>
+          <Route element={<RequireMenu item="airuns" />}>
+            <Route path="ai-runs" element={<AiRunsPage />} />
           </Route>
           <Route element={<RequireMenu item="collections" />}>
             <Route path="collections" element={<CollectionsPage />} />

@@ -10,6 +10,7 @@ import { AuthProvider } from "../auth/AuthContext";
 import { ToastHost } from "../components/Toast";
 import UnmatchedPage from "../pages/UnmatchedPage";
 import { showToast } from "../lib/toast";
+import { cardView, summary } from "./aiFixtures";
 import { me, mockApi, renderWithApp } from "./helpers";
 
 vi.mock("../lib/sleep", () => ({ sleep: () => Promise.resolve() })); // no real pauses in tests
@@ -20,7 +21,7 @@ function suggestion(patch: Partial<AiSuggestion> = {}): AiSuggestion {
   return {
     action: "post_to_loan", loan_id: 101, confidence: "medium", reasons: ["The bank row names loan 101."], risks: ["The amount does not equal an unpaid installment."],
     mode: "stub", fallback_reason: "mode_off", provider: "", model: "", steps: [], rules: { action: "post_to_loan", confidence: "medium" },
-    run_id: 1, created_at: "2026-11-24T10:00:00+05:00", cached: false, ...patch,
+    view: cardView(), run_id: 1, created_at: "2026-11-24T10:00:00+05:00", cached: false, ...patch,
   };
 }
 
@@ -37,8 +38,8 @@ function server(rows: UnmatchedRow[], extra?: (url: string, init?: RequestInit) 
     const special = extra?.(url, init);
     if (special) return special;
     if (url.includes("/auth/me/")) return { body: me(role, ["dashboard", "unmatched"]) };
+    if (url.includes("/ai-summary/")) return { body: summary(rows) };
     if (url.includes("/payments/unmatched/") && (init?.method ?? "GET") === "GET") return { body: { count: rows.length, page: 1, pages: 1, results: rows } };
-    if (url.includes("/ai-runs/")) return { body: [] };
     return { body: {} };
   });
 }
@@ -54,49 +55,6 @@ describe("unmatched page with AI suggestions", () => {
     expect(screen.queryByTestId("ai-panel")).toBeNull();
     expect(screen.getByRole("button", { name: "AI suggest" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Suggest for all (max 5)" })).toBeInTheDocument();
-  });
-
-  it("template suggestion: action, confidence, Template badge, fallback hint, reasons, risks, no tools", async () => {
-    server([row({ suggestion: suggestion() })]);
-    renderWithApp(<UnmatchedPage />);
-    const panel = await screen.findByTestId("ai-panel");
-    expect(within(panel).getByText("Post to the loan")).toBeInTheDocument();
-    expect(within(panel).getByText("Medium confidence")).toBeInTheDocument();
-    expect(within(panel).getByTestId("ai-source")).toHaveTextContent("Template");
-    expect(within(panel).getByTestId("ai-source")).not.toHaveAttribute("title");
-    expect(within(panel).getByTestId("ai-fallback")).toHaveTextContent("The AI helper is switched off. Template text is shown.");
-    expect(within(panel).getByText("Loan #101")).toBeInTheDocument();
-    expect(within(panel).queryByRole("link", { name: "Loan #101" })).toBeNull(); // a collector cannot open loan pages
-    expect(within(panel).getByText("The bank row names loan 101.")).toBeInTheDocument();
-    expect(within(panel).getByText("The amount does not equal an unpaid installment.")).toBeInTheDocument();
-    expect(within(panel).getByText("No tools were used. This text comes from fixed templates.")).toBeInTheDocument();
-    expect(within(panel).getByText("Suggestion only. A human posts the payment.")).toBeInTheDocument();
-  });
-
-  it("AI suggestion: AI badge with provider and model in the tooltip, the tools the agent used", async () => {
-    server([row({ suggestion: suggestion({ mode: "live", fallback_reason: "", provider: "groq", model: "gpt-oss", steps: [{ tool: "find_clients", ms: 12 }, { tool: "get_loan", ms: 4 }] }) })]);
-    renderWithApp(<UnmatchedPage />);
-    const panel = await screen.findByTestId("ai-panel");
-    expect(within(panel).getByTestId("ai-source")).toHaveTextContent("AI");
-    expect(within(panel).getByTestId("ai-source")).toHaveAttribute("title", "groq · gpt-oss");
-    expect(within(panel).queryByTestId("ai-fallback")).toBeNull();
-    expect(within(panel).getByText(/Searched clients by the name in the text/)).toBeInTheDocument(); // words, not the name of the tool
-    expect(within(panel).queryByText("find_clients")).toBeNull();
-    expect(within(panel).getByText(/12 ms/)).toBeInTheDocument();
-  });
-
-  it("AI answer with no tools: says the model answered without tools, not that templates were used", async () => {
-    server([row({ suggestion: suggestion({ mode: "live", fallback_reason: "", provider: "groq", model: "gpt-oss", steps: [] }) })]);
-    renderWithApp(<UnmatchedPage />);
-    const panel = await screen.findByTestId("ai-panel");
-    expect(within(panel).getByText("The model answered without tools: the text has no client name or loan number.")).toBeInTheDocument();
-    expect(within(panel).queryByText(/fixed templates/)).toBeNull();
-  });
-
-  it("shows a hint when some AI text was removed", async () => {
-    server([row({ suggestion: suggestion({ mode: "live", fallback_reason: "unverified_text" }) })]);
-    renderWithApp(<UnmatchedPage />);
-    expect(await screen.findByTestId("ai-fallback")).toHaveTextContent("Some AI text was removed because it could not be verified.");
   });
 
   it("Apply posts the proposed loan with the normal resolve action", async () => {
@@ -115,21 +73,6 @@ describe("unmatched page with AI suggestions", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Ignore" }));
     expect(screen.queryByTestId("ai-panel")).toBeNull();
     expect(calls.some((c) => c.init?.method === "POST")).toBe(false);
-  });
-
-  it.each(["needs_human", "likely_duplicate", "reject"] as const)("%s has no Apply button", async (action) => {
-    server([row({ suggestion: suggestion({ action, loan_id: action === "needs_human" ? null : 101 }) })]);
-    renderWithApp(<UnmatchedPage />);
-    await screen.findByTestId("ai-panel");
-    expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Ignore" })).toBeInTheDocument();
-  });
-
-  it("says that no loan is proposed", async () => {
-    server([row({ suggestion: suggestion({ action: "needs_human", loan_id: null, reasons: [] }) })]);
-    renderWithApp(<UnmatchedPage />);
-    expect(await screen.findByText("No loan proposed")).toBeInTheDocument();
-    expect(screen.getByText("A person must decide")).toBeInTheDocument();
   });
 
   it("the button asks for a suggestion, and asks again with force when one exists", async () => {
@@ -235,8 +178,8 @@ describe("unmatched page with AI suggestions", () => {
   it("the spinner of one row goes away after a network error", async () => {
     mockApi((url, init) => {
       if (url.includes("/auth/me/")) return { body: me("collector", ["dashboard", "unmatched"]) };
+      if (url.includes("/ai-summary/")) return { body: summary([]) };
       if (url.includes("/payments/unmatched/") && (init?.method ?? "GET") === "GET") return { body: { count: 1, page: 1, pages: 1, results: [row()] } };
-      if (url.includes("/ai-runs/")) return { body: [] };
       if (post(url, init)) throw new TypeError("offline");
       return { body: {} };
     });
@@ -244,24 +187,20 @@ describe("unmatched page with AI suggestions", () => {
     await userEvent.click(await screen.findByRole("button", { name: "AI suggest" }));
     expect(await screen.findByRole("button", { name: "AI suggest" })).toBeEnabled();
   });
-
-  it("only the admin gets the run log", async () => {
-    server([row()]);
-    const collector = renderWithApp(<UnmatchedPage />);
-    await screen.findByTestId("ai-note");
-    expect(screen.queryByText("AI run log (last 30)")).toBeNull();
-    collector.unmount();
-    server([row()], undefined, "admin");
-    renderWithApp(<UnmatchedPage />);
-    expect(await screen.findByText("AI run log (last 30)")).toBeInTheDocument();
-  });
 });
 
 describe("loan link in the AI panel", () => {
+  it("a collector sees no link", async () => {
+    server([row({ suggestion: suggestion() })]);
+    renderWithApp(<UnmatchedPage />);
+    const panel = await screen.findByTestId("ai-panel");
+    expect(within(panel).queryByRole("link")).toBeNull(); // a collector cannot open loan pages (403)
+  });
+
   it("an admin can open the loan page", async () => {
     server([row({ suggestion: suggestion() })], undefined, "admin");
     renderWithApp(<UnmatchedPage />);
     const panel = await screen.findByTestId("ai-panel");
-    expect(within(panel).getByRole("link", { name: "Loan #101" })).toHaveAttribute("href", "/loans/101");
+    expect(within(panel).getByRole("link", { name: "Open loan 101" })).toHaveAttribute("href", "/loans/101");
   });
 });
