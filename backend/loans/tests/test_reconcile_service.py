@@ -4,6 +4,8 @@ from datetime import timedelta
 from decimal import Decimal
 from unittest import mock
 
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, Throttled
 
@@ -295,11 +297,13 @@ class ServiceTests(ReconcileBase):
             service.suggest(self.collector, row.pk, "en")
         self.assertEqual(AiReconcileRun.objects.count(), 15)
 
-    def test_latest_results_come_in_one_query(self):
+    def test_latest_results_ask_the_run_table_once(self):
         other = make_row()
         self.suggest(None)
         service.suggest(self.collector, other.pk, "en")
-        with self.assertNumQueries(1):
+        with CaptureQueriesContext(connection) as queries:  # the card adds a few read-only lookups per row, but the runs come in one query
             found = service.latest_results([self.row.pk, other.pk])
+        self.assertEqual(sum("FROM \"ai_reconcile_runs\"" in q["sql"] for q in queries), 1)
+        self.assertLessEqual(len(queries), 20)
         self.assertEqual(set(found), {self.row.pk, other.pk})
         self.assertTrue(found[self.row.pk]["cached"])

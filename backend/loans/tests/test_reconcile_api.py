@@ -36,7 +36,7 @@ class AiApiTests(ReconcileBase):
         data = response.json()["suggestion"]
         self.assertEqual((data["action"], data["loan_id"], data["mode"], data["fallback_reason"]), ("post_to_loan", self.l_aig.pk, "stub", "mode_off"))
         self.assertEqual(set(data), {"action", "loan_id", "confidence", "reasons", "risks", "mode", "fallback_reason", "provider",
-                                     "model", "steps", "rules", "run_id", "created_at", "cached", "codes"})  # codes: for the template text
+                                     "model", "steps", "rules", "run_id", "created_at", "cached", "codes", "view"})  # codes: for the template text
         self.assertEqual(AiReconcileRun.objects.count(), 1)
 
     def test_get_returns_the_last_saved_result_and_never_asks_a_model(self):
@@ -153,16 +153,18 @@ class AiApiTests(ReconcileBase):
     def test_the_run_log_is_for_the_admin_only_and_has_no_result_text(self):
         self.as_user("collector").post(self.url, {}, format="json")
         self.assert_error(self.as_user("collector").get("/api/ai-runs/"), 403)
-        rows = self.as_user("admin").get("/api/ai-runs/").json()
-        self.assertEqual(len(rows), 1)
+        page = self.as_user("admin").get("/api/ai-runs/").json()
+        rows = page["results"]
+        self.assertEqual((len(rows), page["count"]), (1, 1))
         self.assertNotIn("result", rows[0])
         self.assertEqual((rows[0]["bank_ref"], rows[0]["user"], rows[0]["mode"], rows[0]["tokens"]), (self.row.bank_ref, "collector", "stub", 0))
 
-    def test_the_run_log_shows_the_last_30(self):
+    def test_the_run_log_is_paged(self):
         for i in range(32):
             AiReconcileRun.objects.create(unmatched=self.row, language="en", input_hash=str(i), mode="stub", rule_action="a",
                                           rule_confidence="low", action="needs_human", confidence="low")
-        self.assertEqual(len(self.as_user("admin").get("/api/ai-runs/").json()), 30)
+        page = self.as_user("admin").get("/api/ai-runs/").json()
+        self.assertEqual((len(page["results"]), page["count"], page["pages"]), (15, 32, 3))  # pages of 15, newest first
 
 
 class ImportDescriptionTests(ReconcileBase):

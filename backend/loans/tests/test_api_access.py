@@ -44,6 +44,7 @@ MATRIX = [
     ("GET", "payments/unmatched/<int:pk>/ai-suggest/", "payments/unmatched/999999/ai-suggest/", BANK),
     ("POST", "payments/unmatched/<int:pk>/ai-suggest/", "payments/unmatched/999999/ai-suggest/", BANK),
     ("POST", "payments/unmatched/ai-suggest-batch/", "payments/unmatched/ai-suggest-batch/", BANK),
+    ("GET", "payments/unmatched/ai-summary/", "payments/unmatched/ai-summary/", BANK),
     ("GET", "ai-runs/", "ai-runs/", ADMIN),
     ("GET", "collections/", "collections/", STAFF | {"collector"}),
     ("GET", "collections/export.csv", "collections/export.csv", STAFF | {"collector"}),
