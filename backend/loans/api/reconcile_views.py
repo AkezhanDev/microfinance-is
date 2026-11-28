@@ -10,7 +10,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from ..models import AiReconcileRun, Role, UnmatchedPayment
-from ..reconcile import config, service
+from ..reconcile import config, service, summary
+from .helpers import paginate, text_param
 from .permissions import BANK_ROLES
 
 
@@ -30,7 +31,7 @@ class AiSuggestView(APIView):
         """The last saved suggestion. This call never asks a model."""
         row = get_object_or_404(UnmatchedPayment, pk=pk)
         run = service.latest(row)
-        return Response({"suggestion": service.payload(run, cached=True, language=language_of(request)) if run else None})
+        return Response({"suggestion": service.payload(run, cached=True, language=language_of(request), show_names=service.names_allowed(request.user)) if run else None})
 
     @extend_schema(request=SuggestSerializer, responses={200: dict})
     def post(self, request, pk):
@@ -71,19 +72,23 @@ class AiSuggestBatchView(APIView):
         return Response({"suggestions": results, "stopped": stopped})
 
 
+class AiSummaryView(APIView):
+    """Numbers for the tiles above the Unmatched list: open rows, verdicts, sources, the last 24 hours."""
+
+    roles = BANK_ROLES
+
+    @extend_schema(responses={200: dict})
+    def get(self, request):
+        return Response(summary.summary())
+
+
 class AiRunsView(APIView):
-    """The log of the last 30 runs, for the admin. The long result is not included."""
+    """The log of the runs, newest first, for the admin: pages of 15, filters `verdict` and `source`. No prompts, no answers."""
 
     roles = (Role.ADMIN,)
 
     @extend_schema(responses={200: dict})
     def get(self, request):
-        runs = AiReconcileRun.objects.select_related("created_by", "unmatched")[:30]
-        return Response([{
-            "run_id": r.pk, "unmatched_id": r.unmatched_id, "bank_ref": r.unmatched.bank_ref,
-            "created_at": r.created_at.isoformat(), "user": r.created_by.username if r.created_by else None,
-            "language": r.language, "mode": r.mode, "fallback_reason": r.fallback_reason, "provider": r.provider,
-            "model": r.model, "tokens": r.prompt_tokens + r.completion_tokens, "latency_ms": r.latency_ms,
-            "rule_action": r.rule_action, "rule_confidence": r.rule_confidence, "action": r.action,
-            "loan_id": r.loan_id, "confidence": r.confidence, "steps": r.steps, "error": r.error,
-        } for r in runs])
+        runs = AiReconcileRun.objects.select_related("created_by", "unmatched").order_by("-created_at", "-run_id")
+        runs = summary.filter_runs(runs, text_param(request, "verdict"), text_param(request, "source"))
+        return Response(paginate(request, runs, lambda rows: [summary.run_row(r) for r in rows]))

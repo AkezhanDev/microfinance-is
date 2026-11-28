@@ -42,6 +42,7 @@ urlpatterns = [
     path("payments/unmatched/<int:pk>/resolve/", p.UnmatchedResolveView.as_view()),
     path("payments/unmatched/<int:pk>/dismiss/", p.UnmatchedDismissView.as_view()),
     path("payments/unmatched/<int:pk>/ai-suggest/", rc.AiSuggestView.as_view()),
+    path("payments/unmatched/ai-summary/", rc.AiSummaryView.as_view()),
     path("payments/unmatched/ai-suggest-batch/", rc.AiSuggestBatchView.as_view()),
     path("ai-runs/", rc.AiRunsView.as_view()),
     path("collections/", r.CollectionsView.as_view()),
