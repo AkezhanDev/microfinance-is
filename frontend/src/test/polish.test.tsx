@@ -13,6 +13,7 @@ import { titleKey } from "../lib/pageTitle";
 import { clearSessionExpired, markSessionExpired } from "../lib/session";
 import { ClientDashboard } from "../pages/ClientDashboard";
 import LoginPage from "../pages/LoginPage";
+import BackupPage from "../pages/BackupPage";
 import MockBankPage from "../pages/MockBankPage";
 import { mockApi, renderWithApp } from "./helpers";
 
@@ -190,5 +191,17 @@ describe("receipt", () => {
     renderWithApp(<Routes><Route path="/mock-bank/:code" element={<MockBankPage />} /></Routes>, "/mock-bank/MB-ABCDEFGHIJKL");
     expect(await screen.findByText(/Next step: open the loan page/)).toBeInTheDocument();
     expect(screen.queryByTestId("receipt")).toBeNull();
+  });
+});
+
+describe("backup page", () => {
+  it("says when the last backup was downloaded, or that there is none", async () => {
+    mockApi(() => ({ body: { audit_rows: [], last_backup: { id: 1, created_at: "2026-11-29T21:05:00+05:00", user: "admin", action: "backup.download", object_type: "", object_id: "", detail: "x" } } }));
+    const first = renderWithApp(<BackupPage />);
+    expect(await screen.findByText("Last backup: 29.11.2026 21:05, by admin.")).toBeInTheDocument();
+    first.unmount();
+    mockApi(() => ({ body: { audit_rows: [], last_backup: null } }));
+    renderWithApp(<BackupPage />);
+    expect(await screen.findByText("No backup has been downloaded yet. Download one now.")).toBeInTheDocument();
   });
 });

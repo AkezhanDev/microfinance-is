@@ -7,6 +7,7 @@ import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { PageHeader } from "../components/PageHeader";
 import { QueryBoundary } from "../components/States";
+import { formatDateTime } from "../lib/format";
 import { showToast } from "../lib/toast";
 import { AuditTable } from "./AuditTable";
 
@@ -30,6 +31,11 @@ export default function BackupPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card title={t("backup.download")}>
           <p className="mb-3 text-sm text-slate-600">{t("backup.downloadHelp")}</p>
+          <p className="mb-3 text-sm font-medium text-slate-800" data-testid="last-backup">
+            <QueryBoundary query={info}>
+              {(d) => <>{d.last_backup ? t("backup.lastBackup", { when: formatDateTime(d.last_backup.created_at), who: d.last_backup.user ?? "-" }) : t("backup.noBackup")}</>}
+            </QueryBoundary>
+          </p>
           <Button loading={download.isPending} icon={<Download className="size-4" aria-hidden="true" />} onClick={() => void run()}>{t("backup.button")}</Button>
         </Card>
         <Card title={t("backup.restore")}>

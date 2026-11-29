@@ -59,7 +59,7 @@ export function useReports() {
   return useQuery({ queryKey: ["reports"], queryFn: () => api.get<T.Reports>("/reports/") });
 }
 export function useBackupInfo() {
-  return useQuery({ queryKey: ["backup"], queryFn: () => api.get<{ audit_rows: T.AuditRow[] }>("/backup/") });
+  return useQuery({ queryKey: ["backup"], queryFn: () => api.get<{ audit_rows: T.AuditRow[]; last_backup: T.AuditRow | null }>("/backup/") });
 }
 export function useAudit(params: Params) {
   return useQuery({ queryKey: ["audit", params], queryFn: () => api.get<T.Page<T.AuditRow>>("/audit/" + qs(params)) });

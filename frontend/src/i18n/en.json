@@ -261,6 +261,8 @@
     "officer": "Officer", "loans": "Loans", "amount": "Amount (KZT)", "overdue": "Overdue amount (KZT)"
   },
   "backup": {
+    "lastBackup": "Last backup: {{when}}, by {{who}}.",
+    "noBackup": "No backup has been downloaded yet. Download one now.",
     "title": "Offline data backup", "download": "Download a backup",
     "downloadHelp": "One JSON file with users, clients, loans, decisions, installments, payments and the audit log. Keep it on a safe disk.",
     "button": "Download JSON backup", "done": "Backup file was downloaded.", "restore": "Restore",
