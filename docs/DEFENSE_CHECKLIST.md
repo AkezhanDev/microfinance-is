@@ -13,3 +13,19 @@ Filled only from what was checked in the code and in the tests of this repo. "No
 | The AI agent | Unmatched page: card with verdict, preview, checks, steps, source; tiles; admin page "AI runs" | Ayaulym: demo and report. Abdik: improvements | `docs/DEMO_SCRIPT.md`, `docs/AI_RECONCILIATION.md`. Run `python manage.py reconcile_eval` (34 rows, rules only). Tests: `test_reconcile_*.py`, Vitest `aiClarity.test.tsx`, e2e `15`, `16-agent-clarity` |
 | Live AI with a real model | Same page, with `AI_RECONCILE_MODE=live` and a key | Ayaulym | **Not verified.** No key on the build computer. Run `python manage.py reconcile_eval --live --runs 3` and fill the table in `docs/TEST_REPORT.md` |
 | GitHub Actions | `.github/workflows/ci.yml` | Ayaulym | **Not verified.** Look at the Actions tab by hand (see `docs/TEST_REPORT.md`) |
+
+## Evidence of the last full run (29.11.2026, local Docker stack, demo data)
+
+| Line | Evidence | Verified? |
+|---|---|---|
+| 6+ functions | e2e 54 passed (files 01 to 17): application, approval with 2 approvals, disbursement, import, unmatched, restructuring, early payoff, late clients, reports, portal | Yes, local stack |
+| 2+ languages | Walk-through of 6 roles x every page x en, ru, kk: 828 page loads, 0 raw keys, `html lang` follows the language. Vitest `i18nParity` | Yes. Kazakh not read by a native speaker |
+| Search over 2-3 entities | e2e 07 (client, loan, payment) | Yes |
+| Admin CRUD and roles | e2e 06, role matrix test, forms script (odd values: 0 server errors) | Yes |
+| Offline backup | e2e 06; the page now shows the time of the last backup (checked live: "No backup downloaded yet" then "Last backup: ... by admin") | Yes. Restore on a real server was not repeated |
+| The agent | golden set 34 of 34, e2e 15 and 16, `docs/DEMO_SCRIPT.md` | Yes (rules only) |
+| Sleeping server | Paused API container: bar after 3.1 s, the page loaded by itself, no raw error. e2e 17c | Local only. **Not verified on the real Render instance** |
+| Live AI | - | **Not verified** (no key) |
+| GitHub Actions | - | **Not verified** (look at the Actions tab after the push) |
+| Phone, Safari, Firefox, screen reader | Chromium at 390 px only | **Not verified** |
+| Production site | - | **Not verified** until the push. First pages to open: see the report of Prompt 8 |
