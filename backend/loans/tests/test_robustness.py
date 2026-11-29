@@ -172,3 +172,13 @@ class QueryCountTests(ApiBase):
         for user, url in urls:
             with self.subTest(url):
                 self.assertLessEqual(self.queries(user, url), before[url], f"{url} asks the database more often with more rows")
+
+
+class BackupInfoTests(ApiBase):
+    def test_the_backup_page_knows_the_time_of_the_last_download(self):
+        admin = self.as_user("admin")
+        self.assertIsNone(admin.get("/api/backup/").json()["last_backup"])
+        self.assertEqual(admin.post("/api/backup/download/").status_code, 200)
+        last = admin.get("/api/backup/").json()["last_backup"]
+        self.assertEqual((last["action"], last["user"]), ("backup.download", "admin"))
+        self.assertTrue(last["created_at"])
