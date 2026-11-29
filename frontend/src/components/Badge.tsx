@@ -1,3 +1,4 @@
+import { AlertTriangle, Check, X, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "../lib/cn";
@@ -13,10 +14,10 @@ const tones: Record<Tone, string> = {
 };
 
 /** Colour AND text, so the meaning never depends on colour only. */
-export function Badge({ tone = "slate", children }: { tone?: Tone; children: string }) {
+export function Badge({ tone = "slate", icon: Icon, children }: { tone?: Tone; icon?: LucideIcon; children: string }) {
   return (
     <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset whitespace-nowrap", tones[tone])}>
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+      {Icon ? <Icon aria-hidden="true" className="size-3.5 shrink-0" /> : <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />}
       {children}
     </span>
   );
@@ -28,9 +29,12 @@ const statusTone: Record<string, Tone> = {
   open: "amber", resolved: "green", dismissed: "slate",
 };
 
+// Problems get a warning icon, finished things a check mark: the meaning is never colour alone.
+const statusIcon: Record<string, LucideIcon> = { late: AlertTriangle, rejected: X, paid: Check, closed: Check, resolved: Check };
+
 export function StatusBadge({ status }: { status: string }) {
   const { t } = useTranslation();
-  return <Badge tone={statusTone[status] ?? "slate"}>{t(`status.${status}`, status)}</Badge>;
+  return <Badge tone={statusTone[status] ?? "slate"} icon={statusIcon[status]}>{t(`status.${status}`, status)}</Badge>;
 }
 
 export function BandBadge({ band }: { band: "low" | "medium" | "high" }) {

@@ -52,7 +52,7 @@
   },
   "status": {
     "applied": "Applied", "approved": "Approved", "rejected": "Rejected", "disbursed": "Disbursed",
-    "closed": "Closed", "pending": "Pending", "paid": "Paid", "late": "Late", "restructured": "Restructured",
+    "closed": "Closed", "pending": "Pending", "paid": "Paid", "late": "Overdue", "restructured": "Restructured",
     "open": "Open", "resolved": "Resolved", "dismissed": "Dismissed"
   },
   "role": {

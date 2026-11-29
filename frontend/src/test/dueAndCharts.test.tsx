@@ -159,7 +159,7 @@ describe("schedule chart", () => {
 
   it("every bar has a full text for a screen reader", () => {
     render(<ScheduleChart installments={rows} />);
-    expect(screen.getByRole("img", { name: "Payment 2: 21.10.2026, Principal 80 000.00, Interest 20 000.00, Late" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Payment 2: 21.10.2026, Principal 80 000.00, Interest 20 000.00, Overdue" })).toBeInTheDocument();
   });
 
   it("the chart is one Tab stop and the arrow keys move between the bars", async () => {
