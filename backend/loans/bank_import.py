@@ -57,6 +57,8 @@ def parse_amount(raw):
     else:
         text = text.replace(",", ".")
     text = text.replace(" ", "")
+    if not text.isascii():  # Arabic-Indic digits, full-width digits and other look-alikes are not accepted as money
+        raise ValueError(gettext_noop("Amount is not a valid number"))
     try:
         value = Decimal(text)
     except InvalidOperation:
