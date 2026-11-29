@@ -1,5 +1,7 @@
 // The only place that talks to the server: fetch + session cookie + CSRF header + language header.
 import i18n from "../i18n";
+import { setOffline, trackRequest } from "../lib/connection";
+import { sleep } from "../lib/sleep";
 
 export interface FieldErrors {
   [field: string]: string;
@@ -34,6 +36,23 @@ async function csrfToken(): Promise<string> {
   return cookie("csrftoken") ?? data.csrfToken;
 }
 
+/** How long a GET keeps trying while the server wakes up (Render free needs up to a minute). Tests set it to 0. */
+export const wakeUp = { maxWaitMs: 75_000, delaysMs: [1500, 2500, 4000, 6000] };
+
+/** A proxy answers 502, 503 or 504 while the API sleeps. These answers come before the API code ran. */
+const WAKING_STATUS = new Set([502, 503, 504]);
+
+async function attempt(method: string, path: string, headers: Record<string, string>, payload: BodyInit | undefined): Promise<Response> {
+  const done = trackRequest();
+  try {
+    const response = await fetch("/api" + path, { method, headers, body: payload, credentials: "same-origin" });
+    setOffline(false);
+    return response;
+  } finally {
+    done();
+  }
+}
+
 async function request(method: string, path: string, body?: unknown): Promise<Response> {
   const headers: Record<string, string> = {
     Accept: "application/json",
@@ -47,10 +66,27 @@ async function request(method: string, path: string, body?: unknown): Promise<Re
     payload = JSON.stringify(body);
   }
   if (method !== "GET") headers["X-CSRFToken"] = await csrfToken();
-  try {
-    return await fetch("/api" + path, { method, headers, body: payload, credentials: "same-origin" });
-  } catch {
-    throw new ApiError(0, i18n.t("error.network"), "network");
+  // Only a GET is repeated by itself: it cannot change data. A POST that failed is shown to the person.
+  const started = Date.now();
+  for (let tries = 0; ; tries += 1) {
+    const wait = wakeUp.delaysMs[Math.min(tries, wakeUp.delaysMs.length - 1)] ?? 0;
+    const canRetry = method === "GET" && Date.now() - started + wait < wakeUp.maxWaitMs;
+    try {
+      const response = await attempt(method, path, headers, payload);
+      if (WAKING_STATUS.has(response.status) && canRetry) {
+        await sleep(wait);
+        continue;
+      }
+      return response;
+    } catch {
+      const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+      if (offline) setOffline(true); // no waiting: the page retries when the browser is online again
+      if (canRetry && !offline) {
+        await sleep(wait);
+        continue;
+      }
+      throw new ApiError(0, i18n.t("error.network"), "network");
+    }
   }
 }
 
@@ -61,7 +97,9 @@ async function toError(response: Response): Promise<ApiError> {
     const data = await response.json();
     return new ApiError(response.status, String(data.detail ?? ""), String(data.code ?? "error"), data.fields ?? {}, retryAfter);
   } catch {
-    return new ApiError(response.status, i18n.t("error.generic"), "error", {}, retryAfter);
+    // No JSON: a proxy page (the server is starting or down) or a crash. Plain words, never the raw text.
+    const key = WAKING_STATUS.has(response.status) ? "error.unavailable" : response.status >= 500 ? "error.serverProblem" : "error.generic";
+    return new ApiError(response.status, i18n.t(key), "error", {}, retryAfter);
   }
 }
 
