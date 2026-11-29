@@ -1,6 +1,6 @@
 # Test report
 
-Date: 29 November 2026 (run 00:37 to 01:10, Almaty). Branch `main`, local commits, not pushed. Every number below was produced by a command in this section.
+Date: 29 November 2026 (Prompt 7 run 00:37 to 01:10, Prompt 8 run 22:00 to 23:30, Almaty). Branch `main`, local commits, not pushed. Every number below was produced by a command in this section.
 
 ## Scope
 
@@ -21,14 +21,19 @@ Not covered: real AI providers (no key on the test computer), Safari and Firefox
 
 ## Results by layer
 
-| Layer | Before this work | Now | Time | Notes |
-|---|---|---|---|---|
-| Backend (Django tests) | 623 OK | **657 OK** (also with `CI=true`) | 31 s | +34: card, summary, run log, golden, eval command, translations |
-| Frontend (Vitest) | 106 OK | **116 OK** in 13 files | 1.1 s | lint, typecheck and build clean |
-| End-to-end (Playwright) | not run in the last two tasks | **51 passed, 1 skipped** in 5.1 min | 5.1 min | the skipped one writes screenshots only with `E2E_SHOTS=1`. Run against a local Docker stack, project `mfp7`, port 8003 |
-| Golden set (rules only) | - | **34 of 34 pass** | 0.6 s | see the table below |
+| Layer | Before Prompt 7 | After Prompt 7 | After Prompt 8 (final polish) | Time now | Notes |
+|---|---|---|---|---|---|
+| Backend (Django tests) | 623 OK | 657 OK | **670 OK** (also with `CI=true`) | 26 s | +13: odd CSV files and values, double Apply and double approval, query counts of the main lists, last backup |
+| Frontend (Vitest) | 106 OK | 116 OK | **134 OK** in 14 files | 1.8 s | lint, typecheck and build clean. +18: waking-up bar, retries, 500 page, offline, session ended, titles, borrower summary, receipt, backup time |
+| End-to-end (Playwright) | not run | 51 passed, 1 skipped | **54 passed, 1 skipped** | 5.5 min | +3 (17a titles and summary, 17b session ended, 17c slow server). The skipped one writes screenshots only with `E2E_SHOTS=1`. Local Docker stack, project `mfp8`, port 8004 |
+| Golden set (rules only) | - | 34 of 34 pass | 34 of 34 pass (inside the backend run) | 0.6 s | see the table below |
+| Walk-through harness (`docs/QA_FINDINGS.md`) | - | - | **828 page loads**, 0 console errors, 0 API errors, 0 overflow, 0 axe violations | about 12 min | 6 roles x pages x 3 languages x 2 themes x 2 widths. Lives outside the repo |
 
-Other checks: `makemigrations --check --dry-run`: no changes (this work adds no migration). `check --deploy` with a production-like environment: 2 warnings (HSTS include-subdomains and preload; 3 more are silenced on purpose in the settings).
+Findings of Prompt 8 (details in `docs/QA_FINDINGS.md`): P0 found 1, fixed 1. P1 found 13, fixed 11, open 2 (not verified: parallel approval, the real Render cold start). P2 found 8, fixed 2, open 6.
+
+Size of the build (`vite build`): JS 576.94 kB (169.56 kB gzip) before, **577.82 kB (169.89 kB gzip)** after. CSS 37.58 kB (8.14 kB gzip). One JS file, no heavy library (the charts are plain SVG). Lazy loading was tried and left out (`docs/KNOWN_ISSUES.md`, K11).
+
+Other checks: `makemigrations --check --dry-run`: no changes (Prompt 8 adds no migration). `check --deploy` with a production-like environment: 2 warnings (HSTS include-subdomains and preload; 3 more are silenced on purpose in the settings).
 
 ## Coverage (line and branch, `coverage` 7 with `--branch`)
 
