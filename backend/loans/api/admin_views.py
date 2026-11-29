@@ -28,7 +28,9 @@ class BackupInfoView(APIView):
     @extend_schema(responses={200: dict})
     def get(self, request):
         rows = AuditLog.objects.select_related("user")[:15]
-        return Response({"audit_rows": [present.audit_row(a) for a in rows]})
+        last = AuditLog.objects.filter(action="backup.download").select_related("user").first()  # newest first (model ordering)
+        return Response({"audit_rows": [present.audit_row(a) for a in rows],
+                         "last_backup": present.audit_row(last) if last else None})
 
 
 class BackupDownloadView(APIView):
