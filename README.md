@@ -210,12 +210,19 @@ docker compose down -v                                              # stop and d
 ### Tests
 
 ```bash
-docker compose exec backend python manage.py test     # 657 backend tests (services, database rules, API, roles, languages, deploy settings, trust ladder, demo bank, passwords, loan states, AI suggestions)
-cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 116 frontend tests
-cd e2e && npm ci && npx playwright install chromium && npx playwright test   # 52 end-to-end tests (17 files: roles, loans, import, early repayment, themes, mobile width, account, approval to payment, AI suggestions and the agent card, charts)
+docker compose exec backend python manage.py test     # 670 backend tests (services, database rules, API, roles, languages, deploy settings, trust ladder, demo bank, passwords, loan states, AI suggestions)
+cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 134 frontend tests
+cd e2e && npm ci && npx playwright install chromium && npx playwright test   # 55 end-to-end tests (18 files: roles, loans, import, early repayment, themes, mobile width, account, approval to payment, AI suggestions and the agent card, charts, slow server and session ended)
 ```
 
 The e2e tests need the site running on http://localhost:8000. They reset the demo data first.
+The golden set of the AI agent runs inside the backend tests (`python manage.py reconcile_eval` prints its table).
+
+### Guides and reports
+- `docs/USER_GUIDE.md`: the main tasks of each role, with screenshots.
+- `docs/UI_GLOSSARY.md`: one word for one thing in English, Russian and Kazakh.
+- `docs/QA_FINDINGS.md`: what the walk-through of every role and page found, before and after.
+- `docs/TEST_REPORT.md`, `docs/KNOWN_ISSUES.md`, `docs/DEFENSE_CHECKLIST.md`.
 
 ### Develop the frontend
 
@@ -307,6 +314,7 @@ raise it by one. If a person can get around the IP limit by changing the header,
 ### Keep it awake
 
 A free Render web service sleeps after 15 minutes without traffic. The first visit then takes about one minute.
+The page shows a bar "The server is waking up. This can take up to a minute." after 3 seconds and loads by itself when the server answers.
 So the API asks its own `/healthz` address every 10 minutes (`KEEPALIVE_URL`). `/healthz` does not use the
 database, so Neon can sleep too. As a second safety, use a free monitor (for example UptimeRobot) that opens
 `https://mf55-api.onrender.com/healthz` every 5 minutes. Open the site once before the defense to check it.
