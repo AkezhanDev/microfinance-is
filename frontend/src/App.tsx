@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { RequireAuth, RequireFlag, RequireMenu } from "./auth/guards";
 import { Layout } from "./components/Layout";
 import { NotFoundView } from "./components/ErrorViews";
+import { usePageTitle } from "./lib/pageTitle";
 import AccountPage from "./pages/AccountPage";
 import AiRunsPage from "./pages/AiRunsPage";
 import AuditPage from "./pages/AuditPage";
@@ -27,6 +28,7 @@ import UnmatchedPage from "./pages/UnmatchedPage";
 import UsersPage from "./pages/UsersPage";
 
 export default function App() {
+  usePageTitle();
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />

@@ -17,6 +17,20 @@ export function formatMoney2(value: string | number | null | undefined): string 
   return `${negative ? "-" : ""}${group(whole.toString())}.${String(cents).padStart(2, "0")}`;
 }
 
+/** Adds money texts without float math: ["10.50", "0.25", null] -> "10.75". */
+export function sumMoney(values: Array<string | number | null | undefined>): string {
+  let cents = 0n;
+  for (const value of values) {
+    const parsed = parseMoney(value);
+    if (!parsed) continue;
+    const part = parsed.whole * 100n + BigInt(parsed.cents);
+    cents += parsed.negative ? -part : part;
+  }
+  const negative = cents < 0n;
+  const abs = negative ? -cents : cents;
+  return `${negative ? "-" : ""}${abs / 100n}.${String(abs % 100n).padStart(2, "0")}`;
+}
+
 function parseMoney(value: string | number | null | undefined) {
   if (value === null || value === undefined || value === "") return null;
   const text = String(value).trim();

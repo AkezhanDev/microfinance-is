@@ -14,12 +14,31 @@
     "status": "Status", "seeAll": "See all", "back": "Back", "comment": "Comment", "reason": "Reason",
     "note": "Note", "time": "Time", "user": "User", "details": "Details", "name": "Name", "loans": "Loans"
   },
+  "connection": {
+    "waking": "The server is waking up. This can take up to a minute.",
+    "offline": "You are offline. We will try again when the connection is back."
+  },
+  "pageTitle": {
+    "login": "Log in",
+    "loan": "Loan",
+    "loanNew": "New loan application",
+    "client": "Client",
+    "clientNew": "New client",
+    "clientEdit": "Edit client",
+    "mockBank": "Demo bank",
+    "notFound": "Page not found"
+  },
   "error": {
+    "serverTitle": "Something broke on our side",
+    "serverText": "The page could not be shown. Your data is safe. Try again, or go back to the dashboard.",
+    "unavailable": "The server is not ready yet. Please try again in a minute.",
+    "serverProblem": "The server had a problem. Please try again.",
+    "sessionExpired": "Your session expired. Log in again to continue.",
     "network": "The server cannot be reached. Check your connection and try again.",
     "generic": "Something went wrong. Please try again.",
     "loadFailed": "The data could not be loaded.",
     "notFoundTitle": "Page not found", "notFoundText": "This page does not exist.",
-    "forbiddenTitle": "403", "forbiddenText": "Your role has no access to this page.",
+    "forbiddenTitle": "No access", "forbiddenText": "Your role has no access to this page.",
     "toDashboard": "Back to the dashboard", "session": "Your session has ended. Please log in again."
   },
   "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
@@ -357,6 +376,16 @@
     "overLimit": "The amount is above the advisory limit of {{limit}} KZT. You can still send the application."
   },
   "portal": {
+    "summaryTitle": "Your loans at a glance",
+    "owedTitle": "How much I owe now",
+    "owedHelp": "Balance of your active loans",
+    "nextTitle": "My next payment",
+    "nextNone": "Nothing to pay now.",
+    "lateTitle": "Am I late?",
+    "lateNo": "No. You are on time.",
+    "lateYes": "Yes. Overdue: {{amount}} KZT. Please pay as soon as you can.",
+    "payWhat": "What happens next: you go to the demo bank, check the amount and confirm. The payment is made only after you confirm.",
+    "quoteNote": "This is a quote, not a payment. Nothing is paid until you confirm in the demo bank.",
     "nextPayment": "Next payment",
     "nextPaymentLine": "#{{number}} · due {{date}}",
     "nothingToPay": "Nothing to pay.",
@@ -414,6 +443,12 @@
     }
   },
   "bank": {
+    "receiptTitle": "Receipt",
+    "receiptRef": "Bank reference",
+    "receiptDate": "Date and time",
+    "receiptAmount": "Amount paid",
+    "receiptBalance": "Loan balance now",
+    "failNext": "Nothing was paid. Next step: open the loan page and start the payment again.",
     "title": "Demo bank",
     "demo": "DEMO",
     "notice": "This screen plays a bank for the demo. No real money moves.",

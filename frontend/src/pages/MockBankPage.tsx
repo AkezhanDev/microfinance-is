@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
-import { useCancelIntent, useConfirmIntent, useMockBank } from "../api/hooks";
+import { useCancelIntent, useConfirmIntent, useLoan, useMockBank } from "../api/hooks";
 import type { IntentResult, PaymentIntent } from "../api/types";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
@@ -12,6 +12,24 @@ import { QueryBoundary } from "../components/States";
 import { formatDateTime, formatMoney2 } from "../lib/format";
 
 type Outcome = "paid" | "expired" | "cancelled";
+
+/** The receipt of a confirmed payment: what a person keeps as proof. The balance is read from the loan after the payment. */
+function Receipt({ intent }: { intent: PaymentIntent }) {
+  const { t } = useTranslation();
+  const loan = useLoan(intent.loan.id);
+  const balance = loan.data?.balance?.balance;
+  return (
+    <div className="mx-auto max-w-sm rounded-lg border border-slate-200 bg-slate-50 p-4 text-left" data-testid="receipt">
+      <h3 className="mb-2 text-sm font-semibold text-slate-900">{t("bank.receiptTitle")}</h3>
+      <Facts rows={[
+        [t("bank.receiptRef"), <span key="r" className="font-mono">{intent.code}</span>],
+        [t("bank.receiptDate"), formatDateTime(intent.paid_at)],
+        [t("bank.receiptAmount"), <b key="a">{formatMoney2(intent.amount_kzt)} {t("common.kzt")}</b>],
+        [t("bank.receiptBalance"), balance === undefined ? "…" : `${formatMoney2(balance)} ${t("common.kzt")}`],
+      ]} />
+    </div>
+  );
+}
 
 function Result({ outcome, intent, reason }: { outcome: Outcome; intent: PaymentIntent; reason?: string }) {
   const { t } = useTranslation();
@@ -27,7 +45,9 @@ function Result({ outcome, intent, reason }: { outcome: Outcome; intent: Payment
       <Icon className={ok ? "mx-auto size-12 text-emerald-700" : "mx-auto size-12 text-red-700"} aria-hidden="true" />
       <h2 className="text-lg font-semibold">{title}</h2>
       <p className="text-sm text-slate-700">{text}</p>
+      {ok && <Receipt intent={intent} />}
       {ok && intent.kind === "early_close" && <p className="text-sm font-medium">{t("bank.closedText")}</p>}
+      {!ok && <p className="text-sm font-medium text-slate-800">{t("bank.failNext")}</p>}
       <Link to={`/loans/${intent.loan.id}`} className="inline-block">
         <Button>{t("bank.backToLoan")}</Button>
       </Link>

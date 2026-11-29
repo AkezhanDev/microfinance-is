@@ -33,6 +33,7 @@ export function LoanCloseEarly({ loan }: { loan: LoanDetail }) {
   return (
     <Card className="mt-4" title={t("loan.earlyTitle")}>
       <p className="mb-3 text-sm text-slate-600">{t("loan.earlyHelp")}</p>
+      <p className="mb-3 max-w-md rounded-md bg-slate-100 p-2 text-sm font-medium text-slate-800">{t("portal.quoteNote")}</p>
       <dl className="mb-3 max-w-md space-y-1 text-sm">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between"><dt>{label}</dt><dd>{formatMoney2(value)}</dd></div>

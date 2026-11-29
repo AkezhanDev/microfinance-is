@@ -57,7 +57,8 @@ export function LoanClientActions({ loan }: { loan: LoanDetail }) {
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {loan.can_pay_online && next && (
             <Card title={t("portal.payTitle")}>
-              <p className="mb-3 text-sm text-slate-700">{t("portal.payHelp")}</p>
+              <p className="mb-2 text-sm text-slate-700">{t("portal.payHelp")}</p>
+              <p className="mb-3 text-sm text-slate-700">{t("portal.payWhat")}</p>
               <p className="mb-3 text-sm">{t("portal.payAmount")}: <b>{formatMoney2(next.total_kzt)} {t("common.kzt")}</b></p>
               <Button loading={intent.isPending} onClick={() => void go("installment")}>{t("portal.payButton")}</Button>
             </Card>
@@ -72,6 +73,7 @@ export function LoanClientActions({ loan }: { loan: LoanDetail }) {
                 <div className="flex justify-between gap-3 text-slate-600"><dt>{t("loan.earlySaved")}</dt><dd>{formatMoney2(quote.saved_interest_kzt)}</dd></div>
                 <div className="flex justify-between gap-3 border-t border-slate-200 pt-1 font-semibold"><dt>{t("loan.earlyTotal")}</dt><dd>{formatMoney2(quote.total_kzt)}</dd></div>
               </dl>
+              <p className="mb-3 rounded-md bg-slate-100 p-2 text-sm font-medium text-slate-800">{t("portal.quoteNote")}</p>
               <PayoffHowTo />
               <Button variant="secondary" loading={intent.isPending} onClick={() => void go("early_close")}>{t("portal.closeButton")}</Button>
             </Card>
