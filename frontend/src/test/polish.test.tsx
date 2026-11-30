@@ -162,7 +162,7 @@ describe("borrower summary", () => {
   it("says in words when the person is late, with an icon and the amount", async () => {
     mockApi(() => ({ status: 404, body: { detail: "", code: "not_found", fields: {} } }));
     renderWithApp(<ClientDashboard loans={[card({ overdue_amount: "45000.00" })]} />);
-    expect(await screen.findByTestId("client-summary")).toHaveTextContent("Yes. Overdue: 45 000.00 KZT.");
+    expect(await screen.findByTestId("client-summary")).toHaveTextContent("Overdue: 45 000.00 KZT.");
   });
 
   it("is not shown when there is no active loan", async () => {
@@ -189,7 +189,7 @@ describe("receipt", () => {
   it("a failed payment says what to do next", async () => {
     mockApi(() => ({ body: { ...paid, status: "expired", paid_at: null } }));
     renderWithApp(<Routes><Route path="/mock-bank/:code" element={<MockBankPage />} /></Routes>, "/mock-bank/MB-ABCDEFGHIJKL");
-    expect(await screen.findByText(/Next step: open the loan page/)).toBeInTheDocument();
+    expect(await screen.findByText(/Start again from the loan page/)).toBeInTheDocument();
     expect(screen.queryByTestId("receipt")).toBeNull();
   });
 });
@@ -202,6 +202,6 @@ describe("backup page", () => {
     first.unmount();
     mockApi(() => ({ body: { audit_rows: [], last_backup: null } }));
     renderWithApp(<BackupPage />);
-    expect(await screen.findByText("No backup has been downloaded yet. Download one now.")).toBeInTheDocument();
+    expect(await screen.findByText("No backup yet")).toBeInTheDocument();
   });
 });

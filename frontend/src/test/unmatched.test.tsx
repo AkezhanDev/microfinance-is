@@ -132,7 +132,7 @@ describe("unmatched page with AI suggestions", () => {
     renderWithApp(<UnmatchedPage />);
     const button = await screen.findByRole("button", { name: "Suggest for all (max 5)" });
     await userEvent.click(button);
-    expect(await screen.findByText("The hourly limit of AI calls is reached. Rows checked: 1. Try again in 40 s.")).toBeInTheDocument();
+    expect(await screen.findByText("AI hourly limit reached. Checked: 1. Retry in 40 s")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Suggest for all (max 5)" })).toBeEnabled();
   });
 
@@ -154,7 +154,7 @@ describe("unmatched page with AI suggestions", () => {
       post(url, init) ? { status: 500, body: { detail: "boom", code: "error", fields: {} } } : undefined);
     renderWithApp(<UnmatchedPage />);
     await userEvent.click(await screen.findByRole("button", { name: "Suggest for all (max 5)" }));
-    expect(await screen.findByText("The AI service is busy. Rows checked: 0. Press the button again later.")).toBeInTheDocument();
+    expect(await screen.findByText("AI is busy. Checked: 0")).toBeInTheDocument();
     expect(calls.filter((c) => post(c.url, c.init))).toHaveLength(4); // two rows, each tried twice; the third row was not asked
     expect(screen.getByRole("button", { name: "Suggest for all (max 5)" })).toBeEnabled();
   });
@@ -163,7 +163,7 @@ describe("unmatched page with AI suggestions", () => {
     server([row()], (url, init) => (post(url, init) ? { body: { suggestion: suggestion({ fallback_reason: "budget" }) } } : undefined));
     renderWithApp(<UnmatchedPage />);
     await userEvent.click(await screen.findByRole("button", { name: "Suggest for all (max 5)" }));
-    expect(await screen.findByText("The daily AI budget is used. The rest were not checked.")).toBeInTheDocument();
+    expect(await screen.findByText("Daily AI budget used up")).toBeInTheDocument();
   });
 
   it("a 429 on one row shows the seconds on the button", async () => {

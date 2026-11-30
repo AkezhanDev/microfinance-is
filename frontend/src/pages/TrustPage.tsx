@@ -49,7 +49,7 @@ function WhatIf({ now }: { now: Trust }) {
       <div role="group" aria-label={t("trust.whatIfLabel")} className="flex flex-wrap items-center gap-2">
         <span className="text-sm text-slate-700">{t("trust.whatIfLabel")}:</span>
         {[0, 1, 2, 3, 4].map((n) => (
-          <Button key={n} size="sm" variant={n === extra ? "primary" : "secondary"} aria-pressed={n === extra} onClick={() => setExtra(n)}>
+          <Button key={n} size="sm" variant="secondary" aria-pressed={n === extra} onClick={() => setExtra(n)}>
             {n}
           </Button>
         ))}
@@ -73,7 +73,7 @@ export default function TrustPage() {
     <QueryBoundary query={query}>
       {(trust) => (
         <>
-          <PageHeader title={t("trust.title")} subtitle={t("trust.intro")} />
+          <PageHeader title={t("trust.title")} tip={t("trust.intro")} />
           <div className="grid gap-4 lg:grid-cols-2">
             <Card title={t("trust.progress")}>
               <TrustFacts trust={trust} />

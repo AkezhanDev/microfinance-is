@@ -60,7 +60,7 @@ export default function DashboardPage() {
               <Stat value={d.summary.active_loans} label={t("dashboard.activeLoans")} />
               <Stat value={formatMoney(d.summary.outstanding)} label={t("dashboard.outstanding")} />
               <Stat value={formatMoney(d.summary.overdue_amount)} label={t("dashboard.overdue")} />
-              <Stat value={`${d.summary.par30_percent}%`} label={`${t("dashboard.par30")} (${t("dashboard.par30Hint")})`} />
+              <Stat value={`${d.summary.par30_percent}%`} label={t("dashboard.par30")} />
             </div>
           )}
           {d.my_loans && <ClientDashboard loans={d.my_loans} />}

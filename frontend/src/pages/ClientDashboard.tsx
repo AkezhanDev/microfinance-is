@@ -84,7 +84,6 @@ function Summary({ loans }: { loans: ClientLoanCard[] }) {
       <div role="group" aria-label={t("portal.owedTitle")} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
         <h2 className="text-sm font-medium text-slate-700">{t("portal.owedTitle")}</h2>
         <p className="mt-1 text-2xl font-semibold text-slate-900">{formatMoney2(owed)} {t("common.kzt")}</p>
-        <p className="mt-1 text-xs text-slate-600">{t("portal.owedHelp")}</p>
       </div>
       <div role="group" aria-label={t("portal.nextTitle")} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
         <h2 className="text-sm font-medium text-slate-700">{t("portal.nextTitle")}</h2>

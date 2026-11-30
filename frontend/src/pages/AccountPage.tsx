@@ -13,6 +13,7 @@ import { PageHeader } from "../components/PageHeader";
 import { ThemeSwitch } from "../theme/ThemeSwitch";
 import { runForm } from "../lib/forms";
 import { showToast } from "../lib/toast";
+import { InfoTip } from "../components/InfoTip";
 
 /** The live checklist. It only helps the person; the server makes the real check. */
 function Checklist({ password, repeat }: { password: string; repeat: string }) {
@@ -34,7 +35,7 @@ function Checklist({ password, repeat }: { password: string; repeat: string }) {
           </li>
         ))}
       </ul>
-      <p className="mt-1 text-xs text-slate-600">{t("account.checklistNote")}</p>
+      <InfoTip text={t("account.checklistNote")} />
     </div>
   );
 }

@@ -27,7 +27,7 @@ export default function CollectionsPage() {
     <>
       <PageHeader
         title={t("collections.title")}
-        subtitle={t("collections.help")}
+        tip={t("collections.help")}
         action={<Button variant="secondary" loading={csv.isPending} icon={<Download className="size-4" aria-hidden="true" />} onClick={() => csv.mutate()}>{t("collections.csv")}</Button>}
       />
       <form onSubmit={submit} className="mb-4 flex flex-wrap items-end gap-2">

@@ -5,6 +5,7 @@ import type { FieldErrors } from "../../api/client";
 import { useCloseEarly } from "../../api/hooks";
 import type { LoanDetail } from "../../api/types";
 import { Button } from "../../components/Button";
+import { InfoTip } from "../../components/InfoTip";
 import { Card } from "../../components/Card";
 import { Input } from "../../components/Input";
 import { formatMoney2 } from "../../lib/format";
@@ -31,9 +32,7 @@ export function LoanCloseEarly({ loan }: { loan: LoanDetail }) {
     [t("loan.earlyFee"), quote.fee_kzt],
   ];
   return (
-    <Card className="mt-4" title={t("loan.earlyTitle")}>
-      <p className="mb-3 text-sm text-slate-600">{t("loan.earlyHelp")}</p>
-      <p className="mb-3 max-w-md rounded-md bg-slate-100 p-2 text-sm font-medium text-slate-800">{t("portal.quoteNote")}</p>
+    <Card className="mt-4" title={t("loan.earlyTitle")} action={<InfoTip text={`${t("portal.quoteNote")}. ${t("loan.earlyHelp")}`} />}>
       <dl className="mb-3 max-w-md space-y-1 text-sm">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between"><dt>{label}</dt><dd>{formatMoney2(value)}</dd></div>

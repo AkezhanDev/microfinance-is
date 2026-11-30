@@ -9,6 +9,8 @@ import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Checkbox, Input } from "../components/Input";
 import { ConfirmModal, Modal } from "../components/Modal";
+import { ColumnsMenu } from "../components/ColumnsMenu";
+import { useColumns } from "../lib/columns";
 import { PageHeader } from "../components/PageHeader";
 import { QueryBoundary } from "../components/States";
 import { EmptyRow, Table, Td, THead, Th, Tr } from "../components/Table";
@@ -38,7 +40,7 @@ function ProductForm({ product, onDone }: { product: Product | null; onDone: () 
     <form onSubmit={(e) => void submit(e)} className="space-y-3" noValidate>
       <Input label={t("product.name")} value={form.name} onChange={text("name")} error={fields.name} />
       <Input label={t("product.rate")} value={form.rate_percent} onChange={text("rate_percent")} error={fields.rate_percent} inputMode="decimal" />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3">
         <Input label={t("product.minAmount")} value={form.min_amount_kzt} onChange={text("min_amount_kzt")} error={fields.min_amount_kzt} inputMode="decimal" />
         <Input label={t("product.maxAmount")} value={form.max_amount_kzt} onChange={text("max_amount_kzt")} error={fields.max_amount_kzt} inputMode="decimal" />
         <Input label={t("product.minTerm")} value={form.min_term_months} onChange={text("min_term_months")} error={fields.min_term_months} inputMode="numeric" />
@@ -59,6 +61,8 @@ function ProductForm({ product, onDone }: { product: Product | null; onDone: () 
 
 export default function ProductsPage() {
   const { t } = useTranslation();
+  const cols = useColumns("products");
+  const fee = cols.has("fee");
   const query = useProducts();
   const remove = useDeleteProduct();
   const [editing, setEditing] = useState<Product | "new" | null>(null);
@@ -76,13 +80,15 @@ export default function ProductsPage() {
 
   return (
     <>
-      <PageHeader title={t("product.title")} subtitle={t("product.help")}
+      <PageHeader title={t("product.title")} tip={t("product.help")}
         action={<Button icon={<Plus className="size-4" aria-hidden="true" />} onClick={() => setEditing("new")}>{t("product.new")}</Button>} />
       <QueryBoundary query={query}>
         {(list) => (
+          <>
+          <ColumnsMenu has={cols.has} toggle={cols.toggle} options={[{ id: "fee", label: t("product.earlyFee") }]} />
           <Table label={t("product.title")}>
             <THead>
-              <tr><Th>{t("product.name")}</Th><Th num>%</Th><Th num>{t("product.amountRange")}</Th><Th num>{t("product.termRange")}</Th><Th num>{t("product.earlyFee")}</Th><Th>{t("common.status")}</Th><Th>{t("common.actions")}</Th></tr>
+              <tr><Th>{t("product.name")}</Th><Th num>%</Th><Th num>{t("product.amountRange")}</Th><Th num>{t("product.termRange")}</Th>{fee && <Th num>{t("product.earlyFee")}</Th>}<Th>{t("common.status")}</Th><Th>{t("common.actions")}</Th></tr>
             </THead>
             <tbody>
               {list.map((p) => (
@@ -94,7 +100,7 @@ export default function ProductsPage() {
                   <Td num>{p.rate_percent}</Td>
                   <Td num>{formatMoney(p.min_amount_kzt)} - {formatMoney(p.max_amount_kzt)}</Td>
                   <Td num>{p.min_term_months} - {p.max_term_months}</Td>
-                  <Td num>{p.early_repayment_fee_percent}</Td>
+                  {fee && <Td num>{p.early_repayment_fee_percent}</Td>}
                   <Td><Badge tone={p.is_active ? "green" : "slate"}>{p.is_active ? t("product.active") : t("user.locked")}</Badge></Td>
                   <Td>
                     <div className="flex gap-2">
@@ -104,9 +110,10 @@ export default function ProductsPage() {
                   </Td>
                 </Tr>
               ))}
-              {list.length === 0 && <EmptyRow cols={7} text={t("common.nothingFound")} />}
+              {list.length === 0 && <EmptyRow cols={6 + Number(fee)} text={t("common.nothingFound")} />}
             </tbody>
           </Table>
+          </>
         )}
       </QueryBoundary>
       <Modal open={editing !== null} title={editing && editing !== "new" ? t("product.edit") : t("product.new")} onClose={() => setEditing(null)}>

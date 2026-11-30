@@ -4,7 +4,7 @@ import { cn } from "../lib/cn";
 
 export function Card({ title, action, children, className, region }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; region?: string }) {
   return (
-    <section aria-label={region} className={cn("min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-[var(--shadow-card)]", className)}>
+    <section aria-label={region} className={cn("min-w-0 rounded-2xl border border-slate-200 bg-white p-5", className)}>
       {(title || action) && (
         <div className="mb-3 flex items-center justify-between gap-3">
           {title && <h2 className="text-lg font-bold text-slate-900">{title}</h2>}
@@ -19,7 +19,7 @@ export function Card({ title, action, children, className, region }: { title?: R
 /** A big number with a caption. */
 export function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
-    <div role="group" aria-label={label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[var(--shadow-card)]">
+    <div role="group" aria-label={label} className="rounded-2xl border border-slate-200 bg-white p-5">
       <div className="text-2xl font-semibold tabular-nums text-slate-900">{value}</div>
       <div className="mt-1 text-sm text-slate-600">{label}</div>
     </div>

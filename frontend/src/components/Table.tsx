@@ -5,14 +5,14 @@ import { cn } from "../lib/cn";
 /** A table that scrolls inside its own box on small screens (the page itself never scrolls sideways). */
 export function Table({ children, label }: { children: ReactNode; label?: string }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-[var(--shadow-card)]" role="region" aria-label={label} tabIndex={0}>
+    <div className="max-h-[70vh] overflow-auto rounded-2xl border border-slate-200 bg-white" role="region" aria-label={label} tabIndex={0}>
       <table className="w-full text-left text-sm">{children}</table>
     </div>
   );
 }
 
 export function THead({ children }: { children: ReactNode }) {
-  return <thead className="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">{children}</thead>;
+  return <thead className="sticky top-0 z-10 bg-slate-100 text-sm font-semibold text-slate-600">{children}</thead>;
 }
 
 export function Th({ num, className, ...rest }: ThHTMLAttributes<HTMLTableCellElement> & { num?: boolean }) {

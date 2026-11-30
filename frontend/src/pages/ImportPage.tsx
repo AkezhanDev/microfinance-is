@@ -40,7 +40,7 @@ export default function ImportPage() {
 
   return (
     <>
-      <PageHeader title={t("import.title")} />
+      <PageHeader title={t("import.title")} tip={`${t("import.noDouble")}. ${t("import.problems")}`} />
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <form onSubmit={(e) => void submit(e)} className="space-y-4" noValidate>
@@ -56,10 +56,6 @@ export default function ImportPage() {
         </Card>
         <Card title={t("import.format")}>
           <pre className="overflow-x-auto rounded bg-slate-100 p-2 font-mono text-xs text-slate-700">{SAMPLE}</pre>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
-            <li>{t("import.noDouble")}</li>
-            <li>{t("import.problems")}</li>
-          </ul>
         </Card>
       </div>
 

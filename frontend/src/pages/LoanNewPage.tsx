@@ -13,6 +13,7 @@ import { EmptyRow, Table, Td, THead, Th, Tr } from "../components/Table";
 import { formatMoney } from "../lib/format";
 import { runForm } from "../lib/forms";
 import { showToast } from "../lib/toast";
+import { InfoTip } from "../components/InfoTip";
 
 export default function LoanNewPage() {
   const { t } = useTranslation();
@@ -107,7 +108,7 @@ export default function LoanNewPage() {
               </Table>
             )}
           </QueryBoundary>
-          <p className="mt-2 text-xs text-slate-500">{t("loan.rateFromProduct")}</p>
+          <InfoTip text={t("loan.rateFromProduct")} />
         </Card>
       </div>
     </>

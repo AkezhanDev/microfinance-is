@@ -109,7 +109,7 @@ describe("days to the next payment", () => {
   it("a client without loans gets a clear empty state", () => {
     mockApi(() => ({ body: null }));
     renderWithApp(<ClientDashboard loans={[]} />);
-    expect(screen.getByTestId("no-loans")).toHaveTextContent("You have no loans yet. A loan officer makes the application for you.");
+    expect(screen.getByTestId("no-loans")).toHaveTextContent("No loans yet. Ask a loan officer");
   });
 });
 

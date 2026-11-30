@@ -17,10 +17,9 @@ export function AiTiles() {
     <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="ai-tiles">
       {tiles.map((tile) => (
         <div key={tile.key} role="group" aria-label={t(`ai.tile.${tile.key}`)} title={t(`ai.tile.${tile.key}Tip`)}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-[var(--shadow-card)]">
+          className="rounded-xl border border-slate-200 bg-white px-3 py-2 ">
           <div className="text-xl font-semibold tabular-nums text-slate-900" data-testid={`ai-tile-${tile.key}`}>{tile.value}</div>
           <div className="text-xs text-slate-700">{t(`ai.tile.${tile.key}`)}</div>
-          <div className="mt-0.5 text-xs text-slate-600">{t(`ai.tile.${tile.key}Tip`)}</div>
         </div>
       ))}
     </div>

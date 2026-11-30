@@ -70,7 +70,7 @@ export default function UsersPage() {
 
   return (
     <>
-      <PageHeader title={t("user.title")} subtitle={t("user.help")}
+      <PageHeader title={t("user.title")} tip={t("user.help")}
         action={<Button icon={<Plus className="size-4" aria-hidden="true" />} onClick={() => setEditing("new")}>{t("user.new")}</Button>} />
       <QueryBoundary query={query}>
         {(list) => (

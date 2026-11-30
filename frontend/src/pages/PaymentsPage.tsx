@@ -30,7 +30,7 @@ export default function PaymentsPage() {
     <>
       <PageHeader
         title={t("payment.title")}
-        subtitle={t("payment.help")}
+        tip={t("payment.help")}
         action={can("import") && <Link to="/payments/import"><Button>{t("import.title")}</Button></Link>}
       />
       <form onSubmit={submit} role="search" className="mb-4 flex flex-wrap items-end gap-2">

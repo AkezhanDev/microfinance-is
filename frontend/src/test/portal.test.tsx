@@ -45,7 +45,7 @@ describe("account page", () => {
     await userEvent.type(input, "abcdefghij1");
     expect(list).toHaveClass("text-emerald-800");
     expect(screen.getByText("A digit").closest("li")).toHaveClass("text-emerald-800");
-    expect(screen.getByText("The same text in both new password fields").closest("li")).toHaveClass("text-slate-600");
+    expect(screen.getByText("Both new passwords match").closest("li")).toHaveClass("text-slate-600");
   });
 
   it("sends the form and never shows the password in a message", async () => {

@@ -10,6 +10,8 @@ import type { AiSuggestion, UnmatchedRow } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { StatusBadge } from "../components/Badge";
 import { Button } from "../components/Button";
+import { ColumnsMenu } from "../components/ColumnsMenu";
+import { useColumns } from "../lib/columns";
 import { PageHeader } from "../components/PageHeader";
 import { Pager } from "../components/Pager";
 import { QueryBoundary } from "../components/States";
@@ -65,7 +67,7 @@ function RowActions({ row }: { row: UnmatchedRow }) {
       <div className="flex items-center gap-2">
         <input className={cn(small, "w-24")} type="number" min={1} inputMode="numeric" placeholder={t("unmatched.loanPlaceholder")}
           aria-label={t("unmatched.loanNumber")} value={loanId} onChange={(e) => setLoanId(e.target.value)} />
-        <Button size="sm" loading={resolve.isPending} onClick={() => void post()}>{t("unmatched.post")}</Button>
+        <Button size="sm" variant="secondary" loading={resolve.isPending} onClick={() => void post()}>{t("unmatched.post")}</Button>
       </div>
       <div className="flex items-center gap-2">
         <input className={cn(small, "w-32")} type="text" placeholder={t("common.note")} aria-label={t("common.note")}
@@ -101,6 +103,8 @@ async function suggestOne(id: number): Promise<One> {
 
 export default function UnmatchedPage() {
   const { t } = useTranslation();
+  const cols = useColumns("unmatched");
+  const status = cols.has("status");
   const client = useQueryClient();
   const [running, setRunning] = useState(false);
   const url = useUrlParams();
@@ -152,13 +156,13 @@ export default function UnmatchedPage() {
     <>
       <PageHeader
         title={t("unmatched.title")}
-        subtitle={t("unmatched.help")}
+        tip={t("unmatched.help")}
         action={
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" loading={running} onClick={() => void suggestAll()}>{t("ai.all")}</Button>
+            <Button size="sm" variant="secondary" loading={running} onClick={() => void suggestAll()}>{t("ai.all")}</Button>
             <div className="flex gap-2" role="group" aria-label={t("common.filter")}>
-              <Button size="sm" variant={show === "open" ? "primary" : "secondary"} aria-pressed={show === "open"} onClick={() => url.set({ show: "", page: "" })}>{t("common.open")}</Button>
-              <Button size="sm" variant={show === "all" ? "primary" : "secondary"} aria-pressed={show === "all"} onClick={() => url.set({ show: "all", page: "" })}>{t("common.all")}</Button>
+              <Button size="sm" variant="secondary" aria-pressed={show === "open"} onClick={() => url.set({ show: "", page: "" })}>{t("common.open")}</Button>
+              <Button size="sm" variant="secondary" aria-pressed={show === "all"} onClick={() => url.set({ show: "all", page: "" })}>{t("common.all")}</Button>
             </div>
           </div>
         }
@@ -170,11 +174,12 @@ export default function UnmatchedPage() {
       <QueryBoundary query={query}>
         {(page) => (
           <>
+            <ColumnsMenu has={cols.has} toggle={cols.toggle} options={[{ id: "status", label: t("common.status") }]} />
             <Table label={t("unmatched.title")}>
               <THead>
                 <tr>
                   <Th>{t("unmatched.bankRef")}</Th><Th>{t("unmatched.loan")}</Th><Th num>{t("unmatched.amount")}</Th><Th>{t("unmatched.date")}</Th>
-                  <Th>{t("unmatched.reason")}</Th><Th>{t("common.status")}</Th><Th>{t("common.actions")}</Th>
+                  <Th>{t("unmatched.reason")}</Th>{status && <Th>{t("common.status")}</Th>}<Th>{t("common.actions")}</Th>
                 </tr>
               </THead>
               <tbody>
@@ -190,12 +195,12 @@ export default function UnmatchedPage() {
                           </p>
                         )}
                       </Td>
-                      <Td><StatusBadge status={row.status} /></Td>
+                      {status && <Td><StatusBadge status={row.status} /></Td>}
                       <Td><RowActions row={row} /></Td>
                     </Tr>
                     {row.status === "open" && row.suggestion && (
                       <Tr>
-                        <Td colSpan={7}>
+                        <Td colSpan={6 + Number(status)}>
                           {/* sticky and as wide as the screen: on a phone the panel stays in view while the table scrolls */}
                           <div className="sticky left-0 max-w-[calc(100vw-3rem)]">
                             <SuggestionPanel row={row} suggestion={row.suggestion} />
@@ -205,7 +210,7 @@ export default function UnmatchedPage() {
                     )}
                   </Fragment>
                 ))}
-                {page.results.length === 0 && <EmptyRow cols={7} text={t("unmatched.nothing")} />}
+                {page.results.length === 0 && <EmptyRow cols={6 + Number(status)} text={t("unmatched.nothing")} />}
               </tbody>
             </Table>
             <Pager page={page.page} pages={page.pages} count={page.count} onPage={(p) => url.set({ page: String(p) })} />

@@ -13,7 +13,7 @@ export default function ReportsPage() {
   const query = useReports();
   return (
     <>
-      <PageHeader title={t("reports.title")} subtitle={t("reports.help")} />
+      <PageHeader title={t("reports.title")} tip={t("reports.help")} />
       <QueryBoundary query={query}>
         {(r) => {
           const max = Math.max(1, ...r.by_status.map((row) => row.count));

@@ -64,7 +64,7 @@ describe("disburse card (staff)", () => {
     const { rerender } = render(<DisburseCard loan={loan({ status: "approved", can_disburse: false })} loading={false} onDisburse={onDisburse} />);
     expect(screen.queryByRole("button")).toBeNull();
     rerender(<DisburseCard loan={loan({ status: "approved", can_disburse: true })} loading={false} onDisburse={onDisburse} />);
-    expect(screen.getByText("Approved. Next step: disburse the loan")).toBeInTheDocument();
+    expect(screen.getByText("Approved: disburse the loan")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Disburse the loan" }));
     expect(onDisburse).toHaveBeenCalledTimes(1);
   });
@@ -87,9 +87,8 @@ describe("dashboard card state line", () => {
 });
 
 describe("payoff explanation", () => {
-  it("has one sentence and a panel with three lines", async () => {
+  it("has a panel with three lines", async () => {
     render(<MemoryRouter><PayoffHowTo /></MemoryRouter>);
-    expect(screen.getByText(/Interest of future months is not charged/)).toBeInTheDocument();
     await userEvent.click(screen.getByText("How is it calculated"));
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });

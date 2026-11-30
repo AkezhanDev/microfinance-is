@@ -96,9 +96,9 @@ describe("the four verdicts", () => {
     renderWithApp(<UnmatchedPage />);
     const notes = await screen.findByTestId("ai-model-notes");
     expect(notes).not.toHaveAttribute("open");
-    expect(within(notes).getByText("Model notes (written by the AI, not verified)")).toBeInTheDocument();
+    expect(within(notes).getByText("AI notes (not verified)")).toBeInTheDocument();
     expect(screen.getByTestId("ai-source")).toHaveTextContent("Source: Rules + AI model (groq · gpt-oss)");
-    await userEvent.click(within(notes).getByText(/Model notes/));
+    await userEvent.click(within(notes).getByText(/AI notes/));
     expect(within(notes).getByText("Remark of the model.")).toBeVisible();
   });
 });
@@ -170,6 +170,7 @@ describe("the AI runs page", () => {
     runsServer([run(1, { verdict: "blocked", fallback_reason: "injection" }), run(2, { source: "ai", provider: "groq", model: "gpt-oss", tools: ["get_loan"], tokens: 500, fallback_reason: "" })]);
     renderWithApp(<AiRunsPage />);
     const table = await screen.findByRole("region", { name: "AI runs" });
+    await userEvent.click(screen.getByRole("checkbox", { name: /Tools/ })); // the extra columns are chosen from the "Columns" menu
     expect(within(table).getByText("R-1")).toBeInTheDocument();
     expect(within(table).getByText("Guard stopped it")).toBeInTheDocument();
     expect(within(table).getByText("Text looks like an instruction, so only fixed rules were used.")).toBeInTheDocument();

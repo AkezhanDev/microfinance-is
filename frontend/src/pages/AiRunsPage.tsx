@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useAiRuns } from "../api/hooks";
 import type { AiRun } from "../api/types";
 import { Badge } from "../components/Badge";
+import { ColumnsMenu } from "../components/ColumnsMenu";
+import { useColumns } from "../lib/columns";
 import { PageHeader } from "../components/PageHeader";
 import { Pager } from "../components/Pager";
 import { QueryBoundary } from "../components/States";
@@ -17,6 +19,8 @@ const TONE = { ready: "green", check: "amber", human: "slate", blocked: "red" } 
 /** Admin only: what the agent did, run by run (no prompts and no answers are stored, only numbers and names of tools). */
 export default function AiRunsPage() {
   const { t } = useTranslation();
+  const cols = useColumns("airuns");
+  const detail = cols.has("detail");
   const url = useUrlParams();
   const verdict = url.get("verdict");
   const source = url.get("source");
@@ -28,7 +32,7 @@ export default function AiRunsPage() {
 
   return (
     <>
-      <PageHeader title={t("ai.runs.title")} subtitle={t("ai.runs.help")} />
+      <PageHeader title={t("ai.runs.title")} tip={t("ai.runs.help")} />
       <div className="mb-3 flex flex-wrap gap-3">
         <label className="text-sm text-slate-800">
           <span className="mr-2">{t("ai.runs.verdict")}</span>
@@ -51,11 +55,12 @@ export default function AiRunsPage() {
           <>
             {/* a table on wide screens, cards on a phone */}
             <div className="hidden md:block">
+              <ColumnsMenu has={cols.has} toggle={cols.toggle} options={[{ id: "detail", label: `${t("ai.runs.tools")} / ${t("ai.log.tokens")} / ${t("ai.log.ms")}` }]} />
               <Table label={t("ai.runs.title")}>
                 <THead>
                   <tr>
                     <Th>{t("ai.log.time")}</Th><Th>{t("unmatched.bankRef")}</Th><Th>{t("ai.runs.verdict")}</Th><Th>{t("ai.runs.source")}</Th>
-                    <Th>{t("ai.runs.tools")}</Th><Th num>{t("ai.log.tokens")}</Th><Th num>{t("ai.log.ms")}</Th><Th>{t("ai.runs.reason")}</Th>
+                    {detail && <><Th>{t("ai.runs.tools")}</Th><Th num>{t("ai.log.tokens")}</Th><Th num>{t("ai.log.ms")}</Th></>}<Th>{t("ai.runs.reason")}</Th>
                   </tr>
                 </THead>
                 <tbody>
@@ -64,17 +69,17 @@ export default function AiRunsPage() {
                       <Td>{formatDateTime(run.created_at)}</Td><Td mono>{run.bank_ref}</Td>
                       <Td><Badge tone={TONE[run.verdict]}>{t(`ai.verdict.${run.verdict}`)}</Badge></Td>
                       <Td>{t(`ai.runs.source_${run.source}`)}{run.provider ? ` · ${run.provider}` : ""}{run.model ? ` · ${run.model}` : ""}</Td>
-                      <Td>{tools(run)}</Td><Td num>{run.tokens}</Td><Td num>{run.latency_ms}</Td>
+                      {detail && <><Td>{tools(run)}</Td><Td num>{run.tokens}</Td><Td num>{run.latency_ms}</Td></>}
                       <Td className="max-w-xs [overflow-wrap:anywhere]">{reason(run)}{run.error && <span className="block text-xs text-slate-600">{run.error}</span>}</Td>
                     </Tr>
                   ))}
-                  {page.results.length === 0 && <EmptyRow cols={8} text={t("ai.log.empty")} />}
+                  {page.results.length === 0 && <EmptyRow cols={5 + (detail ? 3 : 0)} text={t("ai.log.empty")} />}
                 </tbody>
               </Table>
             </div>
             <ul className="space-y-2 md:hidden" data-testid="ai-run-cards">
               {page.results.map((run) => (
-                <li key={run.run_id} className={cn("rounded-xl border border-slate-200 bg-white p-3 text-sm shadow-[var(--shadow-card)]")}>
+                <li key={run.run_id} className={cn("rounded-xl border border-slate-200 bg-white p-3 text-sm")}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-xs">{run.bank_ref}</span>
                     <Badge tone={TONE[run.verdict]}>{t(`ai.verdict.${run.verdict}`)}</Badge>

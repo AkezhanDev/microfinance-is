@@ -59,7 +59,7 @@ export function ScheduleChart({ installments }: { installments: Installment[] })
                 {MARKERS[i.status] ?? ""}
               </text>
               {index % every === 0 && (
-                <text x={x + barW / 2} y={base + MARK + LABEL - 3} textAnchor="middle" fontSize="12" className="fill-slate-700">{i.number}</text>
+                <text x={x + barW / 2} y={base + MARK + LABEL - 3} textAnchor="middle" fontSize="14" className="fill-slate-700">{i.number}</text>
               )}
             </g>
           );

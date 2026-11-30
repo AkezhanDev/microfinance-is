@@ -64,7 +64,7 @@ describe("loan officer assistant block", () => {
   it("a failed request still leaves the decision possible", async () => {
     mockApi(() => ({ status: 500, body: { detail: "x", code: "server_error", fields: {} } }));
     renderWithApp(<AiReviewCard loan={loan} />);
-    expect(await screen.findByText(/could not load/)).toBeInTheDocument();
+    expect(await screen.findByText("Assistant unavailable")).toBeInTheDocument();
   });
 
   it("is not asked for a loan that is not waiting for a decision", async () => {

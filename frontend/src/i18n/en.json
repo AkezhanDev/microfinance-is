@@ -1,6 +1,7 @@
 {
   "app": { "name": "Microfinance IS", "footer": "Team 55 · INFT3107 · Microfinance IS", "skip": "Skip to content" },
   "common": {
+    "help": "Help",
     "monthsN_one": "{{count}} month",
     "monthsN_other": "{{count}} months",
     "daysN_one": "{{count}} day",
@@ -53,7 +54,7 @@
     "noFlags": "No flags",
     "decisionIsYours": "Recommendation, the decision is yours",
     "loading": "Reading the file",
-    "failed": "The assistant could not load. You can still decide.",
+    "failed": "Assistant unavailable",
     "again": "Ask again",
     "statusOff": "AI is off",
     "statusLimit": "AI limit reached",
@@ -100,6 +101,9 @@
     "chipPortfolio": "Portfolio summary",
     "chipUnmatched": "How many unmatched rows?"
   },
+  "columns": {
+    "menu": "Columns"
+  },
   "error": {
     "serverTitle": "Something broke on our side",
     "serverText": "The page could not be shown. Your data is safe. Try again, or go back to the dashboard.",
@@ -139,7 +143,7 @@
   },
   "band": { "low": "low risk", "medium": "medium risk", "high": "high risk" },
   "login": {
-    "title": "Log in", "hint": "Use the account that your administrator gave you.",
+    "title": "Log in", "hint": "Use the account from your administrator",
     "username": "Username", "password": "Password", "submit": "Log in", "demo": "Demo password for all users: Demo12345!"
   },
   "dashboard": {
@@ -159,21 +163,21 @@
     "listTitle": "Clients", "new": "New client", "edit": "Edit client", "searchPlaceholder": "Name, IIN or phone",
     "fullName": "Full name", "iin": "IIN", "phone": "Phone", "city": "City", "income": "Monthly income (KZT)",
     "created": "Created", "added": "Client was added.", "saved": "Client was saved.", "deleted": "Client was deleted.",
-    "deleteAsk": "Delete this client? The database refuses if the client has loans.", "number": "Client"
+    "deleteAsk": "Delete this client?", "number": "Client"
   },
   "loan": {
     "listTitle": "Loans", "searchPlaceholder": "Loan number or client name", "allStatuses": "All statuses",
     "product": "Product", "amount": "Amount (KZT)", "term": "Term (months)", "balance": "Balance", "daysLate": "Days late",
     "new": "New loan application", "created": "Application was created.", "selectClient": "Select a client",
-    "selectProduct": "Select a product", "products": "Loan products", "rateFromProduct": "The rate comes from the product. You do not type it.",
+    "selectProduct": "Select a product", "products": "Loan products", "rateFromProduct": "The rate comes from the product",
     "terms": "Loan terms", "rate": "Rate per year (%)", "applied": "Applied", "disbursed": "Disbursed",
-    "balanceBox": "Balance (calculated by the database)", "totalToPay": "Total to pay", "paid": "Paid",
+    "balanceBox": "Balance", "totalToPay": "Total to pay", "paid": "Paid",
     "overdueAmount": "Overdue amount (KZT)", "score": "Score", "scoreOf": "{{score}} / 100",
-    "approval": "Approval", "approvals": "Approvals", "bigLoanRule": "Over 1 000 000 KZT: two approvers, one of them the Risk manager.",
-    "riskMissing": "Risk manager approval is still missing", "noDecisions": "No decisions yet.",
-    "makerChecker": "You created this loan. Another employee must decide (maker-checker rule).",
+    "approval": "Approval", "approvals": "Approvals", "bigLoanRule": "Above 1 000 000 KZT: two approvers, one risk manager",
+    "riskMissing": "Risk approval missing", "noDecisions": "No decisions yet.",
+    "makerChecker": "You created this loan. Another employee decides",
     "approve": "Approve", "reject": "Reject", "disburse": "Disburse the loan",
-    "decisionSaved": "Your decision was saved.", "disbursedOk": "Loan was disbursed. The payment plan is ready.",
+    "decisionSaved": "Your decision was saved.", "disbursedOk": "Disbursed. The plan is ready",
     "restructureRequest": "Restructuring request", "monthsLeft": "months left", "debt": "debt",
     "restructure": "Restructuring", "restructureHelp": "The loan keeps its number. Open installments are replaced by new ones. A risk manager must approve.",
     "newTerm": "New term (months left)", "sendRequest": "Send request", "requestSent": "Request was sent to the risk manager.",
@@ -198,8 +202,8 @@
   },
   "import": {
     "title": "Bank import", "file": "Bank file (CSV)", "submit": "Import", "format": "File format",
-    "noDouble": "The same bank reference is never saved twice. You can import the same file again safely.",
-    "problems": "Rows with a problem (no loan, bad amount, future date) go to the Unmatched list.",
+    "noDouble": "The same file can be imported again safely",
+    "problems": "Problem rows go to Unmatched",
     "result": "Result", "posted": "Posted", "duplicates": "Duplicates skipped", "unmatched": "Sent to Unmatched",
     "invalid": "Invalid rows", "line": "Line", "outcome": "Outcome", "openUnmatched": "Open the Unmatched list",
     "processed": "File was processed.", "chooseFile": "Choose a .csv file first.",
@@ -249,12 +253,12 @@
     "applied": "The payment was posted to loan {{loan}}.",
     "batchDone": "Rows checked: {{count}}.",
     "batchNone": "Nothing new to check.",
-    "stopped": "The daily AI budget is used. The rest were not checked.",
+    "stopped": "Daily AI budget used up",
     "stoppedTime": "Rows checked: {{count}}. Press the button again for the rest.",
-    "stoppedLimit": "The hourly limit of AI calls is reached. Rows checked: {{count}}. Try again later.",
+    "stoppedLimit": "AI hourly limit reached. Checked: {{count}}",
     "waitSeconds": "Wait {{sec}} s",
-    "stoppedLimitWait": "The hourly limit of AI calls is reached. Rows checked: {{count}}. Try again in {{sec}} s.",
-    "stoppedBusy": "The AI service is busy. Rows checked: {{count}}. Press the button again later.",
+    "stoppedLimitWait": "AI hourly limit reached. Checked: {{count}}. Retry in {{sec}} s",
+    "stoppedBusy": "AI is busy. Checked: {{count}}",
     "tool": {
       "find_clients": "Searched clients by the name in the text",
       "get_loan": "Looked at the loan",
@@ -269,13 +273,13 @@
       "human": "A person decides",
       "blocked": "Guard stopped it"
     },
-    "working": "The agent is working (up to 20 s): {{sec}} s",
+    "working": "Working: {{sec}} s",
     "attention": "check this",
     "ok": "OK",
     "warn": "Warning",
     "checksTitle": "Checked by the system",
     "stepsTitle": "What the agent did",
-    "modelNotes": "Model notes (written by the AI, not verified)",
+    "modelNotes": "AI notes (not verified)",
     "sourceLine": "Source: {{label}}",
     "openLoan": "Open loan {{loan}}",
     "tile": {
@@ -345,11 +349,11 @@
   },
   "backup": {
     "lastBackup": "Last backup: {{when}}, by {{who}}.",
-    "noBackup": "No backup has been downloaded yet. Download one now.",
+    "noBackup": "No backup yet",
     "title": "Offline data backup", "download": "Download a backup",
-    "downloadHelp": "One JSON file with users, clients, loans, decisions, installments, payments and the audit log. Keep it on a safe disk.",
+    "downloadHelp": "All data in one JSON file. Keep it safe",
     "button": "Download JSON backup", "done": "Backup file was downloaded.", "restore": "Restore",
-    "restoreHelp": "Restore is a server command, not a button. This keeps it away from daily work.",
+    "restoreHelp": "Restore is a server command",
     "last": "Last actions", "fullLog": "Open the full audit log"
   },
   "audit": {
@@ -416,14 +420,14 @@
     "new": "New user", "edit": "Edit user", "login": "Login", "fullName": "Full name", "role": "Role",
     "password": "Password", "passwordKeep": "Leave empty to keep the current password.", "active": "Active",
     "locked": "Locked", "created": "User was created.", "saved": "User was saved.", "deleted": "User was deleted.",
-    "deleteAsk": "Delete this user? The database refuses if the person created loans.", "clientRole": "Client (login of a client)"
+    "deleteAsk": "Delete this user?", "clientRole": "Client (login of a client)"
   },
   "product": {
     "title": "Products", "help": "Rate and limits are set once per product. Officers do not type them.",
     "new": "New product", "edit": "Edit product", "name": "Name", "rate": "Rate per year (%)", "minAmount": "Min amount (KZT)",
     "maxAmount": "Max amount (KZT)", "minTerm": "Min term (months)", "maxTerm": "Max term (months)", "active": "Active",
     "created": "Product was created.", "saved": "Product was saved.", "deleted": "Product was deleted.",
-    "deleteAsk": "Delete this product? The database refuses if loans use it.", "amountRange": "Amount (KZT)", "termRange": "Term (months)",
+    "deleteAsk": "Delete this product?", "amountRange": "Amount (KZT)", "termRange": "Term (months)",
     "description": "Description", "earlyFee": "Early repayment fee (%)", "feeNote": "Early repayment fee: {{fee}}%",
     "descriptionEn": "Description (English)", "descriptionRu": "Description (Russian)", "descriptionKk": "Description (Kazakh)", "descriptionHint": "Blank = the English text is shown."
   },
@@ -443,7 +447,7 @@
     "discountValue": "{{value}} points lower",
     "cleanLoans": "Clean loans",
     "paused": "Benefits paused",
-    "pausedHelp": "You have an overdue payment. Pay it to get your benefits back.",
+    "pausedHelp": "Overdue payment. Pay it to restore benefits",
     "nextLevel": "Next level",
     "nextHelp": "Close 1 more loan without being late to reach level {{level}} ({{name}}).",
     "top": "You are at the top level.",
@@ -453,13 +457,13 @@
     "here": "You are here",
     "whatIf": "What if I close more loans on time?",
     "whatIfLabel": "More loans closed on time",
-    "whatIfResult": "You would be level {{level}} ({{name}}): limit {{limit}} KZT, rate {{discount}} points lower.",
-    "advice": "The limit is advice only. It never blocks a loan.",
+    "whatIfResult": "Level {{level}} ({{name}}): limit {{limit}} KZT, rate {{discount}} points lower",
+    "advice": "The limit is advice only",
     "open": "Open the trust ladder",
     "staffTitle": "Trust ladder of the client",
-    "newLoanLine": "Trust level {{level}} ({{name}}): advisory limit {{limit}} KZT, rate {{discount}} points lower.",
-    "pausedStaff": "Benefits are paused: the client has an overdue payment.",
-    "overLimit": "The amount is above the advisory limit of {{limit}} KZT. You can still send the application."
+    "newLoanLine": "Trust level {{level}} ({{name}}): limit {{limit}} KZT, rate {{discount}} points lower",
+    "pausedStaff": "Benefits paused: overdue payment",
+    "overLimit": "Above the advisory limit ({{limit}} KZT)"
   },
   "portal": {
     "summaryTitle": "Your loans at a glance",
@@ -469,9 +473,9 @@
     "nextNone": "Nothing to pay now.",
     "lateTitle": "Am I late?",
     "lateNo": "No. You are on time.",
-    "lateYes": "Yes. Overdue: {{amount}} KZT. Please pay as soon as you can.",
+    "lateYes": "Overdue: {{amount}} KZT. Please pay soon",
     "payWhat": "What happens next: you go to the demo bank, check the amount and confirm. The payment is made only after you confirm.",
-    "quoteNote": "This is a quote, not a payment. Nothing is paid until you confirm in the demo bank.",
+    "quoteNote": "A quote, not a payment",
     "nextPayment": "Next payment",
     "nextPaymentLine": "#{{number}} · due {{date}}",
     "nothingToPay": "Nothing to pay.",
@@ -485,7 +489,7 @@
     "payButton": "Pay in the demo bank",
     "closeTitle": "Close the loan early",
     "closeHelp": "You pay what is due now plus the unpaid principal. Interest of future payments is not charged. You confirm it in the demo bank.",
-    "closeButton": "Close the loan in the demo bank",
+    "closeButton": "Close the loan",
     "demoNote": "Demo: no real money moves.",
     "state": {
       "applied": {
@@ -510,8 +514,8 @@
       "approved": "Approved · waiting for disbursement",
       "rejected": "Not approved"
     },
-    "approvedStaffTitle": "Approved. Next step: disburse the loan",
-    "approvedStaffText": "Disbursing creates the payment plan. Until then the client cannot pay.",
+    "approvedStaffTitle": "Approved: disburse the loan",
+    "approvedStaffText": "Disbursing creates the payment plan",
     "due": {
       "today": "Due today",
       "in_one": "Next payment in {{count}} day",
@@ -519,7 +523,7 @@
       "late_one": "Overdue by {{count}} day",
       "late_other": "Overdue by {{count}} days"
     },
-    "noLoansHelp": "You have no loans yet. A loan officer makes the application for you.",
+    "noLoansHelp": "No loans yet. Ask a loan officer",
     "how": {
       "title": "How is it calculated",
       "one": "You pay what is already due, plus the unpaid principal, plus a small fee on that principal. Interest of future months is not charged.",
@@ -534,10 +538,10 @@
     "receiptDate": "Date and time",
     "receiptAmount": "Amount paid",
     "receiptBalance": "Loan balance now",
-    "failNext": "Nothing was paid. Next step: open the loan page and start the payment again.",
+    "failNext": "Nothing was paid. Start again from the loan page",
     "title": "Demo bank",
     "demo": "DEMO",
-    "notice": "This screen plays a bank for the demo. No real money moves.",
+    "notice": "Demo bank. No real money moves",
     "loan": "Loan",
     "amount": "Amount",
     "what": "Payment for",
@@ -553,8 +557,8 @@
     "paidText": "The bank accepted {{amount}} KZT.",
     "expiredTitle": "Payment not made",
     "cancelledTitle": "Payment cancelled",
-    "cancelledText": "The payment request was cancelled. Nothing was paid.",
-    "expiredText": "This payment request has expired. Nothing was paid. Start again from the loan page.",
+    "cancelledText": "Cancelled. Nothing was paid",
+    "expiredText": "Request expired. Nothing was paid",
     "backToLoan": "Back to the loan",
     "status": {
       "pending": "Waiting for you",
@@ -580,7 +584,7 @@
     "ruleLength": "At least 10 characters",
     "ruleLetter": "A letter",
     "ruleDigit": "A digit",
-    "ruleMatch": "The same text in both new password fields",
+    "ruleMatch": "Both new passwords match",
     "checklistNote": "The server makes the final check.",
     "prefs": "Language and theme"
   }

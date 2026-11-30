@@ -25,7 +25,7 @@ export default function SearchPage() {
 
   return (
     <>
-      <PageHeader title={t("search.title")} subtitle={t("search.help")} />
+      <PageHeader title={t("search.title")} tip={t("search.help")} />
       <form onSubmit={submit} role="search" className="mb-4 flex flex-wrap items-end gap-2">
         <Input label={t("common.search")} className="min-w-0 flex-1 sm:max-w-lg" type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search.placeholder")} />
         <Button type="submit">{t("common.search")}</Button>

@@ -6,6 +6,7 @@ import { useDecideRestructure, useRequestRestructure } from "../../api/hooks";
 import type { LoanDetail } from "../../api/types";
 import { Badge, StatusBadge } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { InfoTip } from "../../components/InfoTip";
 import { Card } from "../../components/Card";
 import { Input } from "../../components/Input";
 import { Table, Td, THead, Th, Tr } from "../../components/Table";
@@ -62,8 +63,7 @@ export function RestructureForm({ loan }: { loan: LoanDetail }) {
   }
 
   return (
-    <Card className="mt-4" title={t("loan.restructure")}>
-      <p className="mb-3 text-sm text-slate-600">{t("loan.restructureHelp")}</p>
+    <Card className="mt-4" title={t("loan.restructure")} action={<InfoTip text={t("loan.restructureHelp")} />}>
       <form onSubmit={(e) => void submit(e)} className="max-w-md space-y-3" noValidate>
         <Input label={t("loan.newTerm")} value={term} onChange={(e) => setTerm(e.target.value)} error={fields.new_term_months} inputMode="numeric" />
         <Input label={t("common.reason")} value={comment} onChange={(e) => setComment(e.target.value)} error={fields.comment} maxLength={300} />

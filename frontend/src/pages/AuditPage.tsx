@@ -13,7 +13,7 @@ export default function AuditPage() {
   const query = useAudit({ page: url.page });
   return (
     <>
-      <PageHeader title={t("audit.title")} subtitle={t("audit.help")} />
+      <PageHeader title={t("audit.title")} tip={t("audit.help")} />
       <QueryBoundary query={query}>
         {(page) => (
           <>

@@ -9,6 +9,7 @@ import { Card } from "../../components/Card";
 import { Input } from "../../components/Input";
 import { formatDateTime } from "../../lib/format";
 import { showToast } from "../../lib/toast";
+import { InfoTip } from "../../components/InfoTip";
 
 export function ScoreCard({ loan }: { loan: LoanDetail }) {
   const { t } = useTranslation();
@@ -48,7 +49,7 @@ export function ApprovalCard({ loan }: { loan: LoanDetail }) {
         {t("loan.approvals")}: <b>{approval.have} / {approval.need}</b>
       </p>
       {approval.needs_risk_manager && (
-        <p className="mt-1 text-xs text-slate-500">{t("loan.bigLoanRule")}</p>
+        <InfoTip className="mt-1" text={t("loan.bigLoanRule")} />
       )}
       {approval.needs_risk_manager && approval.missing_risk && loan.status === "applied" && (
         <div className="mt-2"><Badge tone="amber">{t("loan.riskMissing")}</Badge></div>

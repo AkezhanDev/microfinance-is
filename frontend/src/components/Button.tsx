@@ -12,7 +12,7 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants = {
   primary: "bg-accent text-on-accent enabled:hover:bg-accent-hover border-transparent",
-  secondary: "bg-white text-brand enabled:hover:bg-teal-50 border-brand",
+  secondary: "bg-white text-brand enabled:hover:bg-teal-50 border-brand aria-[pressed=true]:bg-brand aria-[pressed=true]:text-on-brand",
   danger: "bg-danger text-snow enabled:hover:bg-danger-hover border-transparent",
   ghost: "bg-transparent text-slate-700 enabled:hover:bg-slate-100 border-transparent",
 };
