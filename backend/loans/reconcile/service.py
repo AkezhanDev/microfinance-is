@@ -201,7 +201,8 @@ def suggest(user, unmatched_id, language, force=False, provider_chain=None, toda
     result.update(mode="live" if live else "stub", fallback_reason=fallback or "",
                   provider=outcome.provider if live else "", model=outcome.model if live else "",
                   steps=ctx.steps if ctx else [],
-                  rules={"action": rule["action"], "confidence": rule["confidence"], "codes": list(rule["codes"]), "notes": result.pop("note_codes", [])})
+                  rules={"action": rule["action"], "confidence": rule["confidence"], "codes": list(rule["codes"]), "loan_id": rule["loan_id"],
+                         "notes": result.pop("note_codes", [])})
     run = AiReconcileRun.objects.create(
         unmatched=row, created_by=user, language=language, input_hash=digest, mode=result["mode"],
         fallback_reason=result["fallback_reason"], provider=result["provider"], model=result["model"],

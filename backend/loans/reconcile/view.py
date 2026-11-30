@@ -111,6 +111,32 @@ def model_notes(run, result):
     return list(dict.fromkeys(texts))[:MAX_MODEL_NOTES]
 
 
+def rules_only_of(run, result):
+    """What the rules alone said (no model): verdict, loan, Apply or not. None for an old run that did not save the rules' loan.
+
+    A template run is its own rules-only answer. For a model run the rules' answer is saved with the run (rules.loan_id).
+    """
+    rules = result.get("rules") or {}
+    if run.mode != "live":
+        same = {"action": result.get("action"), "loan_id": result.get("loan_id"), "confidence": result.get("confidence"), "rules": rules}
+    elif "loan_id" in rules:
+        same = {"action": rules.get("action"), "loan_id": rules.get("loan_id"), "confidence": rules.get("confidence"), "rules": rules}
+    else:
+        return None
+    verdict = verdict_of(same, run.fallback_reason)
+    return {"verdict": verdict, "loan_id": same["loan_id"], "can_apply": verdict in ("ready", "check") and same["loan_id"] is not None}
+
+
+def ai_effect(run, final_verdict, final_loan, rules_only):
+    """"none" (the model did not write), "helped" (its checked answer differs from rules only) or "confirmed" (the same)."""
+    if run.mode != "live" or rules_only is None:
+        return "none"
+    # The loan only matters when Apply is offered: "a person decides" with another loan number on the side is the same answer.
+    applies = final_verdict in ("ready", "check") and final_loan is not None
+    same = rules_only["verdict"] == final_verdict and (not applies or rules_only["loan_id"] == final_loan)
+    return "confirmed" if same else "helped"
+
+
 def build(run, language, show_names=True, today=None):
     """The `view` object of a saved run. `show_names` is False for the collector (no client names, as everywhere else)."""
     result, loan_id = run.result, run.result.get("loan_id")
@@ -119,7 +145,9 @@ def build(run, language, show_names=True, today=None):
     with translation.override(language):
         facts = view_facts.gather(run.unmatched, loan_id, codes, today)
         source = source_of(run)
+        only = rules_only_of(run, result)
         return {
+            "rules_only": only, "ai_effect": ai_effect(run, verdict, loan_id, only),
             "verdict": verdict, "can_apply": verdict in ("ready", "check") and loan_id is not None,
             "headline": headline(verdict, loan_id, codes, facts, show_names),
             "preview": preview(verdict, loan_id, facts, show_names),

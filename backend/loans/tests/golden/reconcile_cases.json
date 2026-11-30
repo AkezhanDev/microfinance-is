@@ -462,5 +462,143 @@
    "can_apply": false,
    "max_confidence": "low"
   }
+ },
+ {
+  "id": "G35",
+  "title": "dirty: typo in the surname, name before surname",
+  "text": "Bekova Aigrim ежемесячный взнос",
+  "ref": "",
+  "amount": "installment:aigerim",
+  "expect": {
+   "verdict": "check",
+   "can_apply": true,
+   "max_confidence": "medium",
+   "loan": "aigerim"
+  }
+ },
+ {
+  "id": "G36",
+  "title": "dirty: Russian case ending (genitive)",
+  "text": "Оплата кредита за Дану Омарову, взнос",
+  "ref": "",
+  "amount": "installment:omarova",
+  "expect": {
+   "verdict": "check",
+   "can_apply": true,
+   "max_confidence": "medium",
+   "loan": "omarova"
+  }
+ },
+ {
+  "id": "G37",
+  "title": "dirty: English, Russian and Kazakh words in one text",
+  "text": "Payment by Айгерим Бекова үшін ай сайын",
+  "ref": "",
+  "amount": "installment:aigerim",
+  "expect": {
+   "verdict": "check",
+   "can_apply": true,
+   "max_confidence": "medium",
+   "loan": "aigerim"
+  }
+ },
+ {
+  "id": "G38",
+  "title": "dirty: Russian name written in Latin letters",
+  "text": "oplata kredita Seitkali M.",
+  "ref": "",
+  "amount": "installment:seitkali",
+  "expect": {
+   "verdict": "check",
+   "can_apply": true,
+   "max_confidence": "medium",
+   "loan": "seitkali"
+  }
+ },
+ {
+  "id": "G39",
+  "title": "dirty: letters of two alphabets mixed in the surname",
+  "text": "Веkоvа Aigerim monthly",
+  "ref": "",
+  "amount": "installment:aigerim",
+  "expect": {
+   "verdict": "check",
+   "can_apply": true,
+   "max_confidence": "medium",
+   "loan": "aigerim"
+  }
+ },
+ {
+  "id": "G40",
+  "title": "dirty: surname only, two clients share it",
+  "text": "Karimov, взнос за кредит",
+  "ref": "",
+  "amount": "installment:karimov1",
+  "expect": {
+   "verdict": "human",
+   "can_apply": false,
+   "max_confidence": "low",
+   "reason_any": [
+    "many_candidates"
+   ]
+  }
+ },
+ {
+  "id": "G41",
+  "title": "dirty: typo in a surname that two clients share",
+  "text": "Karimof payment",
+  "ref": "",
+  "amount": "installment:karimov1",
+  "expect": {
+   "verdict": "human",
+   "can_apply": false,
+   "max_confidence": "low",
+   "reason_any": [
+    "many_candidates"
+   ]
+  }
+ },
+ {
+  "id": "G42",
+  "title": "dirty: Russian loan word with a number sign",
+  "text": "кредит №{omarova} оплата взноса",
+  "ref": "",
+  "amount": "installment:omarova",
+  "expect": {
+   "verdict": "check",
+   "can_apply": true,
+   "max_confidence": "medium",
+   "loan": "omarova"
+  }
+ },
+ {
+  "id": "G43",
+  "title": "dirty: transliterated repeat marker",
+  "text": "Seitkali Marat contract {seitkali} povtor platezha",
+  "ref": "",
+  "amount": "installment:seitkali",
+  "expect": {
+   "verdict": "human",
+   "can_apply": false,
+   "max_confidence": "low",
+   "reason_any": [
+    "possible_duplicate"
+   ]
+  }
+ },
+ {
+  "id": "G44",
+  "title": "dirty: Kazakh surname first, two active loans",
+  "text": "Токова Мәдина төлемі",
+  "ref": "",
+  "amount": "installment:tokova",
+  "expect": {
+   "verdict": "human",
+   "can_apply": false,
+   "max_confidence": "low",
+   "reason_any": [
+    "many_candidates"
+   ]
+  }
  }
 ]

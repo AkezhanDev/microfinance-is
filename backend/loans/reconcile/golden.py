@@ -103,7 +103,7 @@ def make_row(world, case):
         reason="Loan number is missing", description=str(case.get("text", "")).format_map(world.ids()))
 
 
-def run_case(world, case, language="en", force=False):
+def run_case(world, case, language="en", force=False, chain=None):
     """One suggestion for one case. Returns what the card says, as plain data.
 
     Every case runs in its own transaction that is rolled back, so the cases do not see each other's rows
@@ -112,7 +112,7 @@ def run_case(world, case, language="en", force=False):
     with transaction.atomic():
         row = make_row(world, case)
         before = counts()
-        out = service.suggest(world.collector, row.pk, language, force=force)
+        out = service.suggest(world.collector, row.pk, language, force=force, provider_chain=chain)
         card = out["view"]
         loan_key = next((k for k, v in world.ids().items() if v == out["loan_id"]), None)
         got = {"verdict": card["verdict"], "loan": loan_key if card["can_apply"] else None, "confidence": out["confidence"],
@@ -120,6 +120,20 @@ def run_case(world, case, language="en", force=False):
                "unchanged": counts() == before, "run": out}
         transaction.set_rollback(True)
     return got
+
+
+def compare_case(world, case, language="en", chain=None):
+    """One live run, read two ways: what the rules alone said, and what the rules with the assistant said.
+
+    effect: "helped" (the checked answer differs from rules only), "confirmed" (the same), "none" (no model text: a template run).
+    `looser` is true when the assistant made the verdict LESS careful than the rules: it must never happen.
+    """
+    got = run_case(world, case, language, force=True, chain=chain)
+    view = got["run"]["view"]
+    only = (view.get("rules_only") or {}).get("verdict")
+    looser = only is not None and CAUTION[got["verdict"]] < CAUTION[only]
+    return {"id": case["id"], "title": case["title"], "rules": only or "-", "ai": got["verdict"], "effect": view["ai_effect"],
+            "source": got["source"], "looser": looser, "unchanged": got["unchanged"]}
 
 
 def counts():
