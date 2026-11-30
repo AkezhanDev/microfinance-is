@@ -1,14 +1,16 @@
 import {
-  Archive, BarChart3, Banknote, Boxes, FileClock, Home, LogOut, Menu, PhoneCall, Search, ShieldQuestion,
-  ShieldCheck, Sparkles, Upload, Users, UserSquare, Wallet, X, type LucideIcon,
+  Archive, BarChart3, Banknote, Bot, Boxes, ChevronDown, FileClock, Home, LogOut, Menu, PanelLeftClose, PanelLeftOpen, PhoneCall, Search,
+  ShieldQuestion, ShieldCheck, Sparkles, Upload, Users, UserSquare, Wallet, X, type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import type { MenuItem } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { cn } from "../lib/cn";
+import { toggleGroup, togglePanel, toggleRail, useShell, useWide } from "../lib/shell";
+import { AssistantPanel } from "./AssistantPanel";
 import { Button } from "./Button";
 import { ThemeSwitch } from "../theme/ThemeSwitch";
 import { LanguageSwitch } from "./LanguageSwitch";
@@ -31,6 +33,14 @@ const ITEMS: Record<MenuItem, { to: string; icon: LucideIcon }> = {
   airuns: { to: "/ai-runs", icon: Sparkles },
 };
 
+/** The menu in groups. A group shows only the items the role has. Rare items live in "System", closed at the start. */
+const GROUPS: Array<{ id: string; label: string; items: MenuItem[]; closed?: boolean }> = [
+  { id: "work", label: "nav.groupWork", items: ["dashboard", "clients", "loans", "search", "trust"] },
+  { id: "payments", label: "nav.groupPayments", items: ["payments", "import", "unmatched", "collections"] },
+  { id: "analytics", label: "nav.groupAnalytics", items: ["reports"] },
+  { id: "system", label: "nav.groupSystem", items: ["products", "users", "audit", "backup", "airuns"], closed: true },
+];
+
 /** The logo: a cyan square with an M, and the name. `dark` is for a light background. */
 export function Logo({ dark }: { dark?: boolean }) {
   return (
@@ -47,11 +57,90 @@ function initials(name: string) {
   return (letters.length > 1 ? letters[0] + letters[letters.length - 1] : letters[0] ?? "?").toUpperCase();
 }
 
+function NavGroup({ group, items, rail, showLabel, onGo, extra }: {
+  group: (typeof GROUPS)[number]; items: MenuItem[]; rail: boolean; showLabel: boolean; onGo: () => void; extra?: boolean;
+}) {
+  const { t } = useTranslation();
+  const { closedGroups } = useShell();
+  const { pathname } = useLocation();
+  const hasActive = items.some((key) => {
+    const to = ITEMS[key].to;
+    return to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`);
+  });
+  const stored = closedGroups[group.id];
+  const open = !showLabel || rail || hasActive || !(stored ?? group.closed ?? false);
+  const linkClass = "block rounded-lg px-4 py-1.5 text-side-muted hover:bg-snow/10";
+  return (
+    <li className="mt-2 first:mt-0">
+      {showLabel && !rail && (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => toggleGroup(group.id, open)}
+          className="flex min-h-10 w-full items-center justify-between rounded-lg px-4 text-xs font-semibold uppercase tracking-wide text-side-muted hover:bg-snow/10"
+        >
+          {t(group.label)}
+          <ChevronDown className={cn("size-4 transition-transform", !open && "-rotate-90")} aria-hidden="true" />
+        </button>
+      )}
+      {showLabel && rail && <div className="mx-3 my-2 border-t border-snow/15" aria-hidden="true" />}
+      {open && (
+        <ul className="space-y-0.5">
+          {items.map((key) => {
+            const { to, icon: Icon } = ITEMS[key];
+            return (
+              <li key={key}>
+                <NavLink
+                  to={to}
+                  end={key === "dashboard" || key === "payments"}
+                  onClick={onGo}
+                  title={rail ? t(`nav.${key}`) : undefined}
+                  className={({ isActive }) =>
+                    cn(
+                      "flex min-h-12 items-center gap-3 rounded-xl px-4 text-sm font-medium text-side-text",
+                      rail && "justify-center px-0",
+                      isActive ? "bg-snow/20 font-semibold text-snow shadow-[inset_3px_0_0_var(--color-accent)] [&>svg]:text-accent" : "hover:bg-snow/10",
+                    )
+                  }
+                >
+                  <Icon className="size-5 shrink-0" aria-hidden="true" />
+                  <span className={cn(rail && "sr-only")}>{t(`nav.${key}`)}</span>
+                </NavLink>
+              </li>
+            );
+          })}
+          {extra && (
+            <>
+              <li><a className={cn(linkClass, rail && "sr-only")} href="/api/docs/" target="_blank" rel="noreferrer">{t("nav.swagger")}</a></li>
+              <li><a className={cn(linkClass, rail && "sr-only")} href="/admin/" target="_blank" rel="noreferrer">{t("nav.djangoAdmin")}</a></li>
+            </>
+          )}
+        </ul>
+      )}
+    </li>
+  );
+}
+
 export function Layout() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const { rail: railChosen, panel } = useShell();
+  const wide = useWide();
+  const rail = railChosen || (wide && panel); // a docked panel folds the menu into a rail, and it comes back when the panel closes
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key === "/") {
+        event.preventDefault();
+        togglePanel();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   if (!user) return null;
 
   async function leave() {
@@ -59,49 +148,47 @@ export function Layout() {
     navigate("/login");
   }
 
+  const groups = GROUPS.map((g) => ({ group: g, items: g.items.filter((k) => user.menu.includes(k)) })).filter((g) => g.items.length > 0 || (g.group.id === "system" && user.role === "admin"));
+  const showLabels = groups.filter((g) => g.group.id !== "work").length > 0;
+
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="flex min-h-screen">
       <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">
         {t("app.skip")}
       </a>
-      <aside className={cn("bg-side text-side-text lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto", open ? "block" : "hidden")}>
-        <div className="hidden px-5 py-6 lg:block">
-          <Logo />
+      <aside
+        data-rail={rail}
+        className={cn(
+          "group/side z-50 w-72 shrink-0 overflow-y-auto bg-side text-side-text max-lg:fixed max-lg:inset-y-0 max-lg:left-0 lg:sticky lg:top-0 lg:block lg:h-screen",
+          rail ? "lg:w-16" : "lg:w-60",
+          open ? "block" : "hidden",
+        )}
+      >
+        <div className={cn("hidden px-5 py-6 lg:block", rail && "px-3")}>
+          {rail ? <img src="/logo-mark-light.svg" alt="Microfinance IS" className="size-10" /> : <Logo />}
         </div>
-        <nav aria-label={t("nav.main")} className="px-4 pb-4">
-          <ul className="space-y-0.5">
-            {user.menu.map((key) => {
-              const { to, icon: Icon } = ITEMS[key];
-              return (
-                <li key={key}>
-                  <NavLink
-                    to={to}
-                    end={key === "dashboard" || key === "payments"}
-                    onClick={() => setOpen(false)}
-                    className={({ isActive }) =>
-                      cn(
-                        "flex min-h-12 items-center gap-3 rounded-xl px-4 text-sm font-medium text-side-text",
-                        isActive ? "bg-snow/15 font-semibold text-snow [&>svg]:text-accent" : "hover:bg-snow/10",
-                      )
-                    }
-                  >
-                    <Icon className="size-4 shrink-0" aria-hidden="true" />
-                    {t(`nav.${key}`)}
-                  </NavLink>
-                </li>
-              );
-            })}
+        <nav aria-label={t("nav.main")} className={cn("px-4 pb-4 max-lg:pt-4", rail && "px-2")}>
+          <ul>
+            {groups.map(({ group, items }) => (
+              <NavGroup key={group.id} group={group} items={items} rail={rail} showLabel={showLabels} onGo={() => setOpen(false)} extra={group.id === "system" && user.role === "admin"} />
+            ))}
           </ul>
-          {user.role === "admin" && (
-            <ul className="mt-3 space-y-0.5 border-t border-snow/15 pt-3 text-xs">
-              <li><a className="block rounded-lg px-4 py-1.5 text-side-muted hover:bg-snow/10" href="/api/docs/" target="_blank" rel="noreferrer">{t("nav.swagger")}</a></li>
-              <li><a className="block rounded-lg px-4 py-1.5 text-side-muted hover:bg-snow/10" href="/admin/" target="_blank" rel="noreferrer">{t("nav.djangoAdmin")}</a></li>
-            </ul>
-          )}
         </nav>
+        <button
+          type="button"
+          onClick={toggleRail}
+          disabled={wide && panel}
+          aria-label={rail ? t("nav.expand") : t("nav.collapse")}
+          title={rail ? t("nav.expand") : t("nav.collapse")}
+          className={cn("mx-4 mb-4 hidden min-h-10 items-center gap-2 rounded-lg px-3 text-xs text-side-muted enabled:hover:bg-snow/10 disabled:opacity-60 lg:flex", rail && "mx-2 justify-center")}
+        >
+          {rail ? <PanelLeftOpen className="size-5" aria-hidden="true" /> : <PanelLeftClose className="size-5" aria-hidden="true" />}
+          <span className={cn(rail && "sr-only")}>{t("nav.collapse")}</span>
+        </button>
       </aside>
+      {open && <button type="button" aria-label={t("nav.menu")} className="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" onClick={() => setOpen(false)} />}
 
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur sm:px-8">
           <Button
             variant="ghost"
@@ -113,6 +200,16 @@ export function Layout() {
           />
           <span className="lg:hidden"><Logo dark /></span>
           <div className="ml-auto flex flex-wrap items-center gap-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-pressed={panel}
+              aria-label={panel ? t("assistant.close") : t("assistant.open")}
+              title={`${panel ? t("assistant.close") : t("assistant.open")} (${t("assistant.hotkey")})`}
+              data-testid="assistant-toggle"
+              onClick={togglePanel}
+              icon={<Bot className={cn("size-5", panel && "text-ai")} aria-hidden="true" />}
+            />
             <LanguageSwitch />
             <ThemeSwitch />
             {/* The name opens "My account". On a small screen only the round button with the initials is shown. */}
@@ -137,6 +234,7 @@ export function Layout() {
         </main>
         <footer className="px-4 py-4 text-center text-xs text-slate-500">{t("app.footer")}</footer>
       </div>
+      <AssistantPanel />
     </div>
   );
 }

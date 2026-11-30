@@ -49,6 +49,26 @@
   --color-danger-hover: #9e0f26;
   --color-on-accent: #041240;
 
+  /* One purple, only for what the AI wrote. */
+  --color-ai: #6d28d9;
+  --color-ai-soft: #f3edff;
+
+  /* Type scale: four sizes (14, 16, 20, 28). Every Tailwind size maps to one of them. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.25rem;
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 2.25rem;
+
   --shadow-card: 0 1px 2px rgb(10 20 51 / 0.06), 0 4px 16px rgb(10 20 51 / 0.06);
 }
 

@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 
 import { cn } from "../lib/cn";
 
-export function Card({ title, action, children, className }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Card({ title, action, children, className, region }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; region?: string }) {
   return (
-    <section className={cn("min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-[var(--shadow-card)]", className)}>
+    <section aria-label={region} className={cn("min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-[var(--shadow-card)]", className)}>
       {(title || action) && (
         <div className="mb-3 flex items-center justify-between gap-3">
           {title && <h2 className="text-lg font-bold text-slate-900">{title}</h2>}

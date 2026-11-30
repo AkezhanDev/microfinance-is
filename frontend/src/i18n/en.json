@@ -28,6 +28,48 @@
     "mockBank": "Demo bank",
     "notFound": "Page not found"
   },
+  "assistant": {
+    "title": "Assistant",
+    "open": "Open assistant",
+    "close": "Close assistant",
+    "hotkey": "Ctrl + /"
+  },
+  "review": {
+    "title": "Loan officer assistant",
+    "verdictOk": "Can approve",
+    "verdictCheck": "Check manually",
+    "verdictRisk": "High risk",
+    "formulas": "Calculated by formulas",
+    "checkedBySystem": "Checked by the system",
+    "ai": "Written by AI",
+    "payment": "Monthly payment",
+    "income": "Monthly income",
+    "ratio": "Payment to income",
+    "overdue": "Overdue installments",
+    "otherLoans": "Other loans",
+    "summary": "Summary",
+    "flags": "Flags",
+    "questions": "Questions for the client",
+    "noFlags": "No flags",
+    "decisionIsYours": "Recommendation, the decision is yours",
+    "loading": "Reading the file",
+    "failed": "The assistant could not load. You can still decide.",
+    "again": "Ask again",
+    "statusOff": "AI is off",
+    "statusLimit": "AI limit reached",
+    "statusFailed": "AI did not answer",
+    "statusBlocked": "AI was not asked",
+    "field_income": "Income",
+    "field_amount": "Amount",
+    "field_term": "Term",
+    "field_payment_to_income": "Payment to income",
+    "field_late_payments": "Late payments",
+    "field_loan_history": "Loan history",
+    "field_active_loans": "Active loans",
+    "field_product_limits": "Product limits",
+    "field_repeat_application": "Repeat application",
+    "field_score": "Score"
+  },
   "error": {
     "serverTitle": "Something broke on our side",
     "serverText": "The page could not be shown. Your data is safe. Try again, or go back to the dashboard.",
@@ -43,6 +85,12 @@
   },
   "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
   "nav": {
+    "groupWork": "Work",
+    "groupPayments": "Payments",
+    "groupAnalytics": "Analytics",
+    "groupSystem": "System",
+    "collapse": "Collapse menu",
+    "expand": "Expand menu",
     "trust": "Trust ladder", "account": "My account",
     "dashboard": "Dashboard", "clients": "Clients", "loans": "Loans", "payments": "Payments",
     "import": "Bank import", "unmatched": "Unmatched", "collections": "Late clients", "search": "Search",
@@ -151,6 +199,11 @@
     "empty": "There is no schedule yet."
   },
   "ai": {
+    "rulesOnly": "Rules only",
+    "withAssistant": "With assistant",
+    "helped": "AI helped",
+    "confirmed": "AI confirmed",
+    "compareTitle": "Rules and assistant",
     "suggestOnly": "Suggestion only. A human posts the payment.",
     "button": "AI suggest",
     "again": "Suggest again",
@@ -277,7 +330,8 @@
         "approve": "Loan approved",
         "reject": "Loan rejected",
         "disburse": "Loan disbursed",
-        "close_early": "Loan closed early"
+        "close_early": "Loan closed early",
+        "ai_review": "AI review of a loan application opened"
       },
       "payment": {
         "post": "Payment posted",
