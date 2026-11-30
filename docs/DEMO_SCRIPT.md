@@ -37,3 +37,25 @@ Apply and Post change real data. Do them only on your local stack.
 - **Which model?** Groq `openai/gpt-oss-120b`, then Mistral `mistral-small-latest` if the first one fails. Default mode is rules only. Live mode needs `AI_RECONCILE_MODE=live` and a key.
 - **Do you send client data to a third party?** In live mode, names and balances of the demo clients go to the provider. This is fine for demo data only. A real bank needs a contract or a private model.
 - **Did you test it?** 34 golden rows with the answer the business rules expect, plus unit, Vitest and Playwright tests. Live results with a real model were **not** checked yet (see `docs/TEST_REPORT.md`).
+
+
+# Three more demos (Prompt 9)
+
+## Demo A: the unmatched row, rules only against the assistant (2 minutes)
+1. Log in as `collector`, open Unmatched, press "AI suggest" on a row.
+2. Show the verdict bar, then the two boxes: "Rules only" and "With assistant" (purple only on the second).
+3. With a key: point at "AI helped" or "AI confirmed". Without a key the second box is not shown and the line under the card says AI is off: say it plainly.
+4. Press Apply or Ignore: a person always decides.
+
+## Demo B: the recommendation on a loan (2 minutes)
+1. Log in as `officer2`, open loan 105 (made by officer1, waiting).
+2. Read the verdict ("Check manually") and the formula line: payment 97 145 / income 380 000 = 25 %.
+3. Show the left box (green shield, "Checked by the system") and the right box (purple "Written by AI"). Without a key it says "AI is off" and why.
+4. Show the line "Recommendation, the decision is yours" above Approve and Reject. Do not press them on production.
+
+## Demo C: a question in the portal, by voice (2 minutes)
+1. Log in as `client1`. Press the robot button in the header (or Ctrl + /). The menu folds into a rail.
+2. Press a hint: "How much do I owe?". The answer names its source ("Data from: loan balances"). Without a key it is marked "Fixed rules, not AI".
+3. Press the microphone (Chrome or Edge), say "when is my next payment", and show the text in the field. Press Send yourself: voice never sends.
+4. Try "show the loans of another client": the answer is a refusal and no model was called.
+5. Close the panel: the menu comes back.

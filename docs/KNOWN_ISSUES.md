@@ -15,3 +15,10 @@ Honest list of what is not fixed, and why. Severity: P0 breaks a flow, P1 confus
 | K9 | P2 | Password rules from the server are shown as one long sentence under the field | The text comes from Django validators. | Show the list as bullets. |
 | K10 | P2 | Safari, Firefox and a real phone were not checked, only Chromium | No devices here. | Open the five role pages on a phone. |
 | K11 | P2 | Lazy loading of pages was tried and left out: it saves only 43 kB and a user with an old tab would get a missing-file error after a deploy | Not worth the risk before the defence. | Add `React.lazy` with a reload on a missing chunk. |
+| K12 | P2 | The text on screens went down 30.6 % (1531 to 1063 words), not the 40 % that was the goal | The rest is labels, buttons and table headers that people need. Cutting more would hurt the screens. | Merge the dashboard cards for staff and move the labels of the plan tables into the column menu. |
+| K13 | P1 | Voice input was tested with a fake `SpeechRecognition`, not with real microphones. kk-KZ in Chrome, Edge and Safari is not verified | No devices and no microphone here. | Say one sentence in each browser and write the result in AI_RECONCILIATION.md. |
+| K14 | P1 | The live model answers (assistant of the officer, chat, `--compare`) were never run: no keys here. The limits of the small chat models are from documentation | No keys. | Run `reconcile_eval --compare --sleep 4` and ask 5 chat questions with a key. |
+| K15 | P2 | Chat limits live in the Django cache. With several gunicorn workers on a database cache they are shared; with a memory cache they would be per worker | Settings use the database cache outside tests. | None needed while the database cache stays. |
+| K16 | P2 | A collector has no chat (403, the panel says so). Only borrowers and staff roles have it | The collector may see only the late list. | Add a chat with the late list only. |
+| K17 | P2 | The chat guard is keyword based. A question in Latin transliteration of Russian ("kogda platyozh") is refused as off topic | A word list cannot know every spelling. | Add the common transliterated words. |
+

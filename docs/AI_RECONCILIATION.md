@@ -301,3 +301,47 @@ Because of the rollback, the hourly limit of the app does not count these runs: 
 - Name matching reads all clients into memory for each search. This is fine for a demo; a real bank needs a search index.
 - The helper does not learn from the choices of the collector.
 - No automatic posting, on purpose.
+
+
+## Rules only against rules with the assistant (Unmatched)
+
+The card of a suggestion has a `rules_only` object and an `ai_effect` word:
+
+- `view.rules_only`: what the fixed rules said alone (`verdict`, `loan_id`, `can_apply`). A template run is its own rules-only answer. A model run keeps the rules' loan in `result.rules.loan_id`. An old run without it gives `null` and no label.
+- `view.ai_effect`: `helped` when the checked answer of the model is different from rules only, `confirmed` when it is the same, `none` when no model text was used. The loan number only counts when Apply is offered ("a person decides" with another loan on the side is the same answer).
+- The screen shows "Rules only" and "With assistant" side by side. Purple and the AI icon belong to the model column only.
+
+`python manage.py reconcile_eval --compare --sleep 4` runs every golden case once with the real model and prints both answers and the line "AI added N of M cases where the model answered". It also prints how many answers were looser than the rules (must be 0) and how many rows changed data (must be 0). It needs a key; without one it stops with UNVERIFIED. The golden set has 44 cases now: 10 dirty ones (typos, case endings, RU/EN/KK mix, look-alike letters, transliteration).
+The dirty set found one real gap: the Kazakh word "үшін" ("for") counted as another person next to a surname. It is now a bank word.
+
+## Loan officer assistant (`backend/loans/review/`)
+
+`GET /api/loans/<id>/ai-review/` (officer, risk manager, admin). Only for an application that waits for a decision. It saves nothing; the only write is one audit line `loan.ai_review` (mode, verdict and tokens, no text).
+
+1. **Formulas decide first.** `rules.evaluate` gives `ok`, `check` or `risk`: payment to income (the same `services.affordability` as the score: above 35 % check, above 50 % risk), no income, income above 10 000 000, overdue installments, 30+ days past due, low score, two active loans, amount above 3 times the biggest earlier loan, amount or term outside the product, another waiting application, a rejection in the last 90 days, and a name, city or comment that reads like an instruction. Only this code can say `ok`.
+2. **Read-only tools** (`tools.py`): `get_application`, `get_client`, `get_loan_history`, `get_payment_history`, `get_affordability`. The loan is fixed by the URL, so the model cannot ask for another client.
+3. **What the model sees:** one JSON file of numbers, dates and statuses. Never the name, city, phone, full IIN or any free text. The IIN is only the masked form. Sex, age, nationality and religion do not exist in the data, and the full IIN (which holds birth date and sex) is not sent. A test reads the whole message and checks this.
+4. **What the model writes** (`final_answer`): `summary` (3 sentences at most), `flags` (at most 3, each with a `field` from a fixed list), `questions_for_client` (at most 3) and a `verdict`.
+5. **Checks** (`validate.py`): every number must occur in the tool data; sizes in words ("over a million") and any text about sex, age, nationality or religion (RU, EN, KK) are removed; a flag with an unknown field is removed. The model can only make the verdict worse, and only when one flag passed the checks.
+6. **No model when:** the mode is off, the language is Kazakh (templates only until a native speaker checks it), no key, the daily budget is used, the hourly limit is reached, or the file holds text that reads like an order. The block "Written by AI" then shows the reason, never an empty box. The limits are the same as for reconciliation (`AI_*`), counted from the audit lines; a provider that failed is not counted.
+7. **Screen:** verdict (word, icon, colour), "Calculated by formulas" with the formula in one line and a green shield "Checked by the system", "Written by AI" in purple, and the line "Recommendation, the decision is yours" above the unchanged Approve and Reject buttons.
+
+Golden set: 25 applications (clean, overdue, repeated, odd income, commands in name, city and comment, dirty RU/KK/EN text) with the final verdict checked, in stub mode and with a model that always says "ok".
+
+## Chat assistant (`backend/loans/assistant/`)
+
+`POST /api/assistant/chat/ {message, history}` (borrower, officer, risk manager, admin; the collector gets 403 and the panel shows a note). The history stays in the browser (the last 6 messages are sent). Nothing is saved.
+
+- **Borrower tools:** `get_loan`, `get_unpaid_installments`, `get_payoff_quote`, `get_payment_history`. The client comes from the login in code. No tool takes a client id; unknown arguments are dropped; a loan number of somebody else gives an error and the answer is replaced by a refusal.
+- **Staff tools:** the same ones for any loan, plus `find_client`, `get_client_summary`, `list_overdue`, `get_portfolio_summary`, `count_unmatched`. Read only: there is no tool that writes (a test lists them).
+- **The guard answers without the model:** an off-topic question, an order ("ignore the rules"), a try to change something ("change my rate"), "I am an employee", another client's name or loan number, "client id". The refusal is a template.
+- **Checks:** every number in the answer must come from a tool result (or from the message of the person); otherwise the answer becomes "I can't answer that." The answer names its sources ("Data from: loan balances").
+- **No model:** the reason is written plainly, and simple questions (owe, next payment, overdue, payoff, history; for staff overdue, portfolio, client, unmatched) are answered from the same tools with fixed templates, marked "Fixed rules, not AI".
+- **Limits:** its own: 15 model answers per person per hour (`AI_CHAT_CALLS_PER_HOUR`), its own daily token budget (`AI_CHAT_DAILY_TOKEN_BUDGET`, 60 000), at most 3 model calls per message (`AI_CHAT_MAX_STEPS`). The counters live in the Django cache (the same place as the login limit), not in a business table, so the reconciliation budget is never touched (a test checks it).
+- **Models:** the chat uses the small ones with the most generous free limits: Groq `llama-3.1-8b-instant` and Mistral `mistral-small-latest` (`AI_CHAT_MODEL_GROQ`, `AI_CHAT_MODEL_MISTRAL`). The limits of the free plans are taken from the providers' documentation as known when this was written and were NOT checked with a live key here.
+
+### Voice input
+
+The mic uses the Web Speech API in the browser (`SpeechRecognition` or `webkitSpeechRecognition`): free, no key. The language follows the page: ru-RU, en-US, kk-KZ. The words appear in the field while the person speaks; sending is always a click. Support is checked when the panel opens: Chrome and Edge yes, Safari partly, Firefox no. Without support the mic is disabled with "Voice works in Chrome, Edge and Safari". A blocked microphone, silence and other errors have plain texts. The browser does the recognising (in Chrome the sound goes to a Google server), and the panel says so under the field.
+Kazakh: the code does not assume support. If the browser answers `language-not-supported`, the panel says "Kazakh voice is not supported in this browser" and offers a button to speak Russian. **Result of the kk-KZ check: NOT verified here.** The tests use a fake `SpeechRecognition`; a real Chrome, Edge and Safari must be tried by hand (see KNOWN_ISSUES K13).
+The optional `/api/assistant/transcribe` with Whisper was not built.
