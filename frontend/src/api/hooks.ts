@@ -1,4 +1,5 @@
 // Typed hooks. One small function per API call. Every successful change reloads the data on screen.
+import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, downloadGet, downloadPost, qs, saveFile } from "./client";
@@ -27,6 +28,12 @@ export function useLoans(params: Params) {
 }
 export function useLoan(id: number) {
   return useQuery({ queryKey: ["loan", id], queryFn: () => api.get<T.LoanDetail>(`/loans/${id}/`) });
+}
+
+export function useAiReview(id: number, enabled: boolean) {
+  const { i18n } = useTranslation();
+  // The language is part of the key: the texts come from the server in the language of the page. Nothing is saved on the server.
+  return useQuery({ queryKey: ["ai-review", id, i18n.language], queryFn: () => api.get<T.LoanAiReview>(`/loans/${id}/ai-review/`), enabled, staleTime: Infinity, refetchOnWindowFocus: false, retry: false });
 }
 
 // ---- trust ladder and demo bank

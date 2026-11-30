@@ -8,6 +8,7 @@ import { Card, Facts } from "../components/Card";
 import { QueryBoundary } from "../components/States";
 import { formatDate, formatMoney } from "../lib/format";
 import { showToast } from "../lib/toast";
+import { AiReviewCard } from "./loan/LoanAiReview";
 import { ApprovalCard, ScoreCard } from "./loan/LoanApproval";
 import { LoanCharts } from "./loan/LoanCharts";
 import { LoanClientActions } from "./loan/LoanClientActions";
@@ -75,10 +76,13 @@ export default function LoanDetailPage() {
           </div>
 
           {!isClient && (
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
-              <ScoreCard loan={loan} />
-              <ApprovalCard loan={loan} />
-            </div>
+            <>
+              <div className="mt-4"><AiReviewCard loan={loan} /></div>
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <ScoreCard loan={loan} />
+                <ApprovalCard loan={loan} />
+              </div>
+            </>
           )}
 
           {isClient && <ClientStatusCard loan={loan} />}

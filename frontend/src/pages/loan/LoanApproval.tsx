@@ -68,6 +68,7 @@ export function ApprovalCard({ loan }: { loan: LoanDetail }) {
       )}
       {loan.can_decide && (
         <div className="mt-3 space-y-3">
+          <p className="text-sm text-slate-600">{t("review.decisionIsYours")}</p>
           <Input label={t("common.comment")} value={comment} onChange={(e) => setComment(e.target.value)} maxLength={300} />
           <div className="flex gap-2">
             <Button loading={decide.isPending} onClick={() => void send("approve")}>{t("loan.approve")}</Button>

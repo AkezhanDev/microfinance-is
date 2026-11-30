@@ -137,18 +137,25 @@ def explain_notes(notes):
     return lines
 
 
+def affordability(income, amount, rate, term):
+    """Monthly payment and payment-to-income ratio. ratio and pct are None when there is no income."""
+    payment = annuity_payment(amount, rate, term)
+    if income <= 0:
+        return {"payment": payment, "income": income, "ratio": None, "pct": None}
+    ratio = payment / income
+    return {"payment": payment, "income": income, "ratio": ratio, "pct": int(ratio * 100)}
+
+
 def score_application(client, amount, term, rate):
     """Simple explainable score from 0 to 100. Every point lost has a written reason."""
     score = 100
     notes = []
-    payment = annuity_payment(amount, rate, term)
-    income = client.monthly_income_kzt
-    if income <= 0:
+    fit = affordability(client.monthly_income_kzt, amount, rate, term)
+    if fit["ratio"] is None:
         score -= 30
         notes.append("no_income|30")
     else:
-        ratio = payment / income
-        pct = int(ratio * 100)
+        ratio, pct = fit["ratio"], fit["pct"]
         if ratio > Decimal("0.5"):
             score -= 40
             notes.append(f"ratio_50|{pct}|40")

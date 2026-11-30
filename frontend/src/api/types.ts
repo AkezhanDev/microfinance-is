@@ -337,3 +337,28 @@ export interface IntentResult extends PaymentIntent {
   result: "paid" | "expired";
   reason: string;
 }
+
+export type ReviewVerdict = "ok" | "check" | "risk";
+export interface LoanAiReview {
+  loan_id: number;
+  verdict: ReviewVerdict;
+  base_verdict: ReviewVerdict;
+  mode: "stub" | "live";
+  formulas: {
+    affordability: { payment_kzt: string; income_kzt: string; percent: number | null; limit_percent: number; formula: string };
+    late: { overdue_installments: number; paid_late_before: number };
+    history: { other_loans: number; active: number };
+    checks: Array<{ code: string; level: ReviewVerdict; text: string }>;
+  };
+  ai: {
+    status: "ok" | "off" | "limit" | "failed" | "blocked";
+    reason_code: string;
+    reason: string;
+    summary: string;
+    flags: Array<{ field: string; text: string }>;
+    questions: string[];
+    provider: string;
+    model: string;
+    notice: string;
+  };
+}
