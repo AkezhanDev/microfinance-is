@@ -43,15 +43,15 @@ test("14. officer1 creates, officer2 approves, the client waits, the officer dis
   const list = officer1.locator("section").filter({ has: officer1.getByRole("heading", { name: /Approved, waiting for disbursement/ }) });
   await expect(list.getByRole("link", { name: new RegExp(`#${loanPath.split("/").pop()} `) })).toBeVisible();
   await officer1.goto(loanPath);
-  await expect(officer1.getByText("Approved. Next step: disburse the loan")).toBeVisible();
+  await expect(officer1.getByText("Approved: disburse the loan")).toBeVisible();
   await officer1.getByRole("button", { name: "Disburse the loan" }).click();
   await expect(officer1.getByRole("heading", { name: /Loan #\d+/ })).toContainText("Disbursed");
 
   // --- disbursed: the client can pay the next payment in the demo bank
   await client.goto(loanPath);
   await expect(client.getByTestId("status-card-approved")).toHaveCount(0);
-  await expect(client.getByRole("button", { name: "Close the loan in the demo bank" })).toBeVisible();
-  await expect(client.getByTestId("payoff-how")).toContainText("Interest of future months is not charged");
+  await expect(client.getByRole("button", { name: "Close the loan", exact: true })).toBeVisible();
+  await expect(client.getByTestId("payoff-how")).toContainText("Their interest is not charged");
   await client.getByRole("button", { name: "Pay in the demo bank" }).click();
   await expect(client).toHaveURL(/\/mock-bank\/MB-[A-Z0-9]{12}$/);
   await client.getByRole("button", { name: "Confirm payment" }).click();

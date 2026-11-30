@@ -113,6 +113,37 @@ No key was available in the environment, so there are **no live results**. Comma
 |---|---|---|---|
 | (empty) | | | |
 
+## Prompt 9 (officer assistant, chat with voice, new frame and design)
+
+| Layer | After Prompt 8 | After Prompt 9 | Notes |
+|---|---|---|---|
+| Backend (Django tests) | 670 OK | **729 OK** | +59: officer assistant (25-application golden set, no forbidden field to the model, invented amount removed, model cannot raise a verdict, limits, nothing written), chat (isolation of borrowers by 6 ways, nothing written, guard, limits, own budget, 28 golden questions), AI effect labels, `--compare`, 10 dirty golden cases (set is 44 now) |
+| Frontend (Vitest) | 134 OK | **159 OK** in 19 files | +25: frame (rail, groups, panel, hotkey), officer block, helped/confirmed labels, chat, voice with a fake `SpeechRecognition` (supported, not supported, denied, silence, Kazakh refused) |
+| End-to-end (Playwright) | 54 passed, 1 skipped | **61 passed, 1 skipped** (6.5 min) | +7: officer block on the approval screen, chat panel (answer with source, refusals, rail, overlay at 1024, full screen at 390, hotkey). Old selectors updated for the closed System group and shorter texts; no scenario removed. Stack `mfp9`, port 8005 |
+| Screens (screenshots) | - | 5 roles x all pages x 3 widths (1440, 1024, 390), outside the repo (`~/bis-work/ui_after`) | 0 sideways scroll, 0 page errors; small text in the SVG chart axis raised to 14 |
+
+Text on screens (words a page shows by default; a "?" tip, a closed `<details>` and a toast are not counted; script `~/bis-work/verify/wordcount.py`, before = commit `b6df4b8`):
+
+| Page | Before | After |
+|---|---|---|
+| Loan (all roles) | 350 | 217 |
+| Unmatched | 154 | 103 |
+| Trust ladder | 91 | 58 |
+| Mock bank | 89 | 65 |
+| Client dashboard | 84 | 68 |
+| Products | 79 | 59 |
+| New loan | 78 | 51 |
+| Staff dashboard | 68 | 62 |
+| Backup | 66 | 39 |
+| Import | 60 | 42 |
+| Users | 57 | 33 |
+| Other 12 pages | 315 | 246 |
+| **Total** | **1531** | **1063** (-30.6 %) |
+
+The goal was -40 %: not reached (KNOWN_ISSUES K12). The count does not see the stat-tile hints that were removed from Unmatched (dynamic keys).
+
+**Not run:** any live model (officer assistant, chat, `reconcile_eval --compare`), real microphones (kk-KZ in Chrome, Edge, Safari), Safari, Firefox, a real phone, GitHub Actions, the optional `/transcribe`.
+
 ## Found issues
 
 - **No defect found by the golden set.** All 34 rows gave the answer that the rules expect, and no row offered Apply on a duplicate or an ambiguous case. The set was checked first with a shared database, and it exposed a flaw of the test world (open rows of earlier cases looked like duplicates of later ones). The fix was in the test (each case runs in a rolled-back transaction), not in the rules.

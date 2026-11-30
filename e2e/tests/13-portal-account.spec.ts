@@ -8,7 +8,7 @@ test("13a. client2 is level 2; the officer sees the trust line and the advisory 
   await expect(client.getByText("Level 2 of 4").first()).toBeVisible();
   await expect(client.getByText("Trusted").first()).toBeVisible();
   await client.getByRole("button", { name: "4", exact: true }).click();
-  await expect(client.getByText(/You would be level 4 \(Gold\)/)).toBeVisible();
+  await expect(client.getByText(/Level 4 \(Gold\)/)).toBeVisible();
 
   const officer = await loginAs(browser, "officer1");
   await officer.goto("/clients");
@@ -18,7 +18,7 @@ test("13a. client2 is level 2; the officer sees the trust line and the advisory 
   await expect(officer.getByTestId("trust-line")).toContainText("Trust level 2 (Trusted)");
   await officer.getByLabel("Product").selectOption({ label: "Standard" });
   await officer.getByLabel("Amount (KZT)").fill("1500000");
-  await expect(officer.getByTestId("over-limit")).toContainText("advisory limit of 1 000 000");
+  await expect(officer.getByTestId("over-limit")).toContainText("advisory limit (1 000 000");
   await officer.getByLabel("Amount (KZT)").fill("500000");
   await expect(officer.getByTestId("over-limit")).toBeHidden();
   expectNoProblems();

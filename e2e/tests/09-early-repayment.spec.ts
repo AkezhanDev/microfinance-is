@@ -23,7 +23,7 @@ test("9. client1 pays the next payment, then closes loan 101 in the demo bank; o
   // --- close the loan early: the amount in the quote is the amount the demo bank asks for
   await expect(client.getByRole("heading", { name: "Close the loan early" })).toBeVisible();
   const total = (await client.getByText("To pay now").locator("xpath=following-sibling::dd").textContent())!.trim();
-  await client.getByRole("button", { name: "Close the loan in the demo bank" }).click();
+  await client.getByRole("button", { name: "Close the loan", exact: true }).click();
   await expect(client).toHaveURL(/\/mock-bank\/MB-/);
   await expect(client.getByText(total).first()).toBeVisible();
   await client.getByRole("button", { name: "Confirm payment" }).click();

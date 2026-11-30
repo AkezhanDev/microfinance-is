@@ -21,14 +21,14 @@ test("2. new loans, score reasons, maker-checker and two approvals", async ({ br
   const newLoanUrl = officer1.url();
 
   await officer1.goto("/loans/105");
-  await expect(officer1.getByText(/maker-checker/)).toBeVisible();
+  await expect(officer1.getByText(/Another employee decides/)).toBeVisible();
   await expect(officer1.getByRole("button", { name: "Approve" })).toHaveCount(0);
 
   const officer2 = await loginAs(browser, "officer2");
   await officer2.goto("/loans/105");
   await officer2.getByRole("button", { name: "Approve" }).click();
   await expect(officer2.getByText("1 / 2")).toBeVisible();
-  await expect(officer2.getByText("Risk manager approval is still missing")).toBeVisible();
+  await expect(officer2.getByText("Risk approval missing")).toBeVisible();
 
   const risk = await loginAs(browser, "risk");
   await risk.goto("/loans/105");
