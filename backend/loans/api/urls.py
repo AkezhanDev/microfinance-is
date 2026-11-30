@@ -3,6 +3,7 @@ from . import schema  # noqa: F401  (registers the Swagger login scheme)
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from . import admin_views as a
+from . import assistant_views as asv
 from . import auth_views as auth
 from . import client_views as c
 from . import dashboard_views as d
@@ -11,6 +12,7 @@ from . import mock_bank_views as mb
 from . import payment_views as p
 from . import reconcile_views as rc
 from . import report_views as r
+from . import review_views as rv
 from . import trust_views as t
 
 urlpatterns = [
@@ -27,7 +29,9 @@ urlpatterns = [
     path("my/trust/", t.MyTrustView.as_view()),
     path("loans/", lv.LoanListView.as_view()),
     path("loans/<int:pk>/", lv.LoanDetailView.as_view()),
+    path("assistant/chat/", asv.ChatView.as_view()),
     path("loans/<int:pk>/decide/", lv.LoanDecideView.as_view()),
+    path("loans/<int:pk>/ai-review/", rv.AiReviewView.as_view()),
     path("loans/<int:pk>/disburse/", lv.LoanDisburseView.as_view()),
     path("loans/<int:pk>/restructure/", lv.RestructureRequestView.as_view()),
     path("loans/<int:pk>/close-early/", lv.CloseEarlyView.as_view()),

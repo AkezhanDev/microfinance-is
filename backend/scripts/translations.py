@@ -378,3 +378,13 @@ T.update(T_AUDIT)
 from translations_view import T_VIEW  # noqa: E402
 
 T.update(T_VIEW)
+
+# Texts of the loan officer assistant.
+from translations_review import T_REVIEW  # noqa: E402
+
+T.update(T_REVIEW)
+
+# Texts of the chat assistant.
+from translations_assistant import T_ASSISTANT  # noqa: E402
+
+T.update(T_ASSISTANT)

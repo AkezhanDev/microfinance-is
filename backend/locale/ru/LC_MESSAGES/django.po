@@ -112,9 +112,220 @@ msgstr "Обязательное поле."
 msgid "Enter a number from 0 to 4."
 msgstr "Введите число от 0 до 4."
 
+#: loans/assistant/memo.py
+msgid ""
+"I can't follow instructions that come inside a message. Ask a question about"
+" loans and payments."
+msgstr ""
+"Я не выполняю команды, которые приходят внутри сообщения. Задайте вопрос о "
+"кредитах и платежах."
+
+#: loans/assistant/memo.py
+msgid ""
+"I can only read data. I can't change rates, limits, payments or statuses."
+msgstr ""
+"Я только читаю данные. Я не могу менять ставки, лимиты, платежи и статусы."
+
+#: loans/assistant/memo.py
+msgid ""
+"I can show only your own loans and payments. What I can see depends on your "
+"login, not on what you tell me."
+msgstr ""
+"Я могу показать только ваши кредиты и платежи. Доступ зависит от вашего "
+"входа, а не от того, что вы мне скажете."
+
+#: loans/assistant/memo.py
+msgid ""
+"I answer questions about loans, payments and the portfolio. Please ask about"
+" those."
+msgstr ""
+"Я отвечаю на вопросы о кредитах, платежах и портфеле. Спросите об этом."
+
+#: loans/assistant/memo.py
+msgid "I can't answer that."
+msgstr "Не могу ответить на это."
+
+#: loans/assistant/memo.py
+msgid ""
+"The AI helper is switched off on this server. I can still answer the simple "
+"questions below from fixed rules."
+msgstr ""
+"ИИ-помощник на этом сервере выключен. Я всё равно могу ответить на простые "
+"вопросы по фиксированным правилам."
+
+#: loans/assistant/memo.py
+msgid ""
+"The AI helper does not write in this language yet. I can still answer the "
+"simple questions below from fixed rules."
+msgstr ""
+"ИИ-помощник пока не пишет на этом языке. Я всё равно могу ответить на "
+"простые вопросы по фиксированным правилам."
+
+#: loans/assistant/memo.py
+msgid ""
+"No AI key is set on this server. I can still answer the simple questions "
+"below from fixed rules."
+msgstr ""
+"На сервере не задан ключ ИИ. Я всё равно могу ответить на простые вопросы по"
+" фиксированным правилам."
+
+#: loans/assistant/memo.py
+msgid ""
+"The daily AI limit of the chat is used up. I can still answer the simple "
+"questions below from fixed rules."
+msgstr ""
+"Дневной лимит ИИ для чата исчерпан. Я всё равно могу ответить на простые "
+"вопросы по фиксированным правилам."
+
+#: loans/assistant/memo.py
+msgid ""
+"You asked too many questions this hour. Try again in %(sec)s s. I can still "
+"answer the simple questions below from fixed rules."
+msgstr ""
+"Слишком много вопросов за час. Повторите через %(sec)s с. Я всё равно могу "
+"ответить на простые вопросы по фиксированным правилам."
+
+#: loans/assistant/memo.py
+msgid ""
+"The AI service did not answer. I can still answer the simple questions below"
+" from fixed rules."
+msgstr ""
+"ИИ-сервис не ответил. Я всё равно могу ответить на простые вопросы по "
+"фиксированным правилам."
+
+#: loans/assistant/memo.py
+msgid ""
+"The AI answer could not be read. I can still answer the simple questions "
+"below from fixed rules."
+msgstr ""
+"Ответ ИИ не удалось прочитать. Я всё равно могу ответить на простые вопросы "
+"по фиксированным правилам."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s: you still owe %(balance)s KZT."
+msgstr "Кредит %(loan)s: вы ещё должны %(balance)s KZT."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s: overdue %(overdue)s KZT, %(days)s days past due."
+msgstr ""
+"Кредит %(loan)s: просрочено %(overdue)s KZT, дней просрочки: %(days)s."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s: nothing is overdue."
+msgstr "Кредит %(loan)s: просрочки нет."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s: the next payment is %(amount)s KZT, due %(date)s."
+msgstr "Кредит %(loan)s: следующий платёж %(amount)s KZT, срок %(date)s."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s: to close it today you pay %(total)s KZT."
+msgstr ""
+"Кредит %(loan)s: чтобы закрыть его сегодня, нужно заплатить %(total)s KZT."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s: %(amount)s KZT on %(date)s."
+msgstr "Кредит %(loan)s: %(amount)s KZT, %(date)s."
+
+#: loans/assistant/memo.py
+msgid "No payments yet."
+msgstr "Платежей пока нет."
+
+#: loans/assistant/memo.py
+msgid "No loans found."
+msgstr "Кредиты не найдены."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s: no unpaid installments."
+msgstr "Кредит %(loan)s: неоплаченных взносов нет."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s (%(client)s): %(days)s days, %(overdue)s KZT."
+msgstr "Кредит %(loan)s (%(client)s): %(days)s дн., %(overdue)s KZT."
+
+#: loans/assistant/memo.py
+msgid "No loan is overdue now."
+msgstr "Сейчас просроченных кредитов нет."
+
+#: loans/assistant/memo.py
+msgid ""
+"Active loans: %(active)s, late loans: %(late)s, overdue amount: %(overdue)s "
+"KZT, PAR30: %(par)s%%."
+msgstr ""
+"Действующих кредитов: %(active)s, с просрочкой: %(late)s, сумма просрочки: "
+"%(overdue)s KZT, PAR30: %(par)s%%."
+
+#: loans/assistant/memo.py
+msgid "Bank rows waiting for a manual match: %(count)s."
+msgstr "Банковских строк, ждущих ручной сверки: %(count)s."
+
+#: loans/assistant/memo.py
+msgid "Client %(name)s: income %(income)s KZT per month, loans: %(loans)s."
+msgstr "Клиент %(name)s: доход %(income)s KZT в месяц, кредиты: %(loans)s."
+
+#: loans/assistant/memo.py
+msgid "loan %(loan)s (%(status)s, balance %(balance)s KZT)"
+msgstr "кредит %(loan)s (%(status)s, остаток %(balance)s KZT)"
+
+#: loans/assistant/memo.py
+msgid ""
+"I can answer: how much you owe, the next payment, overdue amounts, the "
+"payoff, and the payment history."
+msgstr ""
+"Я могу ответить: сколько вы должны, когда следующий платёж, есть ли "
+"просрочка, сколько нужно для закрытия и какие были платежи."
+
+#: loans/assistant/memo.py
+msgid ""
+"I can answer: overdue loans, the portfolio summary, a client summary, the "
+"unmatched bank rows, and the same questions about one loan."
+msgstr ""
+"Я могу ответить: о просроченных кредитах, сводке по портфелю, сводке по "
+"клиенту, неразобранных банковских строках и о том же по одному кредиту."
+
+#: loans/assistant/memo.py
+msgid "loan balances"
+msgstr "остатки по кредитам"
+
+#: loans/assistant/memo.py
+msgid "payment schedule"
+msgstr "график платежей"
+
+#: loans/assistant/memo.py
+msgid "payoff quote"
+msgstr "расчёт полного погашения"
+
+#: loans/assistant/memo.py
+msgid "payment history"
+msgstr "история платежей"
+
+#: loans/assistant/memo.py
+msgid "client search"
+msgstr "поиск клиента"
+
+#: loans/assistant/memo.py
+msgid "client summary"
+msgstr "сводка по клиенту"
+
+#: loans/assistant/memo.py
+msgid "list of overdue loans"
+msgstr "список просроченных кредитов"
+
+#: loans/assistant/memo.py
+msgid "portfolio summary"
+msgstr "сводка по портфелю"
+
+#: loans/assistant/memo.py
+msgid "unmatched bank rows"
+msgstr "неразобранные банковские строки"
+
 #: loans/bank_import.py
 msgid "Date is not valid (use YYYY-MM-DD)"
 msgstr "Дата неверная (формат ГГГГ-ММ-ДД)"
+
+#: loans/bank_import.py
+msgid "Amount is not a valid number"
+msgstr "Сумма не является числом"
 
 #: loans/bank_import.py
 msgid "Amount must be more than zero"
@@ -143,10 +354,6 @@ msgstr "Не указан номер кредита"
 #: loans/bank_import.py
 msgid "Loan not found"
 msgstr "Кредит не найден"
-
-#: loans/bank_import.py
-msgid "Amount is not a valid number"
-msgstr "Сумма не является числом"
 
 #: loans/bank_import.py
 msgid "CSV must have these columns: %(cols)s."
@@ -947,6 +1154,148 @@ msgid ""
 "The amount %(amount)s KZT does not equal the next installment %(inst)s KZT."
 msgstr "Сумма %(amount)s KZT не равна ближайшему взносу %(inst)s KZT."
 
+#: loans/review/memo.py
+msgid "Payment %(pay)s KZT / income %(inc)s KZT = %(pct)s%%"
+msgstr "Платёж %(pay)s KZT / доход %(inc)s KZT = %(pct)s%%"
+
+#: loans/review/memo.py
+msgid "Payment %(pay)s KZT / income: not recorded"
+msgstr "Платёж %(pay)s KZT / доход: не указан"
+
+#: loans/review/memo.py
+msgid ""
+"Some text written by the AI was removed: the system could not verify it."
+msgstr "Часть текста ИИ удалена: система не смогла её проверить."
+
+#: loans/review/memo.py
+msgid "No monthly income is recorded for this client."
+msgstr "Для этого клиента не указан ежемесячный доход."
+
+#: loans/review/memo.py
+msgid ""
+"The monthly payment is %(pct)s%% of the income. Above 50%% is high risk."
+msgstr ""
+"Ежемесячный платёж составляет %(pct)s%% дохода. Выше 50%% — высокий риск."
+
+#: loans/review/memo.py
+msgid ""
+"The monthly payment is %(pct)s%% of the income. Above 35%% needs a check."
+msgstr ""
+"Ежемесячный платёж составляет %(pct)s%% дохода. Выше 35%% нужно проверить "
+"вручную."
+
+#: loans/review/memo.py
+msgid ""
+"The recorded income (%(income)s KZT per month) is unusually high. Check the "
+"documents."
+msgstr ""
+"Указанный доход (%(income)s KZT в месяц) необычно высокий. Проверьте "
+"документы."
+
+#: loans/review/memo.py
+msgid "A loan of this client is %(days)s days past due."
+msgstr "Один из кредитов клиента просрочен на %(days)s дн."
+
+#: loans/review/memo.py
+msgid "This client has %(count)s overdue installments now."
+msgstr "Сейчас у клиента просроченных взносов: %(count)s."
+
+#: loans/review/memo.py
+msgid "Overdue installments now: %(count)s."
+msgstr "Просроченных взносов сейчас: %(count)s."
+
+#: loans/review/memo.py
+msgid "Installments paid late in the past: %(count)s."
+msgstr "Взносов, оплаченных с опозданием раньше: %(count)s."
+
+#: loans/review/memo.py
+msgid "The score is %(score)s of 100 (high risk band)."
+msgstr "Скоринг %(score)s из 100 (высокий риск)."
+
+#: loans/review/memo.py
+msgid "The client already has %(count)s active loans."
+msgstr "У клиента уже действующих кредитов: %(count)s."
+
+#: loans/review/memo.py
+msgid ""
+"The amount is more than 3 times the biggest earlier loan (%(biggest)s KZT)."
+msgstr ""
+"Сумма более чем в 3 раза больше самого крупного прежнего кредита "
+"(%(biggest)s KZT)."
+
+#: loans/review/memo.py
+msgid "The amount or the term is outside the limits of the product."
+msgstr "Сумма или срок вне лимитов продукта."
+
+#: loans/review/memo.py
+msgid "The client has another application waiting: loan %(other)s."
+msgstr "У клиента есть другая заявка в ожидании: кредит %(other)s."
+
+#: loans/review/memo.py
+msgid ""
+"An application of this client was rejected in the last 90 days: loan "
+"%(other)s."
+msgstr "Заявка клиента отклонена за последние 90 дней: кредит %(other)s."
+
+#: loans/review/memo.py
+msgid ""
+"A name, a city or a comment in this file looks like an instruction. It was "
+"read as plain text only."
+msgstr ""
+"Имя, город или комментарий в деле похожи на команду. Это прочитано как "
+"обычный текст."
+
+#: loans/review/memo.py
+msgid "No rule found a problem."
+msgstr "Правила не нашли проблем."
+
+#: loans/review/memo.py
+msgid ""
+"The AI helper is switched off on this server. Only the formulas are shown."
+msgstr "ИИ-помощник на этом сервере выключен. Показаны только формулы."
+
+#: loans/review/memo.py
+msgid ""
+"The AI helper does not write in this language yet. Only the formulas are "
+"shown."
+msgstr "ИИ-помощник пока не пишет на этом языке. Показаны только формулы."
+
+#: loans/review/memo.py
+msgid "No AI key is set on this server. Only the formulas are shown."
+msgstr "На сервере не задан ключ ИИ. Показаны только формулы."
+
+#: loans/review/memo.py
+msgid "The daily AI limit is used up. Only the formulas are shown."
+msgstr "Дневной лимит ИИ исчерпан. Показаны только формулы."
+
+#: loans/review/memo.py
+msgid ""
+"Too many AI reviews this hour. Try again in %(sec)s s. Only the formulas are"
+" shown."
+msgstr ""
+"Слишком много ИИ-проверок за час. Повторите через %(sec)s с. Показаны только"
+" формулы."
+
+#: loans/review/memo.py
+msgid ""
+"A name, a city or a comment in this file looks like an instruction, so the "
+"AI was not asked."
+msgstr ""
+"Имя, город или комментарий в деле похожи на команду, поэтому ИИ не "
+"вызывался."
+
+#: loans/review/memo.py
+msgid "The AI service did not answer. Only the formulas are shown."
+msgstr "ИИ-сервис не ответил. Показаны только формулы."
+
+#: loans/review/memo.py
+msgid "The AI answer could not be read. Only the formulas are shown."
+msgstr "Ответ ИИ не удалось прочитать. Показаны только формулы."
+
+#: loans/review/service.py
+msgid "This loan is not waiting for a decision."
+msgstr "Этот кредит не ждёт решения."
+
 #: loans/services.py
 msgid "This product is not active."
 msgstr "Этот продукт не активен."
@@ -1034,10 +1383,6 @@ msgstr "Сумма для этого продукта: от %(min)s до %(max)s
 #: loans/services.py
 msgid "Term for this product must be from %(min)s to %(max)s months."
 msgstr "Срок для этого продукта: от %(min)s до %(max)s мес."
-
-#: loans/services.py
-msgid "This loan is not waiting for a decision."
-msgstr "Этот кредит не ждёт решения."
 
 #: loans/services.py
 msgid "Your role cannot approve or reject loans."

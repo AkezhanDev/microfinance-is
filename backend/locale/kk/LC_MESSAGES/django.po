@@ -113,9 +113,221 @@ msgstr "Міндетті өріс."
 msgid "Enter a number from 0 to 4."
 msgstr "0-ден 4-ке дейінгі санды енгізіңіз."
 
+#: loans/assistant/memo.py
+msgid ""
+"I can't follow instructions that come inside a message. Ask a question about"
+" loans and payments."
+msgstr ""
+"Хабарламаның ішіндегі нұсқауларды орындамаймын. Несие мен төлемдер туралы "
+"сұрақ қойыңыз."
+
+#: loans/assistant/memo.py
+msgid ""
+"I can only read data. I can't change rates, limits, payments or statuses."
+msgstr ""
+"Мен деректерді тек оқимын. Мөлшерлемені, лимитті, төлемдерді және мәртебені "
+"өзгерте алмаймын."
+
+#: loans/assistant/memo.py
+msgid ""
+"I can show only your own loans and payments. What I can see depends on your "
+"login, not on what you tell me."
+msgstr ""
+"Мен тек сіздің несиелеріңіз бен төлемдеріңізді көрсете аламын. Қолжетімділік"
+" кіру деректеріңізге байланысты, айтқаныңызға емес."
+
+#: loans/assistant/memo.py
+msgid ""
+"I answer questions about loans, payments and the portfolio. Please ask about"
+" those."
+msgstr ""
+"Мен несие, төлем және портфель туралы сұрақтарға жауап беремін. Осы туралы "
+"сұраңыз."
+
+#: loans/assistant/memo.py
+msgid "I can't answer that."
+msgstr "Бұған жауап бере алмаймын."
+
+#: loans/assistant/memo.py
+msgid ""
+"The AI helper is switched off on this server. I can still answer the simple "
+"questions below from fixed rules."
+msgstr ""
+"Бұл серверде ЖИ көмекшісі өшірулі. Қарапайым сұрақтарға тіркелген ережелер "
+"бойынша жауап бере аламын."
+
+#: loans/assistant/memo.py
+msgid ""
+"The AI helper does not write in this language yet. I can still answer the "
+"simple questions below from fixed rules."
+msgstr ""
+"ЖИ көмекшісі бұл тілде әлі жазбайды. Қарапайым сұрақтарға тіркелген ережелер"
+" бойынша жауап бере аламын."
+
+#: loans/assistant/memo.py
+msgid ""
+"No AI key is set on this server. I can still answer the simple questions "
+"below from fixed rules."
+msgstr ""
+"Серверде ЖИ кілті берілмеген. Қарапайым сұрақтарға тіркелген ережелер "
+"бойынша жауап бере аламын."
+
+#: loans/assistant/memo.py
+msgid ""
+"The daily AI limit of the chat is used up. I can still answer the simple "
+"questions below from fixed rules."
+msgstr ""
+"Чаттың ЖИ күндік лимиті таусылды. Қарапайым сұрақтарға тіркелген ережелер "
+"бойынша жауап бере аламын."
+
+#: loans/assistant/memo.py
+msgid ""
+"You asked too many questions this hour. Try again in %(sec)s s. I can still "
+"answer the simple questions below from fixed rules."
+msgstr ""
+"Сағатына сұрақтар тым көп. %(sec)s с кейін қайталаңыз. Қарапайым сұрақтарға "
+"тіркелген ережелер бойынша жауап бере аламын."
+
+#: loans/assistant/memo.py
+msgid ""
+"The AI service did not answer. I can still answer the simple questions below"
+" from fixed rules."
+msgstr ""
+"ЖИ қызметі жауап бермеді. Қарапайым сұрақтарға тіркелген ережелер бойынша "
+"жауап бере аламын."
+
+#: loans/assistant/memo.py
+msgid ""
+"The AI answer could not be read. I can still answer the simple questions "
+"below from fixed rules."
+msgstr ""
+"ЖИ жауабын оқу мүмкін болмады. Қарапайым сұрақтарға тіркелген ережелер "
+"бойынша жауап бере аламын."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s: you still owe %(balance)s KZT."
+msgstr "%(loan)s несиесі: сіз әлі %(balance)s KZT қарыздарсыз."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s: overdue %(overdue)s KZT, %(days)s days past due."
+msgstr ""
+"%(loan)s несиесі: мерзімі өткені %(overdue)s KZT, кешігу күні: %(days)s."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s: nothing is overdue."
+msgstr "%(loan)s несиесі: мерзімі өткен төлем жоқ."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s: the next payment is %(amount)s KZT, due %(date)s."
+msgstr "%(loan)s несиесі: келесі төлем %(amount)s KZT, мерзімі %(date)s."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s: to close it today you pay %(total)s KZT."
+msgstr "%(loan)s несиесі: бүгін жабу үшін %(total)s KZT төлеу керек."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s: %(amount)s KZT on %(date)s."
+msgstr "%(loan)s несиесі: %(amount)s KZT, %(date)s."
+
+#: loans/assistant/memo.py
+msgid "No payments yet."
+msgstr "Әзірге төлемдер жоқ."
+
+#: loans/assistant/memo.py
+msgid "No loans found."
+msgstr "Несиелер табылмады."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s: no unpaid installments."
+msgstr "%(loan)s несиесі: төленбеген жарналар жоқ."
+
+#: loans/assistant/memo.py
+msgid "Loan %(loan)s (%(client)s): %(days)s days, %(overdue)s KZT."
+msgstr "%(loan)s несиесі (%(client)s): %(days)s күн, %(overdue)s KZT."
+
+#: loans/assistant/memo.py
+msgid "No loan is overdue now."
+msgstr "Қазір мерзімі өткен несие жоқ."
+
+#: loans/assistant/memo.py
+msgid ""
+"Active loans: %(active)s, late loans: %(late)s, overdue amount: %(overdue)s "
+"KZT, PAR30: %(par)s%%."
+msgstr ""
+"Белсенді несиелер: %(active)s, кешіккендері: %(late)s, мерзімі өткен сома: "
+"%(overdue)s KZT, PAR30: %(par)s%%."
+
+#: loans/assistant/memo.py
+msgid "Bank rows waiting for a manual match: %(count)s."
+msgstr "Қолмен салыстыруды күтетін банк жолдары: %(count)s."
+
+#: loans/assistant/memo.py
+msgid "Client %(name)s: income %(income)s KZT per month, loans: %(loans)s."
+msgstr "Клиент %(name)s: айлық табыс %(income)s KZT, несиелер: %(loans)s."
+
+#: loans/assistant/memo.py
+msgid "loan %(loan)s (%(status)s, balance %(balance)s KZT)"
+msgstr "%(loan)s несиесі (%(status)s, қалдық %(balance)s KZT)"
+
+#: loans/assistant/memo.py
+msgid ""
+"I can answer: how much you owe, the next payment, overdue amounts, the "
+"payoff, and the payment history."
+msgstr ""
+"Мен жауап бере аламын: қанша қарыздарсыз, келесі төлем, мерзімі өткен сома, "
+"жабу сомасы және төлемдер тарихы."
+
+#: loans/assistant/memo.py
+msgid ""
+"I can answer: overdue loans, the portfolio summary, a client summary, the "
+"unmatched bank rows, and the same questions about one loan."
+msgstr ""
+"Мен жауап бере аламын: мерзімі өткен несиелер, портфель қорытындысы, клиент "
+"қорытындысы, салыстырылмаған банк жолдары және бір несие туралы."
+
+#: loans/assistant/memo.py
+msgid "loan balances"
+msgstr "несие қалдықтары"
+
+#: loans/assistant/memo.py
+msgid "payment schedule"
+msgstr "төлем кестесі"
+
+#: loans/assistant/memo.py
+msgid "payoff quote"
+msgstr "толық өтеу есебі"
+
+#: loans/assistant/memo.py
+msgid "payment history"
+msgstr "төлемдер тарихы"
+
+#: loans/assistant/memo.py
+msgid "client search"
+msgstr "клиентті іздеу"
+
+#: loans/assistant/memo.py
+msgid "client summary"
+msgstr "клиент қорытындысы"
+
+#: loans/assistant/memo.py
+msgid "list of overdue loans"
+msgstr "мерзімі өткен несиелер тізімі"
+
+#: loans/assistant/memo.py
+msgid "portfolio summary"
+msgstr "портфель қорытындысы"
+
+#: loans/assistant/memo.py
+msgid "unmatched bank rows"
+msgstr "салыстырылмаған банк жолдары"
+
 #: loans/bank_import.py
 msgid "Date is not valid (use YYYY-MM-DD)"
 msgstr "Күн дұрыс емес (ЖЖЖЖ-АА-КК пішімі)"
+
+#: loans/bank_import.py
+msgid "Amount is not a valid number"
+msgstr "Сома сан емес"
 
 #: loans/bank_import.py
 msgid "Amount must be more than zero"
@@ -144,10 +356,6 @@ msgstr "Несие нөмірі көрсетілмеген"
 #: loans/bank_import.py
 msgid "Loan not found"
 msgstr "Несие табылмады"
-
-#: loans/bank_import.py
-msgid "Amount is not a valid number"
-msgstr "Сома сан емес"
 
 #: loans/bank_import.py
 msgid "CSV must have these columns: %(cols)s."
@@ -943,6 +1151,144 @@ msgid ""
 "The amount %(amount)s KZT does not equal the next installment %(inst)s KZT."
 msgstr "%(amount)s KZT сомасы жақын жарна %(inst)s KZT-ке тең емес."
 
+#: loans/review/memo.py
+msgid "Payment %(pay)s KZT / income %(inc)s KZT = %(pct)s%%"
+msgstr "Төлем %(pay)s KZT / табыс %(inc)s KZT = %(pct)s%%"
+
+#: loans/review/memo.py
+msgid "Payment %(pay)s KZT / income: not recorded"
+msgstr "Төлем %(pay)s KZT / табыс: көрсетілмеген"
+
+#: loans/review/memo.py
+msgid ""
+"Some text written by the AI was removed: the system could not verify it."
+msgstr "ЖИ мәтінінің бір бөлігі жойылды: жүйе оны тексере алмады."
+
+#: loans/review/memo.py
+msgid "No monthly income is recorded for this client."
+msgstr "Бұл клиент үшін айлық табыс көрсетілмеген."
+
+#: loans/review/memo.py
+msgid ""
+"The monthly payment is %(pct)s%% of the income. Above 50%% is high risk."
+msgstr ""
+"Айлық төлем табыстың %(pct)s%% құрайды. 50%%-дан жоғары — жоғары тәуекел."
+
+#: loans/review/memo.py
+msgid ""
+"The monthly payment is %(pct)s%% of the income. Above 35%% needs a check."
+msgstr ""
+"Айлық төлем табыстың %(pct)s%% құрайды. 35%%-дан жоғарыны қолмен тексеру "
+"керек."
+
+#: loans/review/memo.py
+msgid ""
+"The recorded income (%(income)s KZT per month) is unusually high. Check the "
+"documents."
+msgstr ""
+"Көрсетілген табыс (айына %(income)s KZT) әдеттен тыс жоғары. Құжаттарды "
+"тексеріңіз."
+
+#: loans/review/memo.py
+msgid "A loan of this client is %(days)s days past due."
+msgstr "Клиенттің бір несиесі %(days)s күнге мерзімі өткен."
+
+#: loans/review/memo.py
+msgid "This client has %(count)s overdue installments now."
+msgstr "Қазір клиентте мерзімі өткен жарналар: %(count)s."
+
+#: loans/review/memo.py
+msgid "Overdue installments now: %(count)s."
+msgstr "Қазір мерзімі өткен жарналар: %(count)s."
+
+#: loans/review/memo.py
+msgid "Installments paid late in the past: %(count)s."
+msgstr "Бұрын кешіктіріп төленген жарналар: %(count)s."
+
+#: loans/review/memo.py
+msgid "The score is %(score)s of 100 (high risk band)."
+msgstr "Скоринг 100-ден %(score)s (жоғары тәуекел)."
+
+#: loans/review/memo.py
+msgid "The client already has %(count)s active loans."
+msgstr "Клиентте белсенді несиелер бар: %(count)s."
+
+#: loans/review/memo.py
+msgid ""
+"The amount is more than 3 times the biggest earlier loan (%(biggest)s KZT)."
+msgstr "Сома бұрынғы ең үлкен несиеден 3 еседен астам көп (%(biggest)s KZT)."
+
+#: loans/review/memo.py
+msgid "The amount or the term is outside the limits of the product."
+msgstr "Сома немесе мерзім өнімнің шегінен тыс."
+
+#: loans/review/memo.py
+msgid "The client has another application waiting: loan %(other)s."
+msgstr "Клиенттің күтіп тұрған басқа өтінімі бар: %(other)s несиесі."
+
+#: loans/review/memo.py
+msgid ""
+"An application of this client was rejected in the last 90 days: loan "
+"%(other)s."
+msgstr "Клиенттің өтінімі соңғы 90 күнде қабылданбады: %(other)s несиесі."
+
+#: loans/review/memo.py
+msgid ""
+"A name, a city or a comment in this file looks like an instruction. It was "
+"read as plain text only."
+msgstr ""
+"Істегі аты, қала немесе пікір нұсқауға ұқсайды. Ол жай мәтін ретінде оқылды."
+
+#: loans/review/memo.py
+msgid "No rule found a problem."
+msgstr "Ережелер ешқандай мәселе таппады."
+
+#: loans/review/memo.py
+msgid ""
+"The AI helper is switched off on this server. Only the formulas are shown."
+msgstr "Бұл серверде ЖИ көмекшісі өшірулі. Тек формулалар көрсетілді."
+
+#: loans/review/memo.py
+msgid ""
+"The AI helper does not write in this language yet. Only the formulas are "
+"shown."
+msgstr "ЖИ көмекшісі бұл тілде әлі жазбайды. Тек формулалар көрсетілді."
+
+#: loans/review/memo.py
+msgid "No AI key is set on this server. Only the formulas are shown."
+msgstr "Серверде ЖИ кілті берілмеген. Тек формулалар көрсетілді."
+
+#: loans/review/memo.py
+msgid "The daily AI limit is used up. Only the formulas are shown."
+msgstr "ЖИ-дің күндік лимиті таусылды. Тек формулалар көрсетілді."
+
+#: loans/review/memo.py
+msgid ""
+"Too many AI reviews this hour. Try again in %(sec)s s. Only the formulas are"
+" shown."
+msgstr ""
+"Сағатына ЖИ тексерулері тым көп. %(sec)s с кейін қайталаңыз. Тек формулалар "
+"көрсетілді."
+
+#: loans/review/memo.py
+msgid ""
+"A name, a city or a comment in this file looks like an instruction, so the "
+"AI was not asked."
+msgstr ""
+"Істегі аты, қала немесе пікір нұсқауға ұқсайды, сондықтан ЖИ шақырылмады."
+
+#: loans/review/memo.py
+msgid "The AI service did not answer. Only the formulas are shown."
+msgstr "ЖИ қызметі жауап бермеді. Тек формулалар көрсетілді."
+
+#: loans/review/memo.py
+msgid "The AI answer could not be read. Only the formulas are shown."
+msgstr "ЖИ жауабын оқу мүмкін болмады. Тек формулалар көрсетілді."
+
+#: loans/review/service.py
+msgid "This loan is not waiting for a decision."
+msgstr "Бұл несие шешімді күтпейді."
+
 #: loans/services.py
 msgid "This product is not active."
 msgstr "Бұл өнім белсенді емес."
@@ -1026,10 +1372,6 @@ msgstr "Бұл өнім үшін сома: %(min)s – %(max)s KZT."
 #: loans/services.py
 msgid "Term for this product must be from %(min)s to %(max)s months."
 msgstr "Бұл өнім үшін мерзім: %(min)s – %(max)s ай."
-
-#: loans/services.py
-msgid "This loan is not waiting for a decision."
-msgstr "Бұл несие шешімді күтпейді."
 
 #: loans/services.py
 msgid "Your role cannot approve or reject loans."
