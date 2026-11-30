@@ -27,6 +27,8 @@ MATRIX = [
     ("GET", "loans/", "loans/", STAFF),
     ("POST", "loans/", "loans/", {"officer1"}),
     ("GET", "loans/<int:pk>/", "loans/{loan_a}/", EVERYONE - {"collector"}),
+    ("GET", "loans/<int:pk>/ai-review/", "loans/999999/ai-review/", STAFF),
+    ("POST", "assistant/chat/", "assistant/chat/", STAFF | CLIENT),
     ("POST", "loans/<int:pk>/decide/", "loans/999999/decide/", {"officer1", "risk"}),
     ("POST", "loans/<int:pk>/disburse/", "loans/999999/disburse/", {"officer1", "admin"}),
     ("POST", "loans/<int:pk>/restructure/", "loans/999999/restructure/", {"officer1"}),

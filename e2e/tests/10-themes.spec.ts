@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { checkContrast, loginThemed, watchErrors, type ContrastFailure, type Theme } from "../helpers";
+import { checkContrast, loginThemed, openSystem, watchErrors, type ContrastFailure, type Theme } from "../helpers";
 
 // Light, dark and system: every page of every role must be readable (WCAG contrast) in each mode.
 const MODES: Array<{ label: string; theme: Theme; scheme: "light" | "dark"; resolved: "light" | "dark" }> = [
@@ -26,7 +26,9 @@ for (const mode of MODES) {
     test(`10. ${role} sees every page with good contrast: ${mode.label}`, async ({ browser }) => {
       const { page, errors } = await loginThemed(browser, role, mode.theme, mode.scheme);
       await expect(html(page)).toHaveAttribute("data-theme", mode.resolved);
-      const menu = await page.locator("aside nav ul").first().locator("a").evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+      await openSystem(page);
+      const all = await page.locator("aside nav a").evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+      const menu = all.filter((href) => !/^\/(api|admin)\//.test(href));
       expect(menu.length).toBeGreaterThan(0);
 
       const bad: Record<string, ContrastFailure[]> = {};

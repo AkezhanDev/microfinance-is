@@ -31,6 +31,11 @@ export function expectNoProblems() {
 }
 
 export const nav = (page: Page) => page.locator("aside nav"); // its name is translated, so we find it by place
+/** The rare items live in the System group, closed at the start. Open it when the role has it. */
+export async function openSystem(page: Page) {
+  const group = nav(page).getByRole("button", { name: "System", exact: true });
+  if ((await group.count()) > 0 && (await group.getAttribute("aria-expanded")) === "false") await group.click();
+}
 export const toast = (page: Page) => page.getByRole("status").or(page.getByRole("alert"));
 export const stat = (page: Page, label: string) => page.getByRole("group", { name: label, exact: true });
 

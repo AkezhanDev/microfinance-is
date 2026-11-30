@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { checkContrast, expectNoProblems, loginAs, loginThemed, nav } from "../helpers";
+import { checkContrast, expectNoProblems, loginAs, loginThemed, nav, openSystem } from "../helpers";
 
 // The card of the reconciliation agent, in stub mode (rules only, no keys, no network): the four verdicts, what Apply does,
 // the tiles, the 429 button, the admin page of runs, two languages, a phone width. Rows are made by the test, so it does not
@@ -107,6 +107,7 @@ test("16. the card says what the agent found, what Apply does, and what happened
 
   // --- the page of runs: admin yes (in the menu), collector and client no
   const admin = await loginAs(browser, "admin");
+  await openSystem(admin);
   await expect(nav(admin).getByRole("link", { name: "AI runs" })).toBeVisible();
   await admin.goto("/ai-runs");
   await expect(admin.getByRole("region", { name: "AI runs" })).toContainText("E16-5");
