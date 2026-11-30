@@ -11,7 +11,7 @@ export function cardView(verdict: AiVerdict = "check", patch: Partial<AiView> = 
     steps: [{ kind: "rules", label: "Read the payment text and amount", detail: "47 279.80 KZT, 2026-11-10", ok: true, ms: null },
       { kind: "model", label: "No AI model was used", detail: "AI is switched off, so only fixed rules were used", ok: true, ms: null }],
     checks: [{ status: "ok", text: "Loan 101 is active." }, { status: "warn", text: "The amount 47 279.80 KZT does not equal the next installment 50 000 KZT." }],
-    model_notes: [], source: { kind: "rules", label: "Rules only", reason_code: "mode_off", reason_text: "AI is switched off, so only fixed rules were used" },
+    model_notes: [], rules_only: { verdict, loan_id: posts ? 101 : null, can_apply: posts }, ai_effect: "none", source: { kind: "rules", label: "Rules only", reason_code: "mode_off", reason_text: "AI is switched off, so only fixed rules were used" },
     ...patch,
   };
 }

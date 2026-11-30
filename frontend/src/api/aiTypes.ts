@@ -19,6 +19,10 @@ export interface AiView {
   steps: AiStep[];
   checks: Array<{ status: "ok" | "warn"; text: string }>;
   model_notes: string[]; // written by the model, not verified
+  /** What the fixed rules alone said (null: an old run that did not save it). */
+  rules_only: { verdict: AiVerdict; loan_id: number | null; can_apply: boolean } | null;
+  /** "helped": the checked answer of the model differs from rules only. "confirmed": the same. "none": no model text. */
+  ai_effect: "none" | "helped" | "confirmed";
   source: { kind: "ai" | "rules"; label: string; reason_code: string; reason_text: string; wait_seconds?: number };
 }
 /** A suggestion for one unmatched bank row. It only suggests: a person applies it with "resolve". */

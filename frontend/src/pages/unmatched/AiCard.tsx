@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { useResolve } from "../../api/hooks";
 import type { AiStep, AiSuggestion, AiVerdict, UnmatchedRow } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
+import { AiLabel } from "../../components/AiMark";
 import { Button } from "../../components/Button";
 import { cn } from "../../lib/cn";
 import { showToast } from "../../lib/toast";
@@ -18,6 +19,29 @@ const VERDICT: Record<AiVerdict, { Icon: LucideIcon; box: string }> = {
   blocked: { Icon: ShieldAlert, box: "border-red-700 bg-red-50 text-red-900" },
 };
 const STEP_ICON: Record<AiStep["kind"], LucideIcon> = { rules: FileSearch, tool: Wrench, model: Sparkles, validation: ShieldCheck };
+
+/** Two answers side by side: the fixed rules alone, and the rules with the assistant. The AI label only where a model wrote. */
+export function Compare({ view }: { view: AiSuggestion["view"] }) {
+  const { t } = useTranslation();
+  if (view.source.kind !== "ai" || !view.rules_only) return null;
+  const only = view.rules_only;
+  const OnlyIcon = VERDICT[only.verdict].Icon;
+  const WithIcon = VERDICT[view.verdict].Icon;
+  return (
+    <section aria-label={t("ai.compareTitle")} data-testid="ai-compare" className="grid gap-2 sm:grid-cols-2">
+      <div className="rounded-md border border-slate-300 bg-white p-2.5">
+        <p className="text-xs font-semibold uppercase text-slate-600">{t("ai.rulesOnly")}</p>
+        <p className="mt-1 flex items-center gap-1.5 font-medium" data-testid="ai-compare-rules"><OnlyIcon className="size-4" aria-hidden="true" />{t(`ai.verdict.${only.verdict}`)}{only.loan_id !== null && ` · ${only.loan_id}`}</p>
+      </div>
+      <div className="rounded-md border border-ai/40 bg-ai-soft p-2.5">
+        <p className="flex flex-wrap items-center justify-between gap-1"><AiLabel>{t("ai.withAssistant")}</AiLabel>
+          {view.ai_effect !== "none" && <span data-testid="ai-effect" data-effect={view.ai_effect} className="rounded-full bg-ai px-2 py-0.5 text-xs font-semibold text-snow">{t(view.ai_effect === "helped" ? "ai.helped" : "ai.confirmed")}</span>}
+        </p>
+        <p className="mt-1 flex items-center gap-1.5 font-medium" data-testid="ai-compare-ai"><WithIcon className="size-4" aria-hidden="true" />{t(`ai.verdict.${view.verdict}`)}{view.preview.loan_id !== null && ` · ${view.preview.loan_id}`}</p>
+      </div>
+    </section>
+  );
+}
 
 export function VerdictBar({ verdict, headline }: { verdict: AiVerdict; headline: string }) {
   const { t } = useTranslation();
@@ -80,6 +104,7 @@ export function SuggestionPanel({ row, suggestion }: { row: UnmatchedRow; sugges
   return (
     <section aria-label={t("ai.panel")} data-testid="ai-panel" className="space-y-3 rounded-md border border-slate-300 bg-slate-50 p-3 text-sm">
       <VerdictBar verdict={view.verdict} headline={view.headline} />
+      <Compare view={view} />
       <p data-testid="ai-preview" className="font-medium text-slate-900">
         {view.preview.text}
         {view.preview.loan_id !== null && canOpenLoans && (
