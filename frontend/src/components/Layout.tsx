@@ -11,6 +11,8 @@ import { useAuth } from "../auth/AuthContext";
 import { cn } from "../lib/cn";
 import { toggleGroup, togglePanel, toggleRail, useShell, useWide } from "../lib/shell";
 import { AssistantPanel } from "./AssistantPanel";
+import { ChatPanel } from "./chat/ChatPanel";
+import { clearChat } from "../lib/chatStore";
 import { Button } from "./Button";
 import { ThemeSwitch } from "../theme/ThemeSwitch";
 import { LanguageSwitch } from "./LanguageSwitch";
@@ -144,6 +146,7 @@ export function Layout() {
   if (!user) return null;
 
   async function leave() {
+    clearChat(); // the conversation must not be seen by the next person on this browser
     await logout();
     navigate("/login");
   }
@@ -234,7 +237,7 @@ export function Layout() {
         </main>
         <footer className="px-4 py-4 text-center text-xs text-slate-500">{t("app.footer")}</footer>
       </div>
-      <AssistantPanel />
+      <AssistantPanel><ChatPanel /></AssistantPanel>
     </div>
   );
 }

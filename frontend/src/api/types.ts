@@ -362,3 +362,18 @@ export interface LoanAiReview {
     notice: string;
   };
 }
+
+export interface ChatReply {
+  answer: string;
+  sources: Array<{ code: string; label: string }>;
+  refused: boolean;
+  reason: string;
+  kind: "ai" | "rules" | "refusal";
+  provider: string;
+  model: string;
+  wait_seconds: number;
+}
+export interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}

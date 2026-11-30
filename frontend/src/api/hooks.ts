@@ -36,6 +36,9 @@ export function useAiReview(id: number, enabled: boolean) {
   return useQuery({ queryKey: ["ai-review", id, i18n.language], queryFn: () => api.get<T.LoanAiReview>(`/loans/${id}/ai-review/`), enabled, staleTime: Infinity, refetchOnWindowFocus: false, retry: false });
 }
 
+export const useChat = () =>
+  useMutation({ mutationFn: (b: { message: string; history: T.ChatTurn[] }) => api.post<T.ChatReply>("/assistant/chat/", b) });
+
 // ---- trust ladder and demo bank
 export function useMyTrust(extra: number) {
   return useQuery({ queryKey: ["my-trust", extra], queryFn: () => api.get<T.Trust>("/my/trust/" + qs({ extra })) });
