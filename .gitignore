@@ -12,3 +12,8 @@ backend/backups/*.json
 backend/backups/*.sql
 playwright-report/
 test-results/
+.env.*
+!.env.example
+*.sqlite3
+*.dump
+*.pem
