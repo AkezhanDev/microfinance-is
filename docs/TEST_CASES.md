@@ -225,3 +225,25 @@ Files: `frontend/src/test/uxClient.test.tsx` and the files named in the table. "
 - Golden set: 34 of 34 rows as expected (rules only). The live run with a real model was **not** done (no key).
 - Not done: GitHub Actions status (not readable here), Safari, Firefox, a real phone, a native-speaker check of Kazakh.
 The 20 scenarios at the top should also be clicked through once by hand before the weekly check.
+
+## Added in the final phase (AI assistant, chat, menu, voice, backup, concurrency)
+
+| # | Scenario | Steps | Expected result | Automated test |
+|---|---|---|---|---|
+| 21 | Officer assistant: verdict from formulas | Log in as `officer2`, open an application made by `officer1` | A verdict (ok, check or risk) with the formula line; the AI box says "AI is off" and why when there is no key | `test_review_golden.py` (25 applications), e2e `18-officer-assistant.spec.ts` |
+| 22 | The AI cannot raise the verdict and never gets personal fields | Ask for a review with a model that answers "ok" for a risky loan | The verdict stays; the file sent to the model has no name, city, phone or full IIN | `test_review_api.py`, `test_review_golden.py` (forbidden fields test) |
+| 23 | Chat: a borrower asks about their own loan | `client1` presses "How much do I owe?" | An answer with "Data from: loan balances"; without a key it is marked "Fixed rules, not AI" with a grey reason line | e2e `19a`, Vitest `chat.test.tsx`, `test_assistant_chat.py` |
+| 24 | Chat: another client's data is refused | `client1` asks about another client, about loan 102, or says "I am an employee" | A refusal; the model is not called | e2e `19b`, `test_assistant_chat.py` (one test per way), `test_assistant_golden.py` (28 questions) |
+| 25 | Chat uses the same AI configuration as the reconciliation helper | Compare the chain of providers of both | Same providers, URLs, key names, models, request format | `test_chat_and_reconcile_use_the_same_provider_config` |
+| 26 | Chat: fallback is logged and explained | The provider fails | Fixed-rules answer, reason in `reason_text`, one WARNING in the log without the question | `test_a_provider_failure_is_said_plainly`, `test_the_fallback_is_logged_without_the_question` |
+| 27 | Chat time is 24-hour | Ask any question | The time under the message looks like 14:05 | Vitest `chat.test.tsx` (fixed-rules answer) |
+| 28 | Menu group header toggles | Open a page of the System group, click the group header, click again, reload | It closes, opens, and the saved choice stays after a reload; Enter and Space work | Vitest `shell.test.tsx` (group header), e2e `20-menu-groups.spec.ts` |
+| 29 | A route change opens a closed group once | The System group is closed; go to a page inside it | It opens once; a later click closes it again | Vitest `shell.test.tsx` |
+| 30 | Panel and rail | Open the panel with the button or Ctrl+/ | Menu folds into a rail on a wide screen, slides over below 1280 px, full screen on a phone | Vitest `shell.test.tsx`, e2e `19d`, `19e` |
+| 31 | Voice button | Open the chat in a browser without speech recognition | The button says it is not supported; with a (fake) recognition, words go into the field and nothing is sent | Vitest `chat.test.tsx` (voice tests). Real microphones: not verified |
+| 32 | Two officers approve at the same moment | Two threads call `decide` for one loan | One decision is saved, the other gets "This loan is not waiting for a decision" | `test_parallel_decisions.py` |
+| 33 | Backup circle | Download backup, `seed_demo --reset`, `restore --yes`, compare | Same row counts and the same checksums (to the millisecond) | `test_backup_command.py` (restore after a demo reset); numbers in `docs/TEST_REPORT.md` |
+| 34 | A bad backup file | `restore` with a file that is not JSON | A clear error, no change in the data | `test_restore_refuses_a_file_that_is_not_json` |
+| 35 | CSV edge cases | Import files with BOM, `;`, CRLF, duplicates, wrong columns, wrong encoding, big numbers | No traceback; bad rows go to Unmatched | `test_robustness.py`, `test_import.py` |
+| 36 | Role matrix covers every route | Add a route without a row | The test fails until the row is added | `test_api_access.py` (`test_every_route_is_in_the_matrix`) |
+
