@@ -55,7 +55,7 @@ export default function ImportPage() {
           </form>
         </Card>
         <Card title={t("import.format")}>
-          <pre className="overflow-x-auto rounded bg-slate-100 p-2 font-mono text-xs text-slate-700">{SAMPLE}</pre>
+          <pre tabIndex={0} className="overflow-x-auto rounded bg-slate-100 p-2 font-mono text-xs text-slate-700">{SAMPLE}</pre>
         </Card>
       </div>
 

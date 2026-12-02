@@ -41,7 +41,7 @@ export default function BackupPage() {
         </Card>
         <Card title={t("backup.restore")}>
           <InfoTip className="mb-3" text={t("backup.restoreHelp")} />
-          <pre className="overflow-x-auto rounded bg-slate-100 p-2 font-mono text-xs">{"python manage.py backup\npython manage.py restore backups/FILE.json"}</pre>
+          <pre tabIndex={0} className="overflow-x-auto rounded bg-slate-100 p-2 font-mono text-xs">{"python manage.py backup\npython manage.py restore backups/FILE.json"}</pre>
         </Card>
       </div>
       <h2 className="mt-6 mb-2 text-lg font-semibold">{t("backup.last")}</h2>
