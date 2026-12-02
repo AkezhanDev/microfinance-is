@@ -2,6 +2,55 @@
 
 Date: 29 November 2026 (Prompt 7 run 00:37 to 01:10, Prompt 8 run 22:00 to 23:30, Almaty). Branch `main`, local commits, not pushed. Every number below was produced by a command in this section.
 
+## Final phase (3 December 2026): numbers, backup circle, audit
+
+Run on a local Docker stack (project `mfp10`, port 8010, demo data), Almaty time. Branch `main`, not pushed.
+
+| Layer | Before (after Prompt 9) | Final | Notes |
+|---|---|---|---|
+| Backend (Django tests) | 729 OK | **736 OK** | +7: chat and reconcile use one provider config, fallback logged without the question, `tool_use_failed` without a final-answer tool, two officers at the same moment (2), restore after a demo reset, bad backup file |
+| Frontend (Vitest) | 159 OK | **162 OK** | +3: menu group header (2), fixed-rules answer with the grey reason line and 24-hour time |
+| End-to-end (Playwright) | 61 passed, 1 skipped | **62 passed, 1 skipped** (5.1 min) | +1: `20-menu-groups.spec.ts`. The skipped one only makes screenshots when asked |
+| Lint, type check, build | clean | clean | `eslint`, `tsc --noEmit`, `npm run build` |
+| `makemigrations --check --dry-run` | no changes | no changes | no migration in this phase |
+| `check --deploy` | | 2 warnings (SESSION_COOKIE_SECURE, CSRF_COOKIE_SECURE) | They appear because this run had no `SECURE_COOKIES=1`; `render.yaml` sets it. Not checked on the real server |
+| Golden sets (inside the backend tests) | 44 / 25 / 28 | 44 / 25 / 28 pass | reconciliation, officer review, chat; fake provider, no network |
+| i18n parity en / ru / kk | pass | pass | Vitest `i18nParity.test.ts` and backend `test_translations_complete.py` |
+
+### Defects found and fixed in this phase
+
+- **Menu group header** did not close a group that held the active page. Fixed; tests: Vitest (click, second click, reload, once per route change), e2e `20`.
+- **Chat fallback.** The chat used another small model than the reconciliation helper, and the retry after `tool_use_failed` forced a tool the chat does not have. The chat now builds its chain from the same function as the reconciliation helper (a test compares both), logs one WARNING per fallback, shows the reason in small grey text and has `manage.py ai_smoke --chat`. The real cause on the server is **not confirmed** (no key here).
+- **Restore** stopped with "duplicate key ... username" when the users in the database had the same names but other ids (found by the circle below). Fixed in `restore.py`; test added.
+
+### Backup circle (required for the defense)
+
+Steps (local stack, 3 December 2026):
+
+1. The admin presses "Download JSON backup" (API `POST /api/backup/download/`): HTTP 200, 35 533 bytes, 129 objects.
+2. Checksums of five tables are taken: row count, `md5` of all rows in key order (`exact`), and the same with times cut to milliseconds (`ms`).
+3. The data is spoiled: `manage.py seed_demo --reset` (new users with new ids, other clients, loans and payments).
+4. `manage.py restore FILE --yes` loads the backup in one transaction.
+5. Checksums are taken again and compared.
+
+| Table | Rows before | Rows after spoil | Rows after restore | `ms` checksum before = after restore | `exact` before = after restore |
+|---|---|---|---|---|---|
+| clients | 5 | 5 | 5 | `f0f9e0fb4eba` = `f0f9e0fb4eba`, yes | yes |
+| loans | 8 | 8 | 8 | `4c8841ba2c66` = `4c8841ba2c66`, yes | yes |
+| installments | 42 | 42 | 42 | `992b92fb6d3c` = `992b92fb6d3c`, yes | yes |
+| payments | 21 | 20 | 21 | `b9edeacd100e` = `b9edeacd100e`, yes | **no** (`edd1eb714a55` before, `b9edeacd100e` after) |
+| loan_decisions | 8 | 8 | 8 | `1c2e4a4af6fe` = `1c2e4a4af6fe`, yes | yes |
+
+Also equal: all 129 objects of a new dump against the backup file (no differing field), 7 users, the view `loan_balances` has 8 rows.
+The only difference is one `payments` row with a time in microseconds (created a moment before the backup): the JSON backup keeps times to the millisecond (Django JSON format). It is documented as K19. For an exact copy use `pg_dump` (README).
+The first attempt of this circle failed on the duplicate user name; after the fix in `restore.py` the circle is as above.
+
+### History audit before the repository becomes public
+
+Scan of the whole git history (166 commits, all branches): no real key, token, password or private key. The only key-like strings are fake test values (`gsk_ABCDEFGH...0123456789` in a redaction test, `neo:secret` and `u:p` in URL parser tests). No environment file, SQL dump, database file or backup file was ever tracked (`backend/sql/db_roles*.sql` are role scripts with the placeholder `change-me` in comments). None of the local-only files was ever tracked. No co-author line and no AI tool name in any commit message. Authors: five name and e-mail pairs, all GitHub no-reply addresses of the five members.
+
+**Not run in this phase:** real AI models for the officer review and the chat, real microphones, Safari, Firefox, a phone, GitHub Actions, the real Render site, restore on the real server.
+
 ## Scope
 
 The whole project (backend, frontend, end-to-end) with the focus of this week: the bank reconciliation agent (rules, tools, checks, card, run log).

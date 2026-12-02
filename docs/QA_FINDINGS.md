@@ -1,3 +1,39 @@
+# QA findings: final phase (3 December 2026)
+
+Severity: **P0** breaks a flow, **P1** wrong or blocks a required feature, **P2** minor. Role names: officer1, officer2, risk, collector, admin, client1.
+The older section (Prompt 8, 29 November) is below.
+
+## How it was checked
+
+- Walk-through harness (outside the repo, Playwright and axe-core), local stack, demo data: 6 roles x every page of the role x 3 languages x 2 themes x 2 widths (1280 and 390 px) = **828 page loads**. Result: 0 console messages, 0 API answers 4xx or 5xx, 0 page problems (overflow, raw keys, controls without a name, dead links), 0 broken links. axe (WCAG A and AA): 2 violations in 345 loads (F4 below, fixed after the run).
+- The 138 "untranslated" strings the harness lists are names, bank references and the sample CSV (data, not interface text), plus the one known stored text (K1).
+- Full automated runs: backend 736 OK, Vitest 162 OK, e2e 62 passed and 1 skipped, lint, type check and build clean (`docs/TEST_REPORT.md`).
+- Backup circle with checksums (`docs/TEST_REPORT.md`). Two officers at the same moment (`test_parallel_decisions.py`).
+- Not checked: a real model for the officer review and the chat, real microphones, Safari, Firefox, a phone, a screen reader, the real Render site.
+
+## Findings
+
+| ID | Screen | Role | Steps | Expected | Got | Severity | Status |
+|---|---|---|---|---|---|---|---|
+| F1 | Left menu, group header | any (seen on the real site) | Open a page of the group WORK, click the header WORK | The group closes; the next click opens it; the choice is kept after a reload | Nothing happened: a group with the active page was forced open | P1 | Fixed (`Layout.tsx`, `shell.ts`); Vitest x2, e2e `20` |
+| F2 | Chat panel | any (seen on the real site) | Ask any question | An AI answer (or a clear reason) | "The AI service did not answer" and fixed rules every time | P1 | Fixed in code (same providers and models as the working reconciliation helper, retry fixed, reason line, log WARNING, `ai_smoke --chat`). The real cause is **not confirmed** (no key here): K18 |
+| F3 | Backup restore (server command) | admin | Download a backup, run `seed_demo --reset`, run `restore` | The backup comes back | Stopped with "duplicate key ... username": users with the same names and other ids | P1 | Fixed (`restore.py`); test `test_restore_works_when_the_users_have_other_ids` |
+| F4 | Backup page and Import page, 390 px | admin | Tab through the page | The scrollable command box can be reached with the keyboard | axe: "Scrollable region must have keyboard access" | P2 | Fixed (`tabIndex=0` on the two boxes) |
+| F5 | Chat panel, time under a message | any | Ask a question | Time in 24-hour form, for example 14:05 | The format followed the browser locale (could be 2:05 PM) | P2 | Fixed (fixed 24-hour format); Vitest |
+| F6 | Two officers press Approve at the same moment | officer2, risk | Two parallel requests | One decision, the other person gets a plain message, nothing broken | Was only tested one after the other (K6) | P1 | Closed by test `test_parallel_decisions.py` (behaviour was already right) |
+
+## Before and after
+
+| Severity | Found | Fixed | Open (with reason) |
+|---|---|---|---|
+| P0 | 0 | 0 | 0 |
+| P1 | 4 (F1, F2, F3, F6) | 4 (F2 only in code, not confirmed on the server) | F2: real cause unknown without a key (K18) |
+| P2 | 2 (F4, F5) | 2 | 0 |
+
+Open items that are not defects of the code are in `docs/KNOWN_ISSUES.md` (K7, K8, K10, K13, K14, K18, K20).
+
+---
+
 # QA findings (Prompt 8): before and after
 
 Date: 29.11.2026. Before = commit `4afbd1f` (the state after the AI agent work). After = the commits of Prompt 8 on top of it.
