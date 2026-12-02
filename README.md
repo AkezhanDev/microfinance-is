@@ -1,10 +1,97 @@
 # Microfinance IS
 
-Team 55 · INFT3107 "Basics of Information Systems" · KBTU
+| | |
+|---|---|
+| Course | INFT3107 "Basics of Information Systems", KBTU |
+| Lecture time | Thursday 8:00–11:00 |
+| Group | TODO: group number and name (not found in the repo; the owner fills it in) |
+| Team number | 55 |
+| Project name | Microfinance IS |
+
+## Team
+
+Only student IDs are written here (no names).
+
+| Student ID | GitHub username | My contribution |
+|---|---|---|
+| 24B031642 | [AkezhanDev](https://github.com/AkezhanDev) | Architecture and security: Docker Compose, nginx, Django settings, login and roles (permissions), database SQL roles, deploy on Render and Neon |
+| 24B032175 | [assetbyte](https://github.com/assetbyte) | Systems analysis and requirements: loan products, scoring and approval rules, loan application and approval screens, this README |
+| 24B032170 | [GhostInTheGit](https://github.com/GhostInTheGit) | Data and database: models, migrations, management commands, backup and restore, restructuring screens, DATABASE.md and the ER diagram |
+| 24B031965 | [AyaulymNassipkali](https://github.com/AyaulymNassipkali) | Testing, analytics and integration: backend tests, end-to-end tests, CI, bank import and payments, reports |
+| 24B032116 | [Shyrynbek-Shugyla](https://github.com/Shyrynbek-Shugyla) | Application and development: React pages, components, API client, translations en / ru / kk, Unmatched screen |
+
+The proof of each contribution is the commits of that account (`git log --author`) and the files of that area.
+
+## What the system does
 
 A web system for a microfinance company. It follows one loan from the application to the last
 payment: score, approval, disbursement, payment plan, bank import, late payments,
 restructuring, early loan closing, reports and backup.
+Seven demo users in five roles (client, loan officer, risk manager, collector, admin) see different screens.
+An AI helper reads bank rows, reviews applications and answers questions in a chat, but a person always decides.
+
+## Where the code is
+
+`src/` in the course template means two folders here:
+
+- `backend/`: Django REST API, business rules, database migrations (**the API part of `src/`**)
+- `frontend/`: React + TypeScript app (**the web part of `src/`**)
+
+We did not rename them, because the CI and the deploy use these paths. Other folders:
+`seed/` (demo data and demo accounts), `e2e/` (Playwright tests), `docs/` (documents and diagrams),
+`.env.example`, `AI_USAGE.md`.
+
+## How to run
+
+You need Docker Desktop (or Docker Engine with Compose). In the repo folder:
+
+```bash
+docker compose up --build
+```
+
+Open **http://localhost:8000**, log in as `officer1` / `Demo12345!`. More in "Quick start" below.
+The demo accounts are in [seed/README.md](seed/README.md). All environment variables are in [.env.example](.env.example).
+
+## Status of the 4 demo components
+
+| Component | Status | Where to see it |
+|---|---|---|
+| 5+ functions | Working: clients, loan application with score, two-step approval (maker-checker), disbursement and payment plan, bank CSV import, unmatched payments, restructuring, early closing, collection list, reports (PAR30), AI helper | Log in as `officer1`, `officer2`, `risk`, `collector`, `admin` (see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)) |
+| Several languages | Working: English, Russian, Kazakh (switch in the top bar). The Kazakh text was made with AI and is not yet read by a native speaker | Top bar, buttons EN / RU / KK |
+| Search | Working: one search over clients, loans and payments | Menu "Search" (officer, risk, admin) |
+| Admin panel | Working: users and roles (create, edit, delete), loan products, audit log, backup download, AI runs | Log in as `admin` |
+
+Verified items and open problems: [docs/DEFENSE_CHECKLIST.md](docs/DEFENSE_CHECKLIST.md), [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
+
+## What the AI does, what formulas do, what a person decides
+
+| Part | Who works | Who decides |
+|---|---|---|
+| Score of a loan, payment plan, balance, PAR30, verdict ok / check / risk of an application | Formulas and database rules | Formulas (the AI cannot raise a verdict) |
+| Suggestion for an unmatched bank row | Rules first, then an AI model that can only lower the confidence | A person presses Apply or Ignore |
+| AI review on the approval screen: summary, flags, questions | AI model (never sees the IIN, name, phone) | The officer or the risk manager approves or rejects |
+| Chat in the right panel | AI model with read-only tools (a client sees only their own loans) | Nobody: the chat changes nothing |
+
+No key set or no answer: fixed rules answer and the screen says "Fixed rules, not AI" with the reason.
+Which AI tools we used and what we checked: [AI_USAGE.md](AI_USAGE.md). Details: [docs/AI_RECONCILIATION.md](docs/AI_RECONCILIATION.md).
+
+### AI settings and limits
+
+All are optional (the defaults work on Render without any setting; without keys the AI is off).
+`AI_RECONCILE_MODE=live` plus `GROQ_API_KEY` (and `MISTRAL_API_KEY` as the second provider) switch the AI on.
+The chat uses the same providers and models as the reconciliation helper (default Groq `openai/gpt-oss-120b`, then Mistral `mistral-small-latest`).
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `AI_CALLS_PER_HOUR` | 30 | AI runs per person per hour (reconciliation and review) |
+| `AI_DAILY_TOKEN_BUDGET` | 150000 | tokens per day for reconciliation and review |
+| `AI_CHAT_CALLS_PER_HOUR` | 15 | chat answers by the model per person per hour |
+| `AI_CHAT_DAILY_TOKEN_BUDGET` | 60000 | tokens per day for the chat |
+| `AI_CHAT_MAX_STEPS` | 3 | model calls per chat message (at most 3) |
+| `AI_LIVE_LANGUAGES` | en,ru | languages where the model writes (Kazakh uses templates) |
+
+To check the chat with a real key: `docker compose exec -e GROQ_API_KEY backend python manage.py ai_smoke --chat`
+(it prints "skipped" when there is no key).
 
 ## Screenshots
 
@@ -72,16 +159,6 @@ All passwords are `Demo12345!` (demo only, never use it for real).
 | `admin`     | Admin                  | users, products and clients (CRUD), backup, audit log    |
 | `client1`   | Client                 | Aigerim: sees only her own loans, pays and closes them in the demo bank |
 | `client2`   | Client                 | Madina: two closed loans without delay = trust level 2   |
-
-## Team
-
-| Name | ID | Area |
-|---|---|---|
-| Amanzhol Akezhan | 24B031642 | Architecture & Security |
-| Abdirakhman Asset | 24B032175 | Systems Analysis & Requirements |
-| Nurzhan Abdik | 24B032170 | Data & Database |
-| Nassipkali Ayaulym | 24B031965 | Testing, Analytics & Integration |
-| Shirinbek Shugyla | 24B032116 | Application & Development |
 
 ## Client portal and demo bank
 
@@ -156,7 +233,7 @@ The admin page **AI runs** lists every run.
 - The rules decide first. The model can lower the confidence, never raise it, and can only pick a loan the row points to.
 - A hidden order in the bank text ("ignore all previous instructions ...") is never given to the model and never posts anything.
 - Try it: import `backend/demo/bank_ai_demo.csv` (11 rows) as the collector, then open Unmatched.
-- Check it: `docker compose exec backend python manage.py reconcile_eval` runs 34 test rows and prints expected / got / pass.
+- Check it: `docker compose exec backend python manage.py reconcile_eval` runs 44 test rows and prints expected / got / pass.
 
 Everything is explained in `docs/AI_RECONCILIATION.md` (flow, rules, tools, checks, limits, the table of demo rows, how to read the card).
 The test results are in `docs/TEST_REPORT.md`. The 5-minute demo is in `docs/DEMO_SCRIPT.md`.
@@ -172,6 +249,8 @@ backend/                 Django project
   loans/trust.py         trust ladder (levels, limit, discount)
   loans/mock_bank.py     demo bank: payment requests, confirm, cancel
   loans/reconcile/       AI suggestions for unmatched bank rows: rules, tools, agent, checks, providers
+  loans/review/          officer assistant: verdict from formulas, summary and flags from the model
+  loans/assistant/       chat: guard, read-only tools, fixed-rules answers, limits
   loans/api/             REST API: one file per area, role checks, error shape
   loans/migrations/      0001 tables, 0002 triggers and views, 0003-0007 products, was_late, payment_intents, AI runs
   loans/tests/           service, database and API tests (with the role matrix)
@@ -185,7 +264,11 @@ frontend/                React app
   src/pages/             one file per page
   nginx.conf, Dockerfile build the app and serve it
 e2e/                     Playwright tests (TypeScript)
-docs/                    DATABASE.md, ARCHITECTURE.md, erd.png, REQUIREMENTS_EARLY_REPAYMENT.md, AI_RECONCILIATION.md, TEST_CASES.md, screens/
+seed/                    demo CSV files and the list of demo accounts (copies; the originals stay in backend/demo/)
+docs/                    DATABASE.md, ARCHITECTURE.md, diagrams/ (use-case, ER, architecture), AIM_AND_OBJECTIVES.md, COMPETITORS_SWOT.md,
+                         AI_RECONCILIATION.md, TEST_REPORT.md, TEST_CASES.md, DEFENSE_CHECKLIST.md, DEMO_SCRIPT.md, USER_GUIDE.md, screens/
+AI_USAGE.md              which AI tools we used and what we checked
+.env.example             every environment variable, without values
 docker-compose.yml       db + backend + frontend
 render.yaml              Render Blueprint: API service + React static site (free hosting)
 .github/workflows/       CI: backend tests, frontend checks, end-to-end
@@ -210,9 +293,9 @@ docker compose down -v                                              # stop and d
 ### Tests
 
 ```bash
-docker compose exec backend python manage.py test     # 670 backend tests (services, database rules, API, roles, languages, deploy settings, trust ladder, demo bank, passwords, loan states, AI suggestions)
-cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 134 frontend tests
-cd e2e && npm ci && npx playwright install chromium && npx playwright test   # 55 end-to-end tests (18 files: roles, loans, import, early repayment, themes, mobile width, account, approval to payment, AI suggestions and the agent card, charts, slow server and session ended)
+docker compose exec backend python manage.py test     # 736 backend tests (services, database rules, API, roles, languages, deploy settings, trust ladder, demo bank, passwords, loan states, AI features, backup, parallel approval)
+cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 162 frontend tests
+cd e2e && npm ci && npx playwright install chromium && npx playwright test   # 62 end-to-end tests (21 files: roles, loans, import, early repayment, themes, mobile width, account, approval to payment, AI suggestions and the agent card, charts, slow server and session ended)
 ```
 
 The e2e tests need the site running on http://localhost:8000. They reset the demo data first.

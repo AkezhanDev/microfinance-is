@@ -43,4 +43,6 @@ Overdue, Rejected, Paid, Closed and Resolved carry an icon next to the text. A r
 - Colour: one brand colour for actions. Green, amber and red only for statuses and verdicts. Purple and the sparkle icon only for text a model wrote; the green shield only for what the code checked.
 - A title and at most one short line. Longer help is behind a "?" (`InfoTip`). Tables show at most 6 columns; the rest are in the "Columns" menu (kept per table).
 - Empty state: a title, one line, at most one action. Loading: grey bars. Errors: a plain sentence and a retry button. A sleeping server and no network have a bar at the top.
-
+| Answer written by a model | Written by AI | Написано ИИ | ЖИ жазды | Purple label, only for AI. |
+| Answer written by fixed rules | Fixed rules, not AI | Фиксированные правила, не ИИ | Тіркелген ережелер, ЖИ емес | Grey label. A small grey line under it says why the AI did not answer. |
+| The assistant panel | Assistant (chat) | Помощник (чат) | Көмекші (чат) | Right side, Ctrl + /. Reads data, never changes it. |

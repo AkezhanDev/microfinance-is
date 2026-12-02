@@ -52,6 +52,14 @@ Buttons EN / RU / KK change the language. The three buttons next to them change 
 
 ![Backup](img/guide-admin-backup.png)
 
+## The chat panel (borrowers and staff)
+1. Press the robot button in the top bar, or Ctrl + / . Press Esc or the close button to hide it.
+2. Press a hint, or type a question. The answer names where the data came from ("Data from: loan balances").
+3. A label shows who wrote the answer: "Written by AI" or "Fixed rules, not AI". A small grey line tells why the AI did not answer (no key, an hourly limit, the service did not answer).
+4. A borrower sees only their own loans. The chat reads data and never changes it.
+5. The microphone fills the text field (Chrome or Edge); you press Send yourself. Kazakh voice may not work in your browser.
+6. The collector has no chat.
+
 ## If something looks wrong
 - "The server is waking up": the free server sleeps after 15 minutes. Wait up to a minute, the page loads by itself.
 - "Your session expired": log in again.

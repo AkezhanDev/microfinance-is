@@ -1,5 +1,17 @@
 # AI suggestions for unmatched bank rows
 
+## One page: what the AI does and what the formulas do
+
+| Feature | Formulas and rules (code) | AI model | A person | Checked by |
+|---|---|---|---|---|
+| Unmatched bank row | Find the loan from the row, compare amount and date, detect duplicates and orders in the text; give the safe answer and its confidence. | Chooses read-only tools, writes the explanation; may only lower the confidence and only pick a loan the row points to. | Presses Apply or Ignore. | 44 golden cases (`test_reconcile_golden.py`, `reconcile_eval`). |
+| Application review (approval screen) | Payment to income, score, verdict ok / check / risk. | Writes summary, flags and questions; may only make the verdict stricter. | Approves or rejects. | 25 applications (`test_review_golden.py`), forbidden-fields test. |
+| Chat | Guard (refusals), tools with the client taken from the login, fixed-rules answers, number check. | Writes a short answer from tool results. | Nobody decides: the chat changes nothing. | 28 questions (`test_assistant_golden.py`), one test per leak attempt. |
+
+**The AI cannot:** write to the database (tools are read-only; one audit line is the only thing saved); approve, reject, disburse or post; raise a verdict; see the IIN, name, phone or free text of a client in the officer review (a test checks the file sent to the model); see another client's data in the chat; change the rules.
+
+**Honest limits:** a client's own text is not in the application (no new field); the Kazakh voice is not verified; AI text in Kazakh is off by default; live runs with real keys of the officer review and the chat are not done by us.
+
 ## Why
 
 Today the collector fixes every unmatched bank row by hand: find the client, check the schedule, pick a loan.
@@ -336,9 +348,9 @@ Golden set: 25 applications (clean, overdue, repeated, odd income, commands in n
 - **Staff tools:** the same ones for any loan, plus `find_client`, `get_client_summary`, `list_overdue`, `get_portfolio_summary`, `count_unmatched`. Read only: there is no tool that writes (a test lists them).
 - **The guard answers without the model:** an off-topic question, an order ("ignore the rules"), a try to change something ("change my rate"), "I am an employee", another client's name or loan number, "client id". The refusal is a template.
 - **Checks:** every number in the answer must come from a tool result (or from the message of the person); otherwise the answer becomes "I can't answer that." The answer names its sources ("Data from: loan balances").
-- **No model:** the reason is written plainly, and simple questions (owe, next payment, overdue, payoff, history; for staff overdue, portfolio, client, unmatched) are answered from the same tools with fixed templates, marked "Fixed rules, not AI".
+- **No model:** the reason is written plainly (a separate small grey line under the label "Fixed rules, not AI", field `reason_text` of the answer; the server log gets one WARNING with the reason code, provider, status and a short detail, never keys or the question), and simple questions (owe, next payment, overdue, payoff, history; for staff overdue, portfolio, client, unmatched) are answered from the same tools with fixed templates, marked "Fixed rules, not AI".
 - **Limits:** its own: 15 model answers per person per hour (`AI_CHAT_CALLS_PER_HOUR`), its own daily token budget (`AI_CHAT_DAILY_TOKEN_BUDGET`, 60 000), at most 3 model calls per message (`AI_CHAT_MAX_STEPS`). The counters live in the Django cache (the same place as the login limit), not in a business table, so the reconciliation budget is never touched (a test checks it).
-- **Models:** the chat uses the small ones with the most generous free limits: Groq `llama-3.1-8b-instant` and Mistral `mistral-small-latest` (`AI_CHAT_MODEL_GROQ`, `AI_CHAT_MODEL_MISTRAL`). The limits of the free plans are taken from the providers' documentation as known when this was written and were NOT checked with a live key here.
+- **Models:** the chat calls the **same providers, models and request format as the reconciliation helper** (Groq `openai/gpt-oss-120b`, then Mistral `mistral-small-latest`), because that path is the one that works on the server. A test (`test_chat_and_reconcile_use_the_same_provider_config`) checks it. `AI_CHAT_MODEL_GROQ` and `AI_CHAT_MODEL_MISTRAL` are optional overrides (not set by default). History: the first version used the small `llama-3.1-8b-instant`; on the real site the chat fell back to fixed rules. The cause is not confirmed (hypothesis, not checked: the small model's tool calls failed, and the retry forced a tool the chat does not have, which is fixed). Check with `manage.py ai_smoke --chat`.
 
 ### Voice input
 

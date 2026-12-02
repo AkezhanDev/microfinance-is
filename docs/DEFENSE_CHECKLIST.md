@@ -1,31 +1,22 @@
 # Defense checklist
 
-Filled only from what was checked in the code and in the tests of this repo. "Not verified" means we did not check it here.
-"Who shows it" follows the areas in the team table (README) and the teacher's table for this week. Confirm the names in the team.
+Every line says where it is shown, who shows it, how to check it, and the status: **VERIFIED** (we ran it and saw the result,
+see the evidence column) or **NOT VERIFIED** (we could not run it here). The words in the first column are the words of the course rubric.
+"Who shows it" follows the areas in the team table (README); confirm the names inside the team.
+Last full run: 3 December 2026, local Docker stack, demo data (numbers in `docs/TEST_REPORT.md`).
 
-| Requirement | Where it is shown | Who shows it | How to verify |
-|---|---|---|---|
-| 6 or more functions | Loan application with scoring (`/loans/new`), approval with maker-checker and 2 approvals above 1 000 000 KZT (`/loans/<id>`), disbursement with a payment plan, bank import (`/payments/import`), unmatched rows (`/payments/unmatched`), restructuring and early repayment (loan page), late clients (`/collections`), reports (`/reports`), client portal with trust ladder (`/trust`) | Asset: loans and approval. Ayaulym: import, payments, reports. Shugyla: screens | Menu of each role after login. Routes in `backend/loans/api/urls.py`. Tests: `test_services.py`, `test_api_flow.py`, `test_import.py`, e2e `02`, `03`, `04`, `09`, `14` |
-| 2 or more interface languages | English, Russian, Kazakh: language buttons in the top bar. Screens use `frontend/src/i18n/{en,ru,kk}.json`, server texts use gettext (`backend/locale/`) | Shugyla | Click `ru` and `kk`. Tests: Vitest `i18nParity.test.ts` (same keys), `test_translations_complete.py` (no backend text left in English), e2e `05`, `16-agent-clarity`. Kazakh was not read by a native speaker (not verified) |
-| Search over 2 or 3 entity types | `/search` finds clients, loans and payments in one box (staff roles only) | Shugyla | Open `/search?q=Aigerim`. Code: `SearchView` in `backend/loans/api/report_views.py`. Test: e2e `07` |
-| Admin with CRUD and roles | Admin menu: Users (create, edit, delete), Products (create, edit, delete), Audit log, Backup. Five roles: loan officer, risk manager, collector, admin, client | Akezhan: roles and access. Asset: products | Log in as `admin`. Code: `UserListView`, `UserDetailView`, `ProductListView`, `ProductDetailView` in `admin_views.py`. Tests: `test_api_admin.py`, role matrix `test_api_access.py`, e2e `06` |
-| Offline backup | Backup page: "Download JSON backup". Command `manage.py backup` writes JSON (and SQL if `pg_dump` exists). `manage.py restore FILE.json` restores | Abdik | `docker compose exec backend python manage.py backup`, then `restore`. Tests: `test_backup_command.py`, `test_backup_errors.py`, e2e `06`. On Render the backup folder may be read-only: use the download button (stated in the command) |
-| The AI agent | Unmatched page: card with verdict, preview, checks, steps, source; tiles; admin page "AI runs" | Ayaulym: demo and report. Abdik: improvements | `docs/DEMO_SCRIPT.md`, `docs/AI_RECONCILIATION.md`. Run `python manage.py reconcile_eval` (34 rows, rules only). Tests: `test_reconcile_*.py`, Vitest `aiClarity.test.tsx`, e2e `15`, `16-agent-clarity` |
-| Live AI with a real model | Same page, with `AI_RECONCILE_MODE=live` and a key | Ayaulym | **Not verified.** No key on the build computer. Run `python manage.py reconcile_eval --live --runs 3` and fill the table in `docs/TEST_REPORT.md` |
-| GitHub Actions | `.github/workflows/ci.yml` | Ayaulym | **Not verified.** Look at the Actions tab by hand (see `docs/TEST_REPORT.md`) |
-
-## Evidence of the last full run (29.11.2026, local Docker stack, demo data)
-
-| Line | Evidence | Verified? |
-|---|---|---|
-| 6+ functions | e2e 54 passed (files 01 to 17): application, approval with 2 approvals, disbursement, import, unmatched, restructuring, early payoff, late clients, reports, portal | Yes, local stack |
-| 2+ languages | Walk-through of 6 roles x every page x en, ru, kk: 828 page loads, 0 raw keys, `html lang` follows the language. Vitest `i18nParity` | Yes. Kazakh not read by a native speaker |
-| Search over 2-3 entities | e2e 07 (client, loan, payment) | Yes |
-| Admin CRUD and roles | e2e 06, role matrix test, forms script (odd values: 0 server errors) | Yes |
-| Offline backup | e2e 06; the page now shows the time of the last backup (checked live: "No backup downloaded yet" then "Last backup: ... by admin") | Yes. Restore on a real server was not repeated |
-| The agent | golden set 34 of 34, e2e 15 and 16, `docs/DEMO_SCRIPT.md` | Yes (rules only) |
-| Sleeping server | Paused API container: bar after 3.1 s, the page loaded by itself, no raw error. e2e 17c | Local only. **Not verified on the real Render instance** |
-| Live AI | - | **Not verified** (no key) |
-| GitHub Actions | - | **Not verified** (look at the Actions tab after the push) |
-| Phone, Safari, Firefox, screen reader | Chromium at 390 px only | **Not verified** |
-| Production site | - | **Not verified** until the push. First pages to open: see the report of Prompt 8 |
+| Rubric item | Where it is shown | Who shows it | How to check | Status and evidence |
+|---|---|---|---|---|
+| 6+ functions (the rubric asks 5+) | Loan application with score (`/loans/new`); approval with maker-checker and two approvals above 1 000 000 KZT (`/loans/<id>`); disbursement with a payment plan; bank CSV import (`/payments/import`); unmatched rows with AI suggestion (`/payments/unmatched`); restructuring; early closing; late list (`/collections`); reports with PAR30 (`/reports`) | Asset: loans and approval. Ayaulym: import and reports | Follow `docs/DEMO_SCRIPT.md`. Tests: e2e `02`, `03`, `04`, `09`, `14`; backend `test_services.py` | VERIFIED: e2e 62 passed, 1 skipped (screenshots only) |
+| 2+ interface languages | English, Russian, Kazakh: buttons EN / RU / KK in the top bar. Screen texts: `frontend/src/i18n/{en,ru,kk}.json`; server texts: gettext (`backend/locale/`) | Shugyla | Click RU and KK on any page. Tests: Vitest `i18nParity.test.ts` (same keys), backend `test_translations_complete.py`, e2e `05` | VERIFIED: parity tests pass; walk of 6 roles x all pages x 3 languages found no raw keys. The Kazakh text is NOT read by a native speaker |
+| Search over 2–3 entity types | `/search` finds clients, loans and payments in one box (staff roles) | Shugyla | Open `/search?q=Aigerim`. Code: `SearchView` in `backend/loans/api/report_views.py`. Test: e2e `07` | VERIFIED |
+| Admin panel with CRUD and roles | Menu: Users (create, edit, delete), Products (create, edit, delete), Audit log, Backup, AI runs. Five roles | Akezhan: roles and access. Asset: products | Log in as `admin`. Tests: e2e `06`, role matrix `test_api_access.py`, `test_api_admin.py` | VERIFIED |
+| Offline backup (mandatory) | Backup page (admin): "Download JSON backup" (works on Render). Server commands: `manage.py backup` (JSON, and SQL if `pg_dump` exists) and `manage.py restore FILE --yes`. There is no restore button: restore is a command (see `docs/DEMO_SCRIPT.md`) | Abdik | Download in the admin page, change data, run `restore`, compare counts. Tests: `test_backup_command.py`, `test_backup_errors.py`, e2e `06` | VERIFIED: full circle on 3 Dec 2026: counts equal and checksums equal (to the millisecond), see `docs/TEST_REPORT.md`. Restore on the real server (Render has no shell): NOT VERIFIED |
+| AI feature 1: reconciliation of bank rows | Unmatched page: card with verdict, preview, checks, steps; admin page "AI runs" | Ayaulym: demo. Abdik: improvements | `docs/DEMO_SCRIPT.md` demo A. `manage.py reconcile_eval` (44 cases) | VERIFIED in rules mode and with a fake provider. Real Groq run on 24 Nov 2026 (commit `40b0f25`, fixes after it); not repeated in the last phase |
+| AI feature 2: officer assistant on the approval screen | `/loans/<id>` for an application: block with the verdict, "Calculated by formulas" and "Written by AI" | Asset | `docs/DEMO_SCRIPT.md` demo B. Tests: `test_review_golden.py` (25 applications), e2e `18` | VERIFIED with a fake provider and without a key (honest reason shown). Real model: NOT VERIFIED |
+| AI feature 3: chat in the right panel | Button in the top bar or Ctrl+/ ; a borrower asks about their loans, staff ask about the portfolio | Shugyla: panel. Abdik: API | `docs/DEMO_SCRIPT.md` demo C. Tests: `test_assistant_chat.py`, `test_assistant_golden.py` (28 questions), e2e `19` | VERIFIED with a fake provider. Real model: NOT VERIFIED (`manage.py ai_smoke --chat` prints "skipped" without a key). Voice input: NOT VERIFIED on a real microphone, Kazakh voice not verified |
+| Diagrams and documents | `docs/diagrams/` (use-case, ER, architecture, with PNG), `docs/AIM_AND_OBJECTIVES.md`, `docs/COMPETITORS_SWOT.md` | Akezhan | Open the files | VERIFIED: ER checked against `models.py`, routes against `api/urls.py` |
+| No secrets in the repo | `.env.example` has no values; history scan before making the repo public | Akezhan | `git log -p --all` search (see the audit line in `docs/TEST_REPORT.md`) | See the audit line in `docs/TEST_REPORT.md` |
+| GitHub Actions | `.github/workflows/ci.yml` | Ayaulym | Open the Actions tab after the push | NOT VERIFIED (no access to GitHub from the build computer) |
+| Sleeping server on Render | A bar "The server is waking up" after 3 seconds | Akezhan | Open the site after 15 minutes of silence; e2e `17c` | Local only: VERIFIED with a paused API container. The real Render instance: NOT VERIFIED |
+| Phone, Safari, Firefox, screen reader | Chromium at 1440, 1024 and 390 px | — | — | NOT VERIFIED beyond Chromium |
