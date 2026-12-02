@@ -1,6 +1,6 @@
 """Translations of the chat assistant: English text -> (Russian, Kazakh). Merged into T by translations.py.
 
-The Kazakh text should be checked by a native speaker (see docs/KK_REVIEW.md).
+The Kazakh text should be checked by a native speaker (the team keeps a local review list).
 """
 MORE = " Я всё равно могу ответить на простые вопросы по фиксированным правилам."
 MORE_KK = " Қарапайым сұрақтарға тіркелген ережелер бойынша жауап бере аламын."

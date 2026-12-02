@@ -1,6 +1,6 @@
 """Translations of the loan officer assistant: English text -> (Russian, Kazakh). Merged into T by translations.py.
 
-The Kazakh text should be checked by a native speaker (see docs/KK_REVIEW.md).
+The Kazakh text should be checked by a native speaker (the team keeps a local review list).
 """
 
 T_REVIEW = {
