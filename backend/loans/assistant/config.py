@@ -1,7 +1,6 @@
 """Settings of the chat: its own limits and daily budget, so it cannot eat the budget of the reconciliation helper.
 
-The chat uses the SMALL models with the most generous free limits (Groq llama-3.1-8b-instant, Mistral small): a chat
-answer is short and needs no reasoning. Change them with AI_CHAT_MODEL_GROQ and AI_CHAT_MODEL_MISTRAL.
+The chat calls the same providers and models as the reconciliation helper (see default_chain below).
 The counters live in the Django cache (the same place as the login limit), not in a business table.
 """
 import os
@@ -37,22 +36,20 @@ def max_steps():
 
 
 def max_output_tokens():
-    return _int("AI_CHAT_MAX_OUTPUT_TOKENS", 400)
-
-
-def groq_model():
-    return os.environ.get("AI_CHAT_MODEL_GROQ", "llama-3.1-8b-instant")
-
-
-def mistral_model():
-    return os.environ.get("AI_CHAT_MODEL_MISTRAL", "mistral-small-latest")
+    return _int("AI_CHAT_MAX_OUTPUT_TOKENS", 600)  # a reasoning model counts its thinking here too
 
 
 def default_chain():
-    groq = providers.OpenAICompatible("groq", "https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY", groq_model(),
-                                      reasoning=False, limit_field="max_completion_tokens")
-    mistral = providers.OpenAICompatible("mistral", "https://api.mistral.ai/v1/chat/completions", "MISTRAL_API_KEY", mistral_model())
-    return providers.Chain([groq, mistral])
+    """The SAME providers, models and request format as the reconciliation helper (it works on the server with Groq).
+
+    AI_CHAT_MODEL_GROQ / AI_CHAT_MODEL_MISTRAL are optional: when they are not set, the chat uses AI_MODEL_GROQ / AI_MODEL_MISTRAL
+    (default openai/gpt-oss-120b and mistral-small-latest), so it needs no extra setting on Render.
+    """
+    chain = providers.default_chain()
+    for provider, name in ((chain.providers_all[0], "AI_CHAT_MODEL_GROQ"), (chain.providers_all[1], "AI_CHAT_MODEL_MISTRAL")):
+        if os.environ.get(name, "").strip():
+            provider.model = os.environ[name].strip()
+    return chain
 
 
 def wait_for_rate(user_id):

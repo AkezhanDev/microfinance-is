@@ -11,8 +11,8 @@ log = logging.getLogger(__name__)
 STAFF_ROLES = (Role.LOAN_OFFICER, Role.RISK_MANAGER, Role.ADMIN)
 
 
-def reply(text, language, scope=None, *, refused=False, reason="", kind="rules", provider="", model="", wait=0):
-    return {"answer": text, "sources": memo.sources(scope.used if scope else [], language), "refused": refused, "reason": reason,
+def reply(text, language, scope=None, *, refused=False, reason="", kind="rules", provider="", model="", wait=0, reason_text=""):
+    return {"answer": text, "reason_text": reason_text, "sources": memo.sources(scope.used if scope else [], language), "refused": refused, "reason": reason,
             "kind": kind, "provider": provider, "model": model, "wait_seconds": wait}
 
 
@@ -61,9 +61,11 @@ def chat(user, message, history, language, provider_chain=None):
                              reason="other_person" if scope.denied else "unverified", kind="refusal")
             return reply(text, language, scope, kind="ai", provider=out.provider, model=out.model)
         reason = out.fallback or "bad_output"
+        # One line for the server log: the reason code and what the provider said (short, no key, no user text).
+        log.warning("Chat fell back to fixed rules: reason=%s provider=%s model=%s detail=%s", reason, out.provider or "-", out.model or "-", out.error[:200] or "-")
     # No model answer: say why, and answer the simple question from fixed rules when one fits.
     scope.used.clear()
     scope.results.clear()
     text, _ = intents.answer(scope, message, language)
     why = memo.text(memo.REASONS, reason, language, sec=wait) if reason == "rate_limit" else memo.text(memo.REASONS, reason, language)
-    return reply(f"{why}\n{text}", language, scope, reason=reason, kind="rules", wait=wait)
+    return reply(text, language, scope, reason=reason, kind="rules", wait=wait, reason_text=why)

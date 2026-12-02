@@ -136,7 +136,8 @@ class OpenAICompatible:
                 payload.pop("reasoning_effort")
             elif exc.code == 400 and "tool_use_failed" in exc.body:
                 payload["temperature"] = 0.3  # another sample: the same bad tool call twice is unlikely
-                payload["tool_choice"] = FORCE_FINAL  # the model tried to "call" a tool that is not there (json, answer): it must send the answer
+                has_final = any((t.get("function") or {}).get("name") == FINAL_ANSWER for t in payload.get("tools") or [])
+                payload["tool_choice"] = FORCE_FINAL if has_final else "none"  # the chat has no final_answer tool: it must write plain text
             else:
                 raise
             if deadline - time.monotonic() < 1:
@@ -237,6 +238,7 @@ class Chain:
     """Providers in order. A provider that failed in this run is skipped for the rest of the run."""
 
     def __init__(self, providers):
+        self.providers_all = list(providers)  # also those without a key (config may change a model)
         self.providers = [p for p in providers if p.configured()]
         self.failed = set()
 
