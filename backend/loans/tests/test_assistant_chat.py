@@ -1,4 +1,7 @@
 """Chat assistant: isolation of borrowers, no writes, refusals without the model, limits, honest fallbacks."""
+import os
+from unittest import mock
+
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 
@@ -132,7 +135,8 @@ class LimitsAndReasons(ChatBase):
     def test_no_key_says_so_and_still_answers_a_simple_question(self):
         out = self.chat("anna", "How much do I owe?")
         self.assertEqual((out["kind"], out["reason"]), ("rules", "mode_off"))
-        self.assertIn("switched off", out["answer"])
+        self.assertIn("switched off", out["reason_text"])
+        self.assertNotIn("switched off", out["answer"])  # the reason is a separate line, the answer is the fixed rules answer
         self.assertIn("you still owe", out["answer"])
 
     def test_the_hourly_limit_is_its_own(self):
@@ -142,7 +146,7 @@ class LimitsAndReasons(ChatBase):
         out, provider = self.live("anna", "How much do I owe?", says("Fine."), AI_CHAT_CALLS_PER_HOUR=2)
         self.assertEqual((out["reason"], provider.calls), ("rate_limit", 0))
         self.assertGreater(out["wait_seconds"], 0)
-        self.assertIn("Try again in", out["answer"])
+        self.assertIn("Try again in", out["reason_text"])
         other, _ = self.live("boris", "How much do I owe?", says("Fine."), AI_CHAT_CALLS_PER_HOUR=2)  # another person is not blocked
         self.assertEqual(other["kind"], "ai")
 
@@ -164,17 +168,34 @@ class LimitsAndReasons(ChatBase):
     def test_a_provider_failure_is_said_plainly(self):
         out, _ = self.live("anna", "How much do I owe?", providers.ProviderError("fake: HTTP 500"))
         self.assertEqual((out["kind"], out["reason"]), ("rules", "provider_failed"))
-        self.assertIn("did not answer", out["answer"])
+        self.assertIn("did not answer", out["reason_text"])
 
     def test_kazakh_has_no_model_yet(self):
         out, provider = self.live("anna", "Қарызым қанша?", says("x"), lang="kk")
         self.assertEqual((out["reason"], provider.calls), ("language", 0))
         self.assertIn("қарыздарсыз", out["answer"])
 
-    def test_the_chat_uses_the_small_models(self):
-        from loans.assistant import config
-        self.assertEqual(config.groq_model(), "llama-3.1-8b-instant")
-        self.assertNotEqual(config.groq_model(), "openai/gpt-oss-120b")
+    def test_chat_and_reconcile_use_the_same_provider_config(self):
+        """The chat must call the providers exactly like the reconciliation helper, which works on the server."""
+        from loans.assistant import config as chat_config
+        chat, base = chat_config.default_chain().providers_all, providers.default_chain().providers_all
+        fields = lambda chain: [(p.name, p.url, p.key_name, p.model, p.reasoning, p.limit_field) for p in chain]
+        self.assertEqual(fields(chat), fields(base))
+        self.assertEqual(chat[0].model, "openai/gpt-oss-120b")
+
+    def test_a_chat_model_can_still_be_set_on_purpose(self):
+        from loans.assistant import config as chat_config
+        with mock.patch.dict(os.environ, {"AI_CHAT_MODEL_GROQ": "other-model"}):
+            self.assertEqual(chat_config.default_chain().providers_all[0].model, "other-model")
+        self.assertEqual(providers.default_chain().providers_all[0].model, "openai/gpt-oss-120b")  # reconcile is not changed
+
+    def test_the_fallback_is_logged_without_the_question(self):
+        with self.assertLogs("loans.assistant.service", "WARNING") as logs:
+            self.live("anna", "How much do I owe?", providers.ProviderError("groq: HTTP 500"))
+        text = " ".join(logs.output)
+        self.assertIn("reason=provider_failed", text)
+        self.assertIn("HTTP 500", text)
+        self.assertNotIn("How much do I owe", text)
 
 
 class Endpoint(ChatBase):

@@ -36,7 +36,7 @@ afterEach(async () => {
 
 const reply = (over: Record<string, unknown> = {}) => ({
   answer: "Loan 101: you still owe 100,000 KZT.", sources: [{ code: "get_loan", label: "loan balances" }], refused: false, reason: "", kind: "ai",
-  provider: "groq", model: "m", wait_seconds: 0, ...over,
+  provider: "groq", model: "m", wait_seconds: 0, reason_text: "", ...over,
 });
 
 function api(answer: object, role: "client" | "loan_officer" | "collector" = "client") {
@@ -184,5 +184,15 @@ describe("voice input", () => {
     fireEvent.click(screen.getByRole("button", { name: "Орысша сөйлеу" }));
     expect(last().lang).toBe("ru-RU");
     expect(last().started).toBe(true);
+  });
+
+  it("a fixed-rules answer shows the label and the reason in small grey text, the time has 24 hours", async () => {
+    api(reply({ kind: "rules", reason: "provider_failed", reason_text: "The AI service did not answer. I can still answer the simple questions below from fixed rules.", answer: "Loan 101: you still owe 100,000 KZT.", sources: [] }));
+    renderWithApp(<ChatPanel />);
+    fireEvent.click(await screen.findByRole("button", { name: "How much do I owe?" }));
+    expect(await screen.findByTestId("chat-reason")).toHaveTextContent("The AI service did not answer");
+    const answer = screen.getByTestId("chat-assistant");
+    expect(answer).toHaveTextContent("Fixed rules, not AI");
+    expect(answer.querySelector("time")?.textContent).toMatch(/^([01]\d|2[0-3]):[0-5]\d$/);
   });
 });

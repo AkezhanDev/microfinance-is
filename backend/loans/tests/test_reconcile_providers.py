@@ -38,8 +38,8 @@ class ProviderHttpTests(SimpleTestCase):
         env.start()
         self.addCleanup(env.stop)
 
-    def call(self, provider=None):
-        return (provider or self.groq).complete([{"role": "user", "content": "hi"}], [], "auto", 5, 500)
+    def call(self, provider=None, tools=None):
+        return (provider or self.groq).complete([{"role": "user", "content": "hi"}], tools or [], "auto", 5, 500)
 
     def test_a_good_answer_with_usage(self):
         with mock.patch("urllib.request.urlopen", return_value=reply()) as urlopen:
@@ -91,10 +91,17 @@ class ProviderHttpTests(SimpleTestCase):
     def test_tool_use_failed_is_tried_once_more_with_another_sample(self):
         failed = http_error(400, '{"error": {"code": "tool_use_failed", "message": "Failed to call a function"}}')
         with mock.patch("urllib.request.urlopen", side_effect=[failed, reply()]) as urlopen:
-            result = self.call()
+            result = self.call(tools=[{"type": "function", "function": {"name": providers.FINAL_ANSWER}}])
         self.assertEqual((urlopen.call_count, result.provider), (2, "groq"))
         second = json.loads(urlopen.call_args.args[0].data)
         self.assertEqual((second["temperature"], second["tool_choice"]), (0.3, providers.FORCE_FINAL))  # the retry must send the answer
+
+    def test_tool_use_failed_without_a_final_answer_tool_asks_for_plain_text(self):
+        """The chat has no final_answer tool: forcing a tool that is not there would fail the retry again."""
+        failed = http_error(400, '{"error": {"code": "tool_use_failed", "message": "Failed to call a function"}}')
+        with mock.patch("urllib.request.urlopen", side_effect=[failed, reply()]) as urlopen:
+            self.call(tools=[{"type": "function", "function": {"name": "get_loan"}}])
+        self.assertEqual(json.loads(urlopen.call_args.args[0].data)["tool_choice"], "none")
 
     def test_tool_use_failed_twice_is_one_error_with_its_code(self):
         failed = '{"error": {"code": "tool_use_failed", "message": "Failed to call a function"}}'
