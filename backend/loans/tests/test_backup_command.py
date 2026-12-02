@@ -60,5 +60,8 @@ class BackupCommandTests(TransactionTestCase):
         with tempfile.TemporaryDirectory() as folder:
             bad = Path(folder) / "bad.json"
             bad.write_text("not json", encoding="utf-8")
+            staff = make_staff()
+            loan = make_active_loan(staff, make_client(income=5_000_000), make_product(), 300_000, 6, disbursed=ago(40))
             with self.assertRaises(CommandError):
                 call_command("restore", str(bad), yes=True, verbosity=0)
+        self.assertEqual(Loan.objects.get(pk=loan.pk).installments.count(), 6)  # the wipe was rolled back: nothing changed
