@@ -16,7 +16,7 @@ const CHIPS = {
 } as const;
 
 function clock(iso: string) {
-  return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }); // 24 hours: 14:05
 }
 
 function Bubble({ m }: { m: ChatMessage }) {
@@ -27,6 +27,7 @@ function Bubble({ m }: { m: ChatMessage }) {
       <div className={cn("max-w-[88%] whitespace-pre-line rounded-2xl px-3 py-2 text-sm [overflow-wrap:anywhere]", mine ? "bg-brand text-on-brand" : m.kind === "ai" ? "bg-ai-soft text-slate-900" : "bg-slate-100 text-slate-900")}>
         {!mine && m.kind === "ai" && <p className="mb-1"><AiLabel /></p>}
         {!mine && m.kind === "rules" && <p className="mb-1"><SystemLabel>{t("chat.rulesAnswer")}</SystemLabel></p>}
+        {!mine && m.kind === "rules" && m.reasonText && <p className="mb-1 text-sm text-slate-600" data-testid="chat-reason">{m.reasonText}</p>}
         {m.text}
       </div>
       {!mine && m.sources && m.sources.length > 0 && <p className="max-w-[88%] text-sm text-slate-600" data-testid="chat-sources">{t("chat.sourcesFrom", { list: m.sources.join(", ") })}</p>}
@@ -63,7 +64,7 @@ export function ChatPanel() {
     setText("");
     try {
       const reply = await chat.mutateAsync({ message: question, history });
-      addMessage({ role: "assistant", text: reply.answer, kind: reply.kind, sources: reply.sources.map((s) => s.label), provider: reply.provider });
+      addMessage({ role: "assistant", text: reply.answer, kind: reply.kind, sources: reply.sources.map((s) => s.label), provider: reply.provider, reasonText: reply.reason_text || undefined });
     } catch {
       addMessage({ role: "assistant", text: t("chat.error"), kind: "error" });
     }

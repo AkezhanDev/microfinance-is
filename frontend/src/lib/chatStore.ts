@@ -12,6 +12,7 @@ export interface ChatMessage {
   kind?: "ai" | "rules" | "refusal" | "error";
   sources?: string[]; // labels of the data used
   provider?: string;
+  reasonText?: string;
 }
 
 let owner = "";

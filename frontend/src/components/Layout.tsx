@@ -2,7 +2,7 @@ import {
   Archive, BarChart3, Banknote, Bot, Boxes, ChevronDown, FileClock, Home, LogOut, Menu, PanelLeftClose, PanelLeftOpen, PhoneCall, Search,
   ShieldQuestion, ShieldCheck, Sparkles, Upload, Users, UserSquare, Wallet, X, type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 
@@ -70,7 +70,16 @@ function NavGroup({ group, items, rail, showLabel, onGo, extra }: {
     return to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`);
   });
   const stored = closedGroups[group.id];
-  const open = !showLabel || rail || hasActive || !(stored ?? group.closed ?? false);
+  const closed = stored ?? group.closed ?? false; // the person's own choice wins over the default
+  const open = !showLabel || rail || !closed;
+  // A page of this group opened by a link or a route change opens the group once. A click on the header always wins after that.
+  const lastPath = useRef<string | null>(null);
+  useEffect(() => {
+    const routeChanged = lastPath.current !== null && lastPath.current !== pathname;
+    const firstLook = lastPath.current === null && stored === undefined; // no saved choice yet: a deep link must show its page
+    lastPath.current = pathname;
+    if (hasActive && closed && (routeChanged || firstLook)) toggleGroup(group.id, false);
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   const linkClass = "block rounded-lg px-4 py-1.5 text-side-muted hover:bg-snow/10";
   return (
     <li className="mt-2 first:mt-0">

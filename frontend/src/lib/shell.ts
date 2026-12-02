@@ -26,17 +26,17 @@ interface Shell {
   closedGroups: Record<string, boolean>; // group id -> the person closed (true) or opened (false) it
 }
 
-let state: Shell = {
-  rail: read(KEYS.rail) === "1",
-  panel: read(KEYS.panel) === "1",
-  closedGroups: (() => {
-    try {
-      return JSON.parse(read(KEYS.groups) ?? "{}") as Record<string, boolean>;
-    } catch {
-      return {};
-    }
-  })(),
-};
+function load(): Shell {
+  let closedGroups: Record<string, boolean> = {};
+  try {
+    closedGroups = JSON.parse(read(KEYS.groups) ?? "{}") as Record<string, boolean>;
+  } catch {
+    /* a broken value: start with the defaults */
+  }
+  return { rail: read(KEYS.rail) === "1", panel: read(KEYS.panel) === "1", closedGroups };
+}
+
+let state: Shell = load();
 const listeners = new Set<() => void>();
 
 function set(next: Partial<Shell>) {
@@ -75,8 +75,8 @@ export function useWide(): boolean {
   return wide;
 }
 
-/** For tests: back to the start state. */
-export function resetShell() {
-  state = { rail: false, panel: false, closedGroups: {} };
+/** For tests: back to the empty state, or (reload = true) read again from localStorage like a page reload. */
+export function resetShell(reload = false) {
+  state = reload ? load() : { rail: false, panel: false, closedGroups: {} };
   listeners.forEach((l) => l());
 }

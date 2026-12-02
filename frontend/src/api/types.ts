@@ -365,6 +365,7 @@ export interface LoanAiReview {
 
 export interface ChatReply {
   answer: string;
+  reason_text: string; // why no AI answer (empty when the AI answered), shown small and grey
   sources: Array<{ code: string; label: string }>;
   refused: boolean;
   reason: string;
