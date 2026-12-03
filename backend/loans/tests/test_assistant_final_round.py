@@ -122,3 +122,73 @@ class SmokeCommand(ChatBase):
         self.assertIn("[2] Fallback: none", text)
         self.assertIn("question: How much do I owe?  runs: 2", text)
         self.assertEqual(provider.calls, 2)
+
+
+FAILED_GENERATION = ('{"error": {"code": "tool_use_failed", "message": "Failed to call a function", '
+                     '"failed_generation": "<function=get_loan>{\\"loan_id\\": }</function> sk-secret-key-abc"}}')
+NONE_BUT_CALLED = '{"error": {"code": "tool_use_failed", "message": "Tool choice is none, but model called a tool"}}'
+
+
+class SmokeThroughHttp(ChatBase):
+    """The same call path as `manage.py ai_smoke --chat --role client`, with the HTTP layer faked (not the provider)."""
+
+    def run_smoke(self, answers):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        self.anna.user.username = "client1"
+        self.anna.user.save()
+        bodies, out = [], StringIO()
+
+        def fake_urlopen(request, timeout=None):
+            bodies.append(json.loads(request.data))
+            answer = answers[len(bodies) - 1]
+            if isinstance(answer, str) and answer.startswith("{"):
+                raise http_error(400, answer)
+            return answer() if callable(answer) else reply(answer)
+
+        with live_env(GROQ_API_KEY="sk-secret-key-abc", MISTRAL_API_KEY=""), mock.patch("urllib.request.urlopen", side_effect=fake_urlopen), \
+                mock.patch("loans.assistant.config.default_chain", side_effect=lambda: self.chain_of_groq()):
+            try:
+                call_command("ai_smoke", "--chat", "--role", "client", "--question", "How much do I owe?", stdout=out)
+                error = None
+            except Exception as exc:  # CommandError when no AI answer
+                error = exc
+        return bodies, out.getvalue(), error
+
+    def chain_of_groq(self):
+        return providers.Chain([OpenAICompatible("groq", "https://api.groq.com/x", "GROQ_API_KEY", "openai/gpt-oss-120b", reasoning=True,
+                                                 limit_field="max_completion_tokens")])
+
+    def test_a_garbled_first_tool_call_is_retried_once_with_the_same_tools(self):
+        """Before any tool result there is no data: a retry without tools could not answer, and the model would call a tool anyway."""
+        bodies, text, error = self.run_smoke([FAILED_GENERATION, "Your loan is active."])
+        self.assertIsNone(error)
+        self.assertEqual(len(bodies), 2)
+        self.assertEqual((len(bodies[0]["tools"]), len(bodies[1]["tools"])), (4, 4))
+        self.assertEqual((bodies[0]["temperature"], bodies[1]["temperature"]), (0, 0.3))
+        self.assertIn("Fallback: none", text)
+
+    def test_the_diagnostic_names_the_tries_the_path_the_round_and_the_failed_generation_without_the_key(self):
+        bodies, text, error = self.run_smoke([FAILED_GENERATION, NONE_BUT_CALLED])
+        self.assertIsNotNone(error)  # no AI answer
+        self.assertEqual(len(bodies), 2)  # one try and ONE retry, no loop
+        line = next(x for x in text.splitlines() if "400 diagnostic" in x)
+        self.assertIn("path=client", line)
+        self.assertIn("round=1/3", line)
+        self.assertIn("tries=2", line)
+        self.assertIn("tools=4 tool_choice=auto roles=system,user => HTTP 400 failed_generation=", line)
+        self.assertIn("get_loan", line)  # the text of failed_generation
+        self.assertNotIn("sk-secret-key-abc", line)
+        self.assertNotIn("sk-secret", text)
+
+    def test_after_a_tool_result_the_retry_has_no_tools_and_says_so(self):
+        bodies, _, error = self.run_smoke([tool_reply, FAILED_GENERATION, "Your loan is active."])
+        self.assertIsNone(error)
+        self.assertEqual(len(bodies), 3)  # tool round, failed second round, the retry
+        retry = bodies[2]
+        self.assertNotIn("tools", retry)
+        self.assertNotIn("tool_choice", retry)
+        self.assertNotIn("tool", [m["role"] for m in retry["messages"]])
+        self.assertIn(providers.NO_TOOLS_NOTE, retry["messages"][0]["content"])
