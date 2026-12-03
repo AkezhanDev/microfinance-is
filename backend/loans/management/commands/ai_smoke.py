@@ -58,11 +58,14 @@ class Command(BaseCommand):
         for number in range(1, max(opts["repeat"], 1) + 1):
             chain = chat_config.default_chain()  # a fresh chain: a provider that failed once is not skipped in the next run
             started = time.monotonic()
+            providers.LAST_DIAGNOSTIC.clear()
             out = agent.run(self.chat_scope(opts["role"], tools), question, [], opts["language"], chain)
             self.stdout.write(f"[{number}] Provider: {out.provider or '-'}  model: {out.model or '-'}  time: {time.monotonic() - started:.1f} s  "
                               f"tokens: {out.prompt_tokens} + {out.completion_tokens}")
             self.stdout.write(f"[{number}] Fallback: {out.fallback or 'none'}  error: {out.error or 'none'}")
             self.stdout.write(f"[{number}] Answer: {out.text[:300] or '-'}")
+            for line in providers.LAST_DIAGNOSTIC:  # set when a provider answered HTTP 400
+                self.stdout.write(f"[{number}] 400 diagnostic: {line}")
             failed += bool(out.fallback)
         if failed:
             raise CommandError(f"{failed} of {opts['repeat']} runs got no AI answer (see the reasons above and the WARNING lines in the log).")
