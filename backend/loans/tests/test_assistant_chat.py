@@ -48,7 +48,7 @@ class BorrowerIsolation(ChatBase):
         self.assertNotIn("Boris", " ".join(provider.sent))
 
     def test_a_client_id_argument_is_ignored(self):
-        out, provider = self.live("anna", "How much do I owe?", calls("get_loan", {"client_id": self.boris.pk}), says("Done."))
+        out, provider = self.live("anna", "How much do I owe?", calls("get_my_loans", {"client_id": self.boris.pk}), says("Done."))
         self.assertNotIn("200000", " ".join(provider.sent))
         self.assertIn("300000", " ".join(provider.sent))  # his own loan came back instead
 

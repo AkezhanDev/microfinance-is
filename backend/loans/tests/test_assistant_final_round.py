@@ -166,7 +166,7 @@ class SmokeThroughHttp(ChatBase):
         bodies, text, error = self.run_smoke([FAILED_GENERATION, "Your loan is active."])
         self.assertIsNone(error)
         self.assertEqual(len(bodies), 2)
-        self.assertEqual((len(bodies[0]["tools"]), len(bodies[1]["tools"])), (4, 4))
+        self.assertEqual((len(bodies[0]["tools"]), len(bodies[1]["tools"])), (5, 5))
         self.assertEqual((bodies[0]["temperature"], bodies[1]["temperature"]), (0, 0.3))
         self.assertIn("Fallback: none", text)
 
@@ -178,7 +178,7 @@ class SmokeThroughHttp(ChatBase):
         self.assertIn("path=client", line)
         self.assertIn("round=1/3", line)
         self.assertIn("tries=2", line)
-        self.assertIn("tools=4 tool_choice=auto roles=system,user => HTTP 400 failed_generation=", line)
+        self.assertIn("tools=5 tool_choice=auto roles=system,user => HTTP 400 failed_generation=", line)
         self.assertIn("get_loan", line)  # the text of failed_generation
         self.assertNotIn("sk-secret-key-abc", line)
         self.assertNotIn("sk-secret", text)
