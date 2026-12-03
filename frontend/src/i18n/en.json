@@ -1,5 +1,5 @@
 {
-  "app": { "name": "Microfinance IS", "footer": "Team 55 · INFT3107 · Microfinance IS", "skip": "Skip to content" },
+  "app": { "name": "Microfinance IS", "footer": "Team 10 · INFT3107 · Microfinance IS", "skip": "Skip to content" },
   "common": {
     "help": "Help",
     "monthsN_one": "{{count}} month",
