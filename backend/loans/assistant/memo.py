@@ -41,6 +41,7 @@ ANSWERS = {
 }
 
 SOURCES = {
+    "get_my_loans": gettext_noop("summary of my loans"),
     "get_loan": gettext_noop("loan balances"), "get_unpaid_installments": gettext_noop("payment schedule"),
     "get_payoff_quote": gettext_noop("payoff quote"), "get_payment_history": gettext_noop("payment history"),
     "find_client": gettext_noop("client search"), "get_client_summary": gettext_noop("client summary"),

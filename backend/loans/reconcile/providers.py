@@ -98,6 +98,29 @@ def plain_text_messages(messages):
     return kept
 
 
+SUMMARY_TOOL = "get_my_loans"  # the chat tool that needs no arguments: the hint sends the model to it
+
+
+def schema_hint(messages, tools, body):
+    """Copy of the messages with a hint in the system message: the last tool call had bad arguments, call this tool now."""
+    try:
+        detail = str((json.loads(body).get("error") or {}).get("message") or "")
+    except (ValueError, AttributeError):
+        detail = ""
+    names = [(t.get("function") or {}).get("name") for t in tools]
+    tool = SUMMARY_TOOL if SUMMARY_TOOL in names else (re.search(r"tool (\w+) did not match", detail) or [None, None])[1]
+    hint = "Your last tool call had arguments that do not match the schema" + (f" ({' '.join(detail.split())[:120]})" if detail else "") + "."
+    hint += f" Call the tool {tool} now." if tool else " Call a tool again with valid arguments."
+    hint += " Leave out an argument you do not know; never send null."
+    copy = [dict(m) for m in messages]
+    system = next((m for m in copy if m.get("role") == "system"), None)
+    if system is not None:
+        system["content"] = f"{system.get('content', '')}\n{hint}"
+    else:
+        copy.insert(0, {"role": "system", "content": hint})
+    return copy
+
+
 def describe_request(payload):
     """What was sent, without any text: number of tools, tool_choice, roles of the messages."""
     roles = ",".join(str(m.get("role")) for m in payload.get("messages") or [])
@@ -196,6 +219,8 @@ class OpenAICompatible:
                     payload.pop("tools", None)
                     payload.pop("tool_choice", None)
                     payload["messages"] = plain_text_messages(payload["messages"])
+                if not has_final and "did not match schema" in exc.body:
+                    payload["messages"] = schema_hint(payload["messages"], payload.get("tools") or [], exc.body)
                 # the chat before any tool result: the model garbled its tool call, so it gets the same tools again (another sample);
                 # without tools it has no data to answer from, and it would try to call a tool anyway (Groq: "Tool choice is none")
             else:
