@@ -36,7 +36,7 @@ def max_steps():
 
 
 def max_output_tokens():
-    return _int("AI_CHAT_MAX_OUTPUT_TOKENS", 600)  # a reasoning model counts its thinking here too
+    return _int("AI_CHAT_MAX_OUTPUT_TOKENS", 1500)  # a reasoning model counts its thinking here too: room for it
 
 
 def default_chain():

@@ -45,8 +45,12 @@ def run(scope, message, history, language, chain):
     for step in range(steps):
         last = step == steps - 1
         try:
-            reply = chain.complete(messages, tools.schemas(scope), "none" if last else "auto", config.timeout_seconds(),
-                                   config.max_output_tokens(), budget=config.total_deadline_seconds())
+            if last:  # the answer round: no tools, no tool_choice, the tool results as plain text (a tool call is impossible)
+                request = (providers.plain_text_messages(messages), None, None)
+            else:
+                request = (messages, tools.schemas(scope), "auto")
+            reply = chain.complete(*request, config.timeout_seconds(), config.max_output_tokens(),
+                                   budget=config.total_deadline_seconds())
         except providers.ProviderError as exc:
             out.fallback, out.error = "provider_failed", str(exc)[:200]
             return out
