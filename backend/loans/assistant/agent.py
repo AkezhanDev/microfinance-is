@@ -44,6 +44,7 @@ def run(scope, message, history, language, chain):
     steps = config.max_steps()
     for step in range(steps):
         last = step == steps - 1
+        providers.CALL_INFO.set({"path": "staff" if scope.staff else "client", "round": f"{step + 1}/{steps}{' last' if last else ''}"})
         try:
             if last:  # the answer round: no tools, no tool_choice, the tool results as plain text (a tool call is impossible)
                 request = (providers.plain_text_messages(messages), None, None)
