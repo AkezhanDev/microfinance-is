@@ -1,6 +1,6 @@
 # AI usage
 
-Team 55, Microfinance IS. This file says which AI tools we used, what for, and what we checked or changed.
+Team 10, Microfinance IS. This file says which AI tools we used, what for, and what we checked or changed.
 Two kinds of AI appear here: tools that helped us write the project, and AI models that run inside the system.
 
 ## 1. Tools that helped us build the project

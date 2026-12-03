@@ -1,6 +1,6 @@
 # Weekly check, 3 December 2026 (Thursday)
 
-Team 55, Microfinance IS. Facts come from `git log` and from the test runs of 3 December. The date of the last check was not
+Team 10, Microfinance IS. Facts come from `git log` and from the test runs of 3 December. The date of the last check was not
 written in the repo: we count changes **since 26 November 2026** (the Thursday before). Change it if the last check was another day.
 
 **Status: On Track.** The system is finished for the demo and frozen after the final tag; what is left is checking and handing in.

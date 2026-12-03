@@ -4,8 +4,8 @@
 |---|---|
 | Course | INFT3107 "Basics of Information Systems", KBTU |
 | Lecture time | Thursday 8:00–11:00 |
-| Group | TODO: group number and name (not found in the repo; the owner fills it in) |
-| Team number | 55 |
+| Group | 10 - Microfinance IS |
+| Team number | 10 |
 | Project name | Microfinance IS |
 
 ## Team
@@ -186,7 +186,7 @@ The rules for early repayment are in `docs/REQUIREMENTS_EARLY_REPAYMENT.md`.
 
 ## Trust ladder
 
-The idea of Team 55: a client who closes loans **without being late** climbs a ladder and gets a bigger advisory limit
+The idea of Team 10: a client who closes loans **without being late** climbs a ladder and gets a bigger advisory limit
 and a lower rate. In one sentence: *every loan that was closed with no late installment lifts you one level (up to 4).*
 
 | Level | Name | Advisory limit | Rate discount |
