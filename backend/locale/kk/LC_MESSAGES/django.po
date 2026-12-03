@@ -286,6 +286,10 @@ msgstr ""
 "қорытындысы, салыстырылмаған банк жолдары және бір несие туралы."
 
 #: loans/assistant/memo.py
+msgid "summary of my loans"
+msgstr "менің несиелерімнің қорытындысы"
+
+#: loans/assistant/memo.py
 msgid "loan balances"
 msgstr "несие қалдықтары"
 

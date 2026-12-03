@@ -284,6 +284,10 @@ msgstr ""
 "клиенту, неразобранных банковских строках и о том же по одному кредиту."
 
 #: loans/assistant/memo.py
+msgid "summary of my loans"
+msgstr "сводка по моим кредитам"
+
+#: loans/assistant/memo.py
 msgid "loan balances"
 msgstr "остатки по кредитам"
 
