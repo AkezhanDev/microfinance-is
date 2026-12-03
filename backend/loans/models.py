@@ -1,6 +1,6 @@
 """Database models.
 
-The first six tables are the ones Team 55 defended in Task 9 (same table names,
+The first six tables are the ones Team 10 defended in Task 9 (same table names,
 same primary key names). Four more tables solve the problems from our Task 9
 problem table: LOAN_PRODUCTS, LOAN_CHANGES, UNMATCHED_PAYMENTS and AUDIT_LOG.
 """
