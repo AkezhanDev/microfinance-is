@@ -1,4 +1,4 @@
-"""Settings for the Microfinance IS (Team 55, INFT3107).
+"""Settings for the Microfinance IS (Team 10, INFT3107).
 
 Everything that changes between computers is read from environment variables
 or from a .env file in the project root (see .env.example).
