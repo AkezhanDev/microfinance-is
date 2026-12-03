@@ -96,12 +96,53 @@ class ProviderHttpTests(SimpleTestCase):
         second = json.loads(urlopen.call_args.args[0].data)
         self.assertEqual((second["temperature"], second["tool_choice"]), (0.3, providers.FORCE_FINAL))  # the retry must send the answer
 
-    def test_tool_use_failed_without_a_final_answer_tool_asks_for_plain_text(self):
-        """The chat has no final_answer tool: forcing a tool that is not there would fail the retry again."""
-        failed = http_error(400, '{"error": {"code": "tool_use_failed", "message": "Failed to call a function"}}')
-        with mock.patch("urllib.request.urlopen", side_effect=[failed, reply()]) as urlopen:
-            self.call(tools=[{"type": "function", "function": {"name": "get_loan"}}])
-        self.assertEqual(json.loads(urlopen.call_args.args[0].data)["tool_choice"], "none")
+    def test_tool_use_failed_without_a_final_answer_tool_retries_without_tools_and_with_plain_text(self):
+        """The chat has no final_answer tool: the retry sends no tools, no tool_choice and no tool roles."""
+        failed = http_error(400, '{"error": {"code": "tool_use_failed", "message": "Tool choice is none, but model called a tool"}}')
+        messages = [{"role": "user", "content": "How much do I owe?"},
+                    {"role": "assistant", "content": "", "tool_calls": [{"id": "c1", "function": {"name": "get_loan", "arguments": "{}"}}]},
+                    {"role": "tool", "tool_call_id": "c1", "content": '{"balance_kzt": "1000"}'}]
+        with mock.patch("urllib.request.urlopen", side_effect=[failed, reply("You owe 1000 KZT.")]) as urlopen:
+            result = self.groq.complete(messages, [{"type": "function", "function": {"name": "get_loan"}}], "auto", 5, 500)
+        self.assertEqual((urlopen.call_count, result.message["content"]), (2, "You owe 1000 KZT."))
+        second = json.loads(urlopen.call_args.args[0].data)
+        self.assertNotIn("tools", second)
+        self.assertNotIn("tool_choice", second)
+        self.assertEqual([m["role"] for m in second["messages"]], ["user", "user"])
+        self.assertIn("get_loan", second["messages"][1]["content"])
+        self.assertIn("1000", second["messages"][1]["content"])
+
+    def test_a_request_without_tools_sends_neither_tools_nor_tool_choice(self):
+        with mock.patch("urllib.request.urlopen", return_value=reply()) as urlopen:
+            self.groq.complete([{"role": "user", "content": "hi"}], None, None, 5, 500)
+        body = json.loads(urlopen.call_args.args[0].data)
+        self.assertNotIn("tools", body)
+        self.assertNotIn("tool_choice", body)
+
+    def test_plain_text_messages_have_no_tool_roles(self):
+        messages = [{"role": "system", "content": "s"}, {"role": "user", "content": "q"},
+                    {"role": "assistant", "content": "", "tool_calls": [{"id": "a", "function": {"name": "get_loan"}},
+                                                                        {"id": "b", "function": {"name": "get_payments"}}]},
+                    {"role": "tool", "tool_call_id": "a", "content": "L1"}, {"role": "tool", "tool_call_id": "b", "content": "P1"}]
+        plain = providers.plain_text_messages(messages)
+        self.assertEqual([m["role"] for m in plain], ["system", "user", "user"])
+        self.assertTrue(all("tool_calls" not in m and "tool_call_id" not in m for m in plain))
+        self.assertIn("get_loan: L1", plain[2]["content"])
+        self.assertIn("get_payments: P1", plain[2]["content"])
+        self.assertEqual(providers.plain_text_messages(messages[:2]), messages[:2])  # nothing to flatten: unchanged
+
+    def test_an_empty_answer_cut_by_the_length_gets_one_try_with_more_tokens(self):
+        cut = FakeResponse(json.dumps({"choices": [{"finish_reason": "length", "message": {"role": "assistant", "content": ""}}]}).encode())
+        with mock.patch("urllib.request.urlopen", side_effect=[cut, reply("Done.")]) as urlopen:
+            result = self.groq.complete([{"role": "user", "content": "hi"}], None, None, 5, 500)
+        self.assertEqual((urlopen.call_count, result.message["content"]), (2, "Done."))
+        self.assertEqual(json.loads(urlopen.call_args.args[0].data)["max_tokens"], 1000)
+
+    def test_a_cut_answer_with_text_is_not_retried(self):
+        cut = FakeResponse(json.dumps({"choices": [{"finish_reason": "length", "message": {"role": "assistant", "content": "Half"}}]}).encode())
+        with mock.patch("urllib.request.urlopen", side_effect=[cut]) as urlopen:
+            self.groq.complete([{"role": "user", "content": "hi"}], None, None, 5, 500)
+        self.assertEqual(urlopen.call_count, 1)
 
     def test_tool_use_failed_twice_is_one_error_with_its_code(self):
         failed = '{"error": {"code": "tool_use_failed", "message": "Failed to call a function"}}'
