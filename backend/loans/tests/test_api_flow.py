@@ -149,7 +149,7 @@ class WorkflowTests(ApiBase):
         r = self.as_user("officer1").post("/api/loans/", {"client": self.anna.pk, "product": self.product.pk,
                                                          "amount_kzt": "40000", "term_months": 6}, format="json")
         body = self.assert_error(r, 400, "rule_broken")
-        self.assertIn("50,000 to 5,000,000", body["detail"])
+        self.assertIn("50 000 to 5 000 000", body["detail"])  # spaces, like the pages
 
     def test_non_csv_upload_is_refused(self):
         r = self.as_user("collector").post("/api/payments/import/", {"file": SimpleUploadedFile("evil.exe", b"MZ")},
