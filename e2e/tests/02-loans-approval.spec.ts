@@ -10,7 +10,7 @@ test("2. new loans, score reasons, maker-checker and two approvals", async ({ br
   await officer1.getByLabel("Amount (KZT)").fill("900000");
   await officer1.getByLabel("Term (months)").fill("3");
   await officer1.getByRole("button", { name: "Save" }).click();
-  await expect(officer1.getByRole("alert").filter({ hasText: "must be from 50,000 to 500,000" })).toBeVisible();
+  await expect(officer1.getByRole("alert").filter({ hasText: "must be from 50 000 to 500 000" })).toBeVisible();
 
   await officer1.getByLabel("Product", { exact: true }).selectOption({ label: "Standard" });
   await officer1.getByLabel("Amount (KZT)").fill("400000");
