@@ -141,7 +141,7 @@ class ChangePasswordView(APIView):
         data.is_valid(raise_exception=True)
         d = data.validated_data
         user = request.user
-        key = wrong_login_key(user.username)
+        key = wrong_login_key(user.username, client_ip(request) or "")  # the same counter as the login from this IP
         wrong = cache.get(key, 0)
         if wrong >= MAX_WRONG_LOGINS:
             return _too_many(request, "username", client_ip(request), "change-password")

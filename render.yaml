@@ -62,6 +62,17 @@ services:
         value: 24.13.1
       - key: VITE_HIDE_DEMO_HINT
         value: "1"
+    # The same safety headers as frontend/nginx.conf (the static site does not use nginx).
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: same-origin
     # The order matters: the specific paths first, the React fallback last.
     routes:
       - type: rewrite

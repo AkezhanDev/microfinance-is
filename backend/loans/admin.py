@@ -7,6 +7,7 @@ they change only through the business workflow.
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from django.contrib.auth.models import User
+from django.core.exceptions import PermissionDenied
 
 from .models import (
     AuditLog,
@@ -46,6 +47,28 @@ class EmployeeInline(admin.StackedInline):
 class UserAdmin(DjangoUserAdmin):
     inlines = [EmployeeInline]
     list_display = ("username", "first_name", "last_name", "is_active", "get_role")
+
+    # The same guards as the API (UserDetailView): an admin cannot delete, lock or demote their own account.
+    # Otherwise the only admin could remove themselves and nobody could log in as admin again
+    # (the free server has no shell for createsuperuser).
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and obj.pk == request.user.pk:
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def save_model(self, request, obj, form, change):
+        if change and obj.pk == request.user.pk and (not obj.is_active or not obj.is_superuser or not obj.is_staff):
+            raise PermissionDenied("You cannot lock your own account or take away your own admin rights.")
+        super().save_model(request, obj, form, change)
+
+    def save_formset(self, request, form, formset, change):
+        if formset.model is Employee and form.instance.pk == request.user.pk:
+            if formset.deleted_forms:
+                raise PermissionDenied("You cannot remove your own role.")
+            for employee_form in formset.forms:
+                if employee_form.has_changed() and "role" in employee_form.changed_data:
+                    raise PermissionDenied("You cannot change your own role.")
+        super().save_formset(request, form, formset, change)
 
     @admin.display(description="Role")
     def get_role(self, obj):
