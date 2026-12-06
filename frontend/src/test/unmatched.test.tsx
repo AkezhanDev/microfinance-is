@@ -53,7 +53,7 @@ describe("unmatched page with AI suggestions", () => {
     expect(text).toHaveTextContent("<b>bold</b> & <script>alert(1)</script>"); // text, not markup
     expect(text.querySelector("b")).toBeNull();
     expect(screen.queryByTestId("ai-panel")).toBeNull();
-    expect(screen.getByRole("button", { name: "AI suggest" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "AI suggestion" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Suggest for all (max 5)" })).toBeInTheDocument();
   });
 
@@ -78,7 +78,7 @@ describe("unmatched page with AI suggestions", () => {
   it("the button asks for a suggestion, and asks again with force when one exists", async () => {
     const calls = server([row()], undefined);
     renderWithApp(<UnmatchedPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "AI suggest" }));
+    await userEvent.click(await screen.findByRole("button", { name: "AI suggestion" }));
     const first = calls.find((c) => c.url.endsWith("/payments/unmatched/7/ai-suggest/"))!;
     expect(JSON.parse(String(first.init?.body))).toEqual({ force: false });
 
@@ -95,9 +95,9 @@ describe("unmatched page with AI suggestions", () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } }, mutationCache: new MutationCache({
       onError: (error) => showToast("error", error instanceof ApiError ? error.message : "x") }) });
     render(<QueryClientProvider client={client}><MemoryRouter><AuthProvider><UnmatchedPage /></AuthProvider><ToastHost /></MemoryRouter></QueryClientProvider>);
-    await userEvent.click(await screen.findByRole("button", { name: "AI suggest" }));
+    await userEvent.click(await screen.findByRole("button", { name: "AI suggestion" }));
     expect(await screen.findByText("Too many AI suggestions. Try again in a while.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "AI suggest" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "AI suggestion" })).toBeEnabled();
   });
 
   const post = (url: string, init?: RequestInit) => init?.method === "POST" && /\/payments\/unmatched\/\d+\/ai-suggest\/$/.test(url);
@@ -170,7 +170,7 @@ describe("unmatched page with AI suggestions", () => {
     server([row()], (url, init) => (post(url, init)
       ? { status: 429, headers: { "Retry-After": "30" }, body: { detail: "Too many AI suggestions. Try again in 30 s.", code: "throttled", fields: {} } } : undefined));
     renderWithApp(<UnmatchedPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "AI suggest" }));
+    await userEvent.click(await screen.findByRole("button", { name: "AI suggestion" }));
     const waiting = await screen.findByRole("button", { name: "Wait 30 s" });
     expect(waiting).toBeDisabled();
   });
@@ -184,8 +184,8 @@ describe("unmatched page with AI suggestions", () => {
       return { body: {} };
     });
     renderWithApp(<UnmatchedPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "AI suggest" }));
-    expect(await screen.findByRole("button", { name: "AI suggest" })).toBeEnabled();
+    await userEvent.click(await screen.findByRole("button", { name: "AI suggestion" }));
+    expect(await screen.findByRole("button", { name: "AI suggestion" })).toBeEnabled();
   });
 });
 

@@ -8,7 +8,7 @@ test("17a. the borrower answers three questions at the top; each page has its ow
   await expect(summary).toBeVisible();
   await expect(summary.getByRole("group", { name: "How much I owe now" })).toContainText("KZT");
   await expect(summary.getByRole("group", { name: "My next payment" })).toBeVisible();
-  await expect(summary.getByRole("group", { name: "Am I late?" })).toBeVisible();
+  await expect(summary.getByRole("group", { name: "Am I overdue?" })).toBeVisible();
   await expect(client).toHaveTitle("Dashboard · Microfinance IS");
   await client.goto("/trust");
   await expect(client).toHaveTitle("Trust ladder · Microfinance IS");

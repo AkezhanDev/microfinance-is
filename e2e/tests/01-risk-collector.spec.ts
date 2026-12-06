@@ -17,6 +17,6 @@ test("1. risk sees PAR30 64.2% and the late list; collector has no Clients or Lo
   await expect(nav(collector)).not.toContainText("Loans");
   await collector.goto("/clients");
   await expect(collector.getByRole("heading", { name: "403" })).toBeVisible();
-  await expect(collector.getByText("Your role has no access to this page.")).toBeVisible();
+  await expect(collector.getByText("You have no access to this page.")).toBeVisible();
   expectNoProblems();
 });

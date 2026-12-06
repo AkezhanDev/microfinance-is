@@ -49,7 +49,7 @@ function server(rows: UnmatchedRow[], role: "collector" | "admin" = "collector")
 
 describe("the four verdicts", () => {
   const cases: Array<[AiVerdict, string, boolean]> = [
-    ["ready", "Ready to post", true], ["check", "Check before posting", true], ["human", "A person decides", false], ["blocked", "Guard stopped it", false],
+    ["ready", "Ready to post", true], ["check", "Check before posting", true], ["human", "A person decides", false], ["blocked", "Blocked by the safety check", false],
   ];
   it.each(cases)("%s: label %s, Apply %s, Ignore always", async (verdict, label, apply) => {
     server([row(1, verdict)]);
@@ -114,13 +114,13 @@ describe("tiles and legend", () => {
     expect(screen.getByTestId("ai-tile-blocked")).toHaveTextContent("1");
     const group = screen.getByRole("group", { name: "A person decides" });
     expect(group).toHaveAttribute("title", "The agent found no safe match.");
-    for (const name of ["Open rows", "With a suggestion", "Guard stops"]) expect(screen.getByRole("group", { name })).toBeInTheDocument();
+    for (const name of ["Open rows", "With a suggestion", "Blocked by the safety check"]) expect(screen.getByRole("group", { name })).toBeInTheDocument();
   });
 
   it("the tiles are asked again after a suggestion", async () => {
     const calls = server([row(1, null)]);
     renderWithApp(<UnmatchedPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "AI suggest" }));
+    await userEvent.click(await screen.findByRole("button", { name: "AI suggestion" }));
     await vi.waitFor(() => expect(calls.filter((c) => c.url.includes("/ai-summary/")).length).toBeGreaterThanOrEqual(2));
   });
 
@@ -129,7 +129,7 @@ describe("tiles and legend", () => {
     renderWithApp(<UnmatchedPage />);
     const legend = await screen.findByTestId("ai-legend");
     await userEvent.click(within(legend).getByText("How to read this card"));
-    for (const label of ["Ready to post", "Check before posting", "A person decides", "Guard stopped it"]) expect(within(legend).getByText(`${label}:`)).toBeVisible();
+    for (const label of ["Ready to post", "Check before posting", "A person decides", "Blocked by the safety check"]) expect(within(legend).getByText(`${label}:`)).toBeVisible();
     expect(legend).toHaveTextContent("Rules only");
     expect(legend).toHaveTextContent("Rules + AI model");
     expect(legend).toHaveTextContent("The agent never posts payments. A person presses Apply.");
@@ -143,7 +143,7 @@ describe("tiles and legend", () => {
       return { status: 429, headers: { "Retry-After": "30" }, body: { detail: "wait", code: "throttled", fields: {} } };
     });
     renderWithApp(<UnmatchedPage />);
-    await userEvent.click(await screen.findByRole("button", { name: "AI suggest" }));
+    await userEvent.click(await screen.findByRole("button", { name: "AI suggestion" }));
     expect(await screen.findByRole("button", { name: "Wait 30 s" })).toBeDisabled();
     expect(screen.queryByTestId("ai-working")).toBeNull(); // the spinner and the message are gone
   });
@@ -172,7 +172,7 @@ describe("the AI runs page", () => {
     const table = await screen.findByRole("region", { name: "AI runs" });
     await userEvent.click(screen.getByRole("checkbox", { name: /Tools/ })); // the extra columns are chosen from the "Columns" menu
     expect(within(table).getByText("R-1")).toBeInTheDocument();
-    expect(within(table).getByText("Guard stopped it")).toBeInTheDocument();
+    expect(within(table).getByText("Blocked by the safety check")).toBeInTheDocument();
     expect(within(table).getByText("Text looks like an instruction, so only fixed rules were used.")).toBeInTheDocument();
     expect(within(table).getByText("Rules + AI model · groq · gpt-oss")).toBeInTheDocument();
     expect(within(table).getByText("Looked at the loan")).toBeInTheDocument(); // the tool in words

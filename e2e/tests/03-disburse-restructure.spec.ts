@@ -6,6 +6,7 @@ test("3. disburse loan 106; restructure loan 102 (same number, debt 1 111 614)",
   const officer1 = await loginAs(browser, "officer1");
   await officer1.goto("/loans/106");
   await officer1.getByRole("button", { name: "Disburse the loan" }).click();
+  await officer1.getByRole("dialog").getByRole("button", { name: "Disburse the loan" }).click();  // the confirm window
   await expect(officer1.getByRole("heading", { name: /Loan #106/ })).toContainText("Disbursed");
   await expect(officer1.getByRole("region", { name: "Payment plan" }).locator("tbody tr")).toHaveCount(3);
 
@@ -20,6 +21,7 @@ test("3. disburse loan 106; restructure loan 102 (same number, debt 1 111 614)",
   await risk.goto("/loans/102");
   await expect(risk.getByRole("heading", { name: "Restructuring request" })).toBeVisible();
   await risk.getByRole("button", { name: "Approve" }).click();
+  await risk.getByRole("dialog").getByRole("button", { name: "Approve" }).click();  // the confirm window
 
   await expect(risk.getByRole("heading", { name: /Loan #102/ })).toBeVisible();
   const plan = risk.getByRole("region", { name: "Payment plan" });

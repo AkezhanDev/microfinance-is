@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -66,6 +66,10 @@ describe("disburse card (staff)", () => {
     rerender(<DisburseCard loan={loan({ status: "approved", can_disburse: true })} loading={false} onDisburse={onDisburse} />);
     expect(screen.getByText("Approved: disburse the loan")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Disburse the loan" }));
+    expect(onDisburse).not.toHaveBeenCalled(); // first "Are you sure?" with the loan and the amount
+    const dialog = screen.getByRole("dialog", { hidden: true });
+    expect(dialog).toHaveTextContent(/Disburse .* KZT on loan #\d+\?/);
+    await userEvent.click(within(dialog).getByRole("button", { name: "Disburse the loan", hidden: true }));
     expect(onDisburse).toHaveBeenCalledTimes(1);
   });
 });

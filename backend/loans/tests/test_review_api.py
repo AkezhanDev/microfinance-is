@@ -153,12 +153,12 @@ class WritesNothing(ReviewBase):
     def test_only_one_audit_line_is_written(self):
         loan = self.applied()
         before, decisions, audits = snapshot(), LoanDecision.objects.count(), AuditLog.objects.count()
-        self.review(loan)
+        self.review(loan)  # the AI is off: a page view writes nothing (it filled the audit feed of the admin)
         self.live_review(loan, model_says(summary="Fine.", flags=[{"field": "income", "text": "Income is low."}]))
         self.assertEqual(snapshot(), before)
         self.assertEqual(LoanDecision.objects.count(), decisions)
-        self.assertEqual(AuditLog.objects.count(), audits + 2)
-        self.assertEqual(AuditLog.objects.filter(action="loan.ai_review").count(), 2)
+        self.assertEqual(AuditLog.objects.count(), audits + 1)  # only the call of the model
+        self.assertEqual(AuditLog.objects.filter(action="loan.ai_review").count(), 1)
 
 
 class ReviewEndpoint(ReviewBase):

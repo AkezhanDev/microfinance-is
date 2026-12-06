@@ -97,11 +97,15 @@ class PrincipalProgressTests(ApiBase):
         self.assertEqual(page["principal"]["left_kzt"], page["payoff"]["future_principal_kzt"])
 
     def test_after_a_restructuring_the_left_principal_is_the_remaining_debt(self):
-        change = services.request_restructure(self.loan_b.pk, self.s["officer1"], 8)
+        before = self.as_user("officer1").get(f"/api/loans/{self.loan_b.pk}/").json()
+        change = services.request_restructure(self.loan_b.pk, self.s["officer1"], 6)
         services.decide_restructure(change.pk, self.s["risk"], True)
         page = self.as_user("officer1").get(f"/api/loans/{self.loan_b.pk}/").json()
-        self.assertEqual(page["principal"]["left_kzt"], page["balance"]["balance"])  # the new installments have no interest part
+        # Nothing was due yet: the principal stays the principal, the future interest stays interest.
+        self.assertEqual(page["principal"]["left_kzt"], before["principal"]["left_kzt"])
+        self.assertEqual(page["principal"]["total_kzt"], before["principal"]["total_kzt"])
         self.assertEqual(page["principal"]["paid_kzt"], "0.00")
+        self.assertEqual(page["balance"]["balance"], before["balance"]["balance"])
 
     def test_a_full_installment_pays_its_whole_principal(self):
         inst = self.loan_b.installments.order_by("number").first()

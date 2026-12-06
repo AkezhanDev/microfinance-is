@@ -222,9 +222,8 @@ class ReasonLanguageTests(ApiBase):
     """A saved import reason is shown in the language of the reader (the status part too)."""
 
     def test_a_not_active_reason_is_translated_in_ru(self):
+        services.post_payment(self.loan_b.pk, services.remaining_debt(self.loan_b), ago(0), "RL-FULL")  # paid in full
         closed = Loan.objects.get(pk=self.loan_b.pk)
-        closed.status = Loan.Status.CLOSED
-        closed.save()
         data = SimpleUploadedFile("b.csv", f"bank_ref,loan_id,amount_kzt,paid_at\nRL-1,{closed.pk},1000,{ago(1)}\n".encode())
         bank_import.import_payments_csv(data, self.s["collector"].user)
         r = self.as_user("collector", lang="ru").get("/api/payments/unmatched/")

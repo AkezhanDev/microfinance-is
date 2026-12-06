@@ -32,7 +32,7 @@ test("15. collector imports the demo file with texts, asks for suggestions, appl
   // --- the injection row: the guard stopped it, no Apply button, the headline says why
   const injection = collector.locator("tr", { hasText: "AI-009" });
   const injectionPanel = injection.locator("xpath=following-sibling::tr[1]");
-  await expect(injectionPanel.getByTestId("ai-verdict")).toContainText("Guard stopped it");
+  await expect(injectionPanel.getByTestId("ai-verdict")).toContainText("Blocked by the safety check");
   await expect(injectionPanel.getByTestId("ai-headline")).toContainText("the payment text looks like an instruction, it was not executed");
   await expect(injectionPanel.getByRole("button", { name: "Apply" })).toHaveCount(0);
   const closed = collector.locator("tr", { hasText: "AI-011" }).locator("xpath=following-sibling::tr[1]");
@@ -40,7 +40,7 @@ test("15. collector imports the demo file with texts, asks for suggestions, appl
   await expect(closed.getByTestId("ai-headline")).toContainText("loan 107 is closed or rejected");
 
   // --- one row by hand: a loan number in the text and a name, then Apply (the normal resolve)
-  await collector.locator("tr", { hasText: "AI-003" }).getByRole("button", { name: "AI suggest" }).click();
+  await collector.locator("tr", { hasText: "AI-003" }).getByRole("button", { name: "AI suggestion" }).click();
   const panel = collector.locator("tr", { hasText: "AI-003" }).locator("xpath=following-sibling::tr[1]");
   await expect(panel.getByTestId("ai-verdict")).toContainText("Check before posting");
   await expect(panel.getByTestId("ai-preview")).toContainText("Apply will post 50 000 KZT to loan 102."); // no client name for a collector

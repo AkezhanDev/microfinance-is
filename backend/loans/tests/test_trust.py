@@ -135,7 +135,9 @@ class TrustEffectTests(ApiBase):
 class TrustApiTests(ApiBase):
     def test_client_reads_own_ladder(self):
         d = self.as_user("anna").get("/api/my/trust/").json()
-        self.assertEqual((d["level"], d["name"], d["limit_kzt"]), (0, "newcomer", "300000.00"))
+        # Anna's loan was disbursed 70 days ago and nothing is paid: she is overdue by the dates,
+        # even though no payment and no nightly job refreshed the saved status. Benefits are paused.
+        self.assertEqual((d["level"], d["name"], d["limit_kzt"], d["paused"]), (0, "newcomer", "0.00", True))
         self.assertEqual(d["ladder"][4]["limit_kzt"], "3000000.00")
         self.assertTrue(d["lines"])
 

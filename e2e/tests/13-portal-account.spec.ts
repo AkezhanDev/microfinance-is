@@ -16,7 +16,7 @@ test("13a. client2 is level 2; the officer sees the trust line and the advisory 
   await expect(officer.getByRole("heading", { name: "Trust ladder of the client" })).toBeVisible();
   await officer.getByRole("link", { name: "New loan application" }).click();
   await expect(officer.getByTestId("trust-line")).toContainText("Trust level 2 (Trusted)");
-  await officer.getByLabel("Product").selectOption({ label: "Standard" });
+  await officer.getByLabel("Product", { exact: true }).selectOption({ label: "Standard" });
   await officer.getByLabel("Amount (KZT)").fill("1500000");
   await expect(officer.getByTestId("over-limit")).toContainText("advisory limit (1 000 000");
   await officer.getByLabel("Amount (KZT)").fill("500000");
@@ -27,10 +27,10 @@ test("13a. client2 is level 2; the officer sees the trust line and the advisory 
 test("13b. product texts follow the language; the audit log shows labels with the raw code in the tooltip", async ({ browser }) => {
   const officer = await loginAs(browser, "officer1");
   await officer.goto("/loans/new");
-  await officer.getByLabel("Product").selectOption({ label: "Standard" });
+  await officer.getByLabel("Product", { exact: true }).selectOption({ label: "Standard" });
   await expect(officer.getByText("Main product for a salaried client.")).toBeVisible();
   await officer.getByRole("button", { name: "RU" }).click();
-  await officer.getByLabel("Продукт").selectOption({ label: "Standard" });
+  await officer.getByLabel("Продукт", { exact: true }).selectOption({ label: "Стандарт" });  // product names are translated too
   await expect(officer.getByText("Основной продукт для клиента с зарплатой.")).toBeVisible();
   await officer.getByRole("button", { name: "KK" }).click();
   await expect(officer.getByText("Жалақысы бар клиентке арналған негізгі өнім.")).toBeVisible();

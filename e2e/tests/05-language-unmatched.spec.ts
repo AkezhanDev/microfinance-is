@@ -25,19 +25,23 @@ test("5. language switch and the unmatched list", async ({ browser }) => {
   for (const ref of ["BAD-001", "BAD-002"]) {
     await row(ref).getByLabel("Loan number").fill("103");
     await row(ref).getByRole("button", { name: "Post" }).click();
+    await row(ref).page().getByRole("dialog").getByRole("button", { name: "Post" }).click();  // the confirm window
     await expect(page.getByText("Payment was posted to the loan.").first()).toBeVisible();
     await expect(row(ref)).toHaveCount(0);
   }
   await row("BAD-003").getByLabel("Loan number").fill("103");
   await row("BAD-003").getByRole("button", { name: "Post" }).click();
+  await row("BAD-003").page().getByRole("dialog").getByRole("button", { name: "Post" }).click();  // the confirm window
   await expect(page.getByText(/Dismiss this row/)).toBeVisible();
 
   await row("BAD-004").getByLabel("Loan number").fill("103");
   await row("BAD-004").getByRole("button", { name: "Post" }).click();
+  await row("BAD-004").page().getByRole("dialog").getByRole("button", { name: "Post" }).click();  // the confirm window
   await expect(page.getByText(/in the future/).first()).toBeVisible();
 
   await row("BAD-003").getByLabel("Note").fill("not a number");
   await row("BAD-003").getByRole("button", { name: "Dismiss" }).click();
+  await row("BAD-003").page().getByRole("dialog").getByRole("button", { name: "Dismiss" }).click();  // the confirm window
   await expect(rows).toHaveCount(3);
   expectNoProblems();
 });

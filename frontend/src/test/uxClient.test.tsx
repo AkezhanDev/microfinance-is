@@ -48,7 +48,7 @@ describe("states of a client page", () => {
 
   it("a 403 and a 404 have their own pages, not a raw error", () => {
     const { unmount } = show(query({ isError: true, error: new ApiError(403, "x", "permission_denied") }));
-    expect(screen.getByText("Your role has no access to this page.")).toBeInTheDocument();
+    expect(screen.getByText("You have no access to this page.")).toBeInTheDocument();
     unmount();
     show(query({ isError: true, error: new ApiError(404, "x", "not_found") }));
     expect(screen.getByText("This page does not exist.")).toBeInTheDocument();

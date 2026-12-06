@@ -7,7 +7,7 @@ test("14. officer1 creates, officer2 approves, the client waits, the officer dis
   const officer1 = await loginAs(browser, "officer1");
   await officer1.goto("/loans/new");
   await officer1.getByLabel("Client").selectOption({ label: "Madina Tokova" });
-  await officer1.getByLabel("Product").selectOption({ label: "Standard" });
+  await officer1.getByLabel("Product", { exact: true }).selectOption({ label: "Standard" });
   await officer1.getByLabel("Amount (KZT)").fill("300000");
   await officer1.getByLabel("Term (months)").fill("6");
   await officer1.getByRole("button", { name: "Save" }).click();
@@ -28,6 +28,7 @@ test("14. officer1 creates, officer2 approves, the client waits, the officer dis
   const officer2 = await loginAs(browser, "officer2");
   await officer2.goto(loanPath);
   await officer2.getByRole("button", { name: "Approve" }).click();
+  await officer2.getByRole("dialog").getByRole("button", { name: "Approve" }).click();  // the confirm window
   await expect(officer2.getByText("1 / 1")).toBeVisible();
   await client.goto(loanPath);
   const waiting = client.getByTestId("status-card-approved");
@@ -45,6 +46,7 @@ test("14. officer1 creates, officer2 approves, the client waits, the officer dis
   await officer1.goto(loanPath);
   await expect(officer1.getByText("Approved: disburse the loan")).toBeVisible();
   await officer1.getByRole("button", { name: "Disburse the loan" }).click();
+  await officer1.getByRole("dialog").getByRole("button", { name: "Disburse the loan" }).click();  // the confirm window
   await expect(officer1.getByRole("heading", { name: /Loan #\d+/ })).toContainText("Disbursed");
 
   // --- disbursed: the client can pay the next payment in the demo bank

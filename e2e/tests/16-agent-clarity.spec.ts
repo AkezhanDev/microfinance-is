@@ -57,7 +57,7 @@ test("16. the card says what the agent found, what Apply does, and what happened
   await collector.route(/\/ai-suggest\/$/, (route) =>
     route.fulfill({ status: 429, headers: { "Retry-After": "30" }, contentType: "application/json",
       body: JSON.stringify({ detail: "Too many AI suggestions. Try again in 30 s.", code: "throttled", fields: {} }) }));
-  await collector.locator("tr", { hasText: "E16-1" }).getByRole("button", { name: "AI suggest" }).click();
+  await collector.locator("tr", { hasText: "E16-1" }).getByRole("button", { name: "AI suggestion" }).click();
   await expect(collector.getByRole("button", { name: "Wait 30 s" })).toBeDisabled();
   await expect(collector.getByTestId("ai-working")).toHaveCount(0);
   await collector.unroute(/\/ai-suggest\/$/);
@@ -74,7 +74,7 @@ test("16. the card says what the agent found, what Apply does, and what happened
   await expect(verdict("E16-2")).toContainText("Check before posting");
   await expect(verdict("E16-3")).toContainText("A person decides");
   await expect(verdict("E16-4")).toContainText("A person decides");
-  await expect(verdict("E16-5")).toContainText("Guard stopped it");
+  await expect(verdict("E16-5")).toContainText("Blocked by the safety check");
 
   // --- Apply only for ready and check; Ignore always. The preview says what Apply will do, for the collector without a client name.
   for (const ref of ["E16-1", "E16-2"]) {
