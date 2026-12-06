@@ -21,7 +21,7 @@ export function Card({ title, action, children, className, region }: { title?: R
 export function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div role="group" aria-label={label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-      <div className="text-xl font-semibold tabular-nums text-slate-900 sm:text-2xl">{value}</div>
+      <div className="whitespace-nowrap text-lg font-semibold tabular-nums text-slate-900 sm:text-xl xl:text-2xl">{value}</div>  {/* a number never breaks in the middle */}
       <div className="mt-1 text-sm text-slate-600">{label}</div>
     </div>
   );

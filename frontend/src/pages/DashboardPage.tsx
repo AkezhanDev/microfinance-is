@@ -55,7 +55,7 @@ export default function DashboardPage() {
             }
           />
           {d.summary && (
-            <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
               <Stat value={d.summary.active_loans} label={t("dashboard.activeLoans")} />
               <Stat value={withUnit(formatMoney(d.summary.outstanding), t("common.kzt"))} label={t("dashboard.outstanding")} />
               <Stat value={withUnit(formatMoney(d.summary.overdue_amount), t("common.kzt"))} label={t("dashboard.overdue")} />
