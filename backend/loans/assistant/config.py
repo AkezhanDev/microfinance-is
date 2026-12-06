@@ -28,7 +28,7 @@ def calls_per_hour():
 
 
 def daily_token_budget():
-    return _int("AI_CHAT_DAILY_TOKEN_BUDGET", 60_000)
+    return _int("AI_CHAT_DAILY_TOKEN_BUDGET", 200_000)  # the daily limit of the free Groq plan (~110 questions)
 
 
 def max_steps():
