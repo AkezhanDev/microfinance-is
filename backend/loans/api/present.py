@@ -202,10 +202,16 @@ def user_row(user):
             user.get_full_name(), "role": role, "is_active": user.is_active}
 
 
+def import_line(text, values):
+    """One line of the import result in the reader's language. A reason inside it is translated by itself."""
+    values = {k: (translated(v) if k == "reason" else v) for k, v in values.items()}
+    return gettext(text) % values if values else gettext(text)
+
+
 def import_result(result):
     return {"posted": result.posted, "duplicates": result.duplicates, "unmatched": result.unmatched,
             "invalid": result.invalid,
-            "lines": [{"line": n, "outcome": o, "message": t} for n, o, t in result.lines]}
+            "lines": [{"line": n, "outcome": o, "message": import_line(t, v)} for n, o, t, v in result.lines]}
 
 
 def pending_change_of(loan):

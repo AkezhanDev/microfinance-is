@@ -24,13 +24,16 @@ class PaymentListView(APIView):
     def get(self, request):
         q = text_param(request, "q")
         payments = Payment.objects.select_related("loan__client")
+        # The collector does not see the client name (only the loan number), so cannot search by it either.
+        with_client = get_role(request.user) != Role.COLLECTOR
         if q:
             cond = Q(bank_ref__icontains=q)
-            if as_id(q):
-                cond |= Q(loan_id=as_id(q))
+            number = as_id(q.lstrip("#№ "))
+            if number:
+                cond |= Q(loan_id=number)
+            if with_client:
+                cond |= Q(loan__client__full_name__icontains=q)
             payments = payments.filter(cond)
-        # The collector does not see the client name (only the loan number).
-        with_client = get_role(request.user) != Role.COLLECTOR
         return Response(paginate(request, payments, lambda rows: [present.payment(p, with_client) for p in rows]))
 
 

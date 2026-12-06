@@ -372,10 +372,12 @@ def refresh_installment_statuses(today=None, loan=None):
     return qs.filter(status=S.LATE).count()
 
 
-def _allocate(loan, amount, paid_at, today=None):
+def _allocate(loan, amount, paid_at, today=None, refresh=True):
     """Oldest installment first (payment allocation).
 
     Money that arrives after the due date marks the installment as was_late. Paying on the due date is on time.
+    refresh=False: the bank import refreshes the statuses once at the end of the file. Otherwise a payment of
+    1 September would mark the October installment late before the October row of the same file is posted.
     """
     left = Decimal(amount)
     installments = (
@@ -397,16 +399,20 @@ def _allocate(loan, amount, paid_at, today=None):
         left -= take
         if left <= 0:
             break
-    refresh_installment_statuses(today=today, loan=loan)
+    if refresh:
+        refresh_installment_statuses(today=today, loan=loan)
+    elif not loan.installments.filter(paid_kzt__lt=F("amount_due_kzt")).exists():
+        refresh_installment_statuses(today=today, loan=loan)  # the last payment: mark every installment paid now
     if not loan.installments.filter(paid_kzt__lt=F("amount_due_kzt")).exists():
         loan.status = Loan.Status.CLOSED
         loan.save(update_fields=["status"])
 
 
-def post_payment(loan_id, amount, paid_at, bank_ref, user=None, today=None):
+def post_payment(loan_id, amount, paid_at, bank_ref, user=None, today=None, refresh=True):
     """Save one real payment and apply it to the payment plan, in one transaction.
 
     `today` is only for the demo data: old payments are posted as if it were their own day.
+    `refresh` is False only in the bank import (see _allocate).
     """
     amount = money(amount)
     if amount <= 0:
@@ -419,6 +425,8 @@ def post_payment(loan_id, amount, paid_at, bank_ref, user=None, today=None):
             raise ServiceError(
                 _("Loan is not active (status: %(status)s).") % {"status": loan.get_status_display()}
             )
+        if loan.disbursed_at and paid_at < loan.disbursed_at:
+            raise ServiceError(_("Payment date is before the loan was disbursed."))
         balance = loan.installments.aggregate(
             s=Sum(F("amount_due_kzt") - F("paid_kzt"))
         )["s"] or Decimal("0")
@@ -427,7 +435,9 @@ def post_payment(loan_id, amount, paid_at, bank_ref, user=None, today=None):
         payment = Payment.objects.create(
             loan=loan, amount_kzt=amount, paid_at=paid_at, bank_ref=bank_ref, posted_by=user
         )
-        _allocate(loan, amount, paid_at, today)
+        _allocate(loan, amount, paid_at, today, refresh)
+        if loan.status == Loan.Status.CLOSED:
+            close_pending_changes(loan, user)
         audit(user, "payment.post", payment, f"loan {loan.pk}, {amount} KZT")
     return payment
 
@@ -467,6 +477,15 @@ def dismiss_unmatched(unmatched_id, user, note=""):
 
 def remaining_debt(loan):
     return loan.installments.aggregate(s=Sum(F("amount_due_kzt") - F("paid_kzt")))["s"] or Decimal("0")
+
+
+def close_pending_changes(loan, user):
+    """A loan was paid in full: an open restructuring request has nothing left to change, so it is closed as rejected."""
+    for change in loan.changes.select_for_update().filter(status=LoanChange.Status.PENDING):
+        change.status = LoanChange.Status.REJECTED
+        change.decided_at = timezone.now()
+        change.save(update_fields=["status", "decided_at"])
+        audit(user, "restructure.reject", loan, "loan was paid in full")
 
 
 # ---------------------------------------------------------------- early repayment
