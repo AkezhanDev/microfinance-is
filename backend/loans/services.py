@@ -213,7 +213,7 @@ def create_loan(client, officer, product, amount, term):
     if not (product.min_amount_kzt <= amount <= product.max_amount_kzt):
         raise ServiceError(
             _("Amount for this product must be from %(min)s to %(max)s KZT.")
-            % {"min": f"{product.min_amount_kzt:,.0f}", "max": f"{product.max_amount_kzt:,.0f}"}
+            % {"min": f"{product.min_amount_kzt:,.0f}".replace(",", " "), "max": f"{product.max_amount_kzt:,.0f}".replace(",", " ")}
         )
     if not (product.min_term_months <= term <= product.max_term_months):
         raise ServiceError(
