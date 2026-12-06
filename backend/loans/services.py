@@ -6,7 +6,7 @@ so it is "all steps or nothing".
 import calendar
 import io
 from datetime import date, timedelta
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 
 from django.core.management import call_command
 from django.db import transaction
@@ -556,7 +556,8 @@ def _close_early_locked(loan, amount, paid_at, bank_ref, user, note="", today=No
         raise ServiceError(_("Only an active loan can be closed early."))
     if loan.changes.filter(status=LoanChange.Status.PENDING).exists():
         raise ServiceError(_("This loan has a pending restructuring request."))
-    if Payment.objects.filter(bank_ref=bank_ref).exists():
+    if (Payment.objects.filter(bank_ref__iexact=bank_ref).exists()
+            or UnmatchedPayment.objects.filter(bank_ref__iexact=bank_ref).exists()):
         raise ServiceError(_("This bank reference is already used."))
     earliest = earliest_close_date(loan, today or timezone.localdate())
     if paid_at < earliest:
@@ -588,12 +589,13 @@ def _close_early_locked(loan, amount, paid_at, bank_ref, user, note="", today=No
 def request_restructure(loan_id, employee, new_term, comment=""):
     if employee.role != Role.LOAN_OFFICER:
         raise ServiceError(_("Only a loan officer can ask for a restructuring."))
-    if not 1 <= new_term <= 60:
-        raise ServiceError(_("New term must be from 1 to 60 months."))
     with transaction.atomic():
-        loan = Loan.objects.select_for_update().get(pk=loan_id)
+        loan = Loan.objects.select_for_update().select_related("product").get(pk=loan_id)
         if loan.status != Loan.Status.DISBURSED:
             raise ServiceError(_("Only an active loan can be restructured."))
+        longest = loan.product.max_term_months  # owner decision R6: not longer than the product allows
+        if not 1 <= new_term <= longest:
+            raise ServiceError(_("New term must be from 1 to %(max)s months.") % {"max": longest})
         if loan.changes.filter(status=LoanChange.Status.PENDING).exists():
             raise ServiceError(_("This loan already has a pending request."))
         unpaid = loan.installments.filter(paid_kzt__lt=F("amount_due_kzt")).count()
@@ -609,11 +611,47 @@ def request_restructure(loan_id, employee, new_term, comment=""):
     return change
 
 
+def split_evenly(total, parts):
+    """total in equal parts rounded down to a cent; the last part takes the rest (never negative)."""
+    base = (Decimal(total) / parts).quantize(CENT, rounding=ROUND_DOWN)
+    return [base] * (parts - 1) + [total - base * (parts - 1)]
+
+
+def _close_open_installments(loan, today):
+    """Closes the open installments before a restructuring. Returns (principal, interest, last number)."""
+    principal = interest = Decimal("0")
+    last_number = 0
+    for inst in loan.installments.select_for_update().order_by("number"):
+        last_number = max(last_number, inst.number)
+        owed = inst.amount_due_kzt - inst.paid_kzt
+        if owed <= 0:
+            continue
+        open_principal = max(inst.principal_kzt - inst.paid_kzt, Decimal("0"))
+        if inst.due_date <= today:
+            principal += owed  # due interest is a debt now
+        else:
+            principal += open_principal
+            interest += owed - open_principal
+        if inst.paid_kzt > 0:
+            inst.principal_kzt = min(inst.paid_kzt, inst.principal_kzt)
+            inst.amount_due_kzt = inst.paid_kzt
+            inst.interest_kzt = inst.amount_due_kzt - inst.principal_kzt
+            inst.status = Installment.Status.PAID
+        else:
+            inst.principal_kzt = inst.interest_kzt = inst.amount_due_kzt = Decimal("0")
+            inst.status = Installment.Status.RESTRUCTURED
+        inst.save()
+    return principal, interest, last_number
+
+
 def decide_restructure(change_id, employee, approve):
     """Second person decides. If approved, the loan keeps its loan_id.
 
     Open installments are closed and the rest of the debt is split into new installments.
-    No new interest is added (the total debt stays the same).
+    No new interest is added (the total debt stays the same). The debt keeps its two parts:
+    - principal = unpaid principal + interest that was already due (it is owed, it is not "future" any more);
+    - interest = interest of installments that were not due yet. An early close later still drops only this part.
+    Money already paid on an installment counts as principal first, like in payoff_quote.
     """
     if employee.role != Role.RISK_MANAGER:
         raise ServiceError(_("Only a risk manager can decide on a restructuring."))
@@ -634,40 +672,18 @@ def decide_restructure(change_id, employee, approve):
         if loan.status != Loan.Status.DISBURSED:
             raise ServiceError(_("Only an active loan can be restructured."))
         today = timezone.localdate()
-        S = Installment.Status
-        remaining = Decimal("0")
-        last_number = 0
-        for inst in loan.installments.select_for_update().order_by("number"):
-            last_number = max(last_number, inst.number)
-            owed = inst.amount_due_kzt - inst.paid_kzt
-            if owed <= 0:
-                continue
-            remaining += owed
-            if inst.paid_kzt > 0:
-                factor = inst.paid_kzt / inst.amount_due_kzt
-                inst.principal_kzt = money(inst.principal_kzt * factor)
-                inst.amount_due_kzt = inst.paid_kzt
-                inst.interest_kzt = inst.amount_due_kzt - inst.principal_kzt
-                inst.status = S.PAID
-            else:
-                inst.principal_kzt = inst.interest_kzt = inst.amount_due_kzt = Decimal("0")
-                inst.status = S.RESTRUCTURED
-            inst.save()
+        principal, interest, last_number = _close_open_installments(loan, today)
+        remaining = principal + interest
         term = change.new_term_months
-        base = money(remaining / term)
-        new_rows = []
-        for k in range(1, term + 1):
-            due = base if k < term else remaining - base * (term - 1)
-            new_rows.append(
-                Installment(
-                    loan=loan,
-                    number=last_number + k,
-                    due_date=add_months(today, k),
-                    principal_kzt=due,
-                    interest_kzt=Decimal("0"),
-                    amount_due_kzt=due,
-                )
-            )
+        if interest < CENT * term:  # a few cents of interest cannot be split into every month: they join the principal
+            principal, interest = principal + interest, Decimal("0")
+        if remaining < CENT * term:
+            raise ServiceError(_("The rest of the debt is too small for this term. Choose a shorter term."))
+        new_rows = [
+            Installment(loan=loan, number=last_number + k, due_date=add_months(today, k),
+                        principal_kzt=p, interest_kzt=i, amount_due_kzt=p + i)
+            for k, (p, i) in enumerate(zip(split_evenly(principal, term), split_evenly(interest, term)), start=1)
+        ]
         Installment.objects.bulk_create(new_rows)
         change.status = LoanChange.Status.APPROVED
         change.remaining_kzt = remaining

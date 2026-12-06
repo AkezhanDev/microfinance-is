@@ -4,11 +4,15 @@ PostgreSQL 16. The tables are created by Django migrations
 (`backend/loans/migrations/0001_initial.py`). The first triggers and the views are in
 `backend/loans/migrations/0002_database_rules.py`. Later migrations: `0003` product details,
 `0004` product texts in Russian and Kazakh, `0005` `installments.was_late` (with its trigger),
-`0006` the table `payment_intents` (with its trigger), `0008` more database rules (3 triggers, 3 CHECKs), `0007` the table `ai_reconcile_runs` and the column
-`unmatched_payments.description` (only new objects: nothing old is changed). The new column has a **database default** (empty text), so the old code,
+`0006` the table `payment_intents` (with its trigger), `0007` the table `ai_reconcile_runs` and the column
+`unmatched_payments.description` (only new objects: nothing old is changed), `0008` more database rules (3 triggers, 3 CHECKs),
+`0009` the date of a payment and the status rules found missing by the audit of 6 December 2026 (1 new trigger, 2 changed).
+The column `description` has a **database default** (empty text), so the old code,
 which does not know the column, can still insert rows during a deploy or after a rollback. The picture is in `docs/erd.png`.
 
-The database protects the main rules by itself. A bug in the Python code cannot break them.
+The database protects the main rules by itself: decisions and payments cannot be changed, maker-checker, BR-01, the way of
+a status, the date of a payment, unique bank references. Some smaller rules live only in the Python code (see "Rules only in
+the code" below), so a direct SQL statement could still break them.
 
 ## The 12 tables
 
@@ -38,7 +42,7 @@ Django also creates its own tables (`auth_user`, sessions, and so on). They are 
 | `loan_balances` | For each loan: `total_due`, `total_paid`, `balance`, `overdue_amount`, `days_past_due`. The balance is **calculated** from `installments`. It is never stored. |
 | `collector_late_list` | Disbursed loans with late money: `loan_id`, `full_name`, `phone`, `overdue_amount`, `days_past_due`. Nothing else. |
 
-## The 8 triggers
+## The 9 triggers
 
 | Trigger | Table | What it does |
 |---|---|---|
@@ -47,11 +51,20 @@ Django also creates its own tables (`auth_user`, sessions, and so on). They are 
 | `trg_payments_locked` | `payments` | Refuses every UPDATE and DELETE: "Payments cannot be changed or deleted". The only exception: removing the link to a deleted user account. |
 | `trg_was_late_sticky` | `installments` | Refuses an UPDATE that changes `was_late` from true to false. A late payment cannot be forgotten. |
 | `trg_decision_rules` | `loan_decisions` | Refuses an INSERT when the loan is not waiting for a decision or the employee is not a loan officer or a risk manager. |
-| `trg_loan_rules` | `loans` | Fixes the way of a status (applied, approved or rejected; approved, disbursed; disbursed, closed). "approved" needs the approvals of BR-01 (over 1 000 000 KZT: two, one from a risk manager). The amount cannot change after the decision. |
-| `trg_payment_rules` | `payments` | Refuses an INSERT for a loan that is not disbursed, or dated more than one day in the future. The restore command switches this and `trg_decision_rules` off for its own transaction (`mf.restore`). |
+| `trg_loan_rules` | `loans` | Fixes the way of a status (applied, approved or rejected; approved, disbursed; disbursed, closed). "approved" needs the approvals of BR-01 (over 1 000 000 KZT: two, one from a risk manager) and no reject decision. "rejected" needs a reject decision. "closed" needs every installment paid. The amount cannot change after the decision. |
+| `trg_new_loan_rules` | `loans` | A new loan row starts as `applied`, without a disbursement date (no INSERT straight into `disbursed`). |
+| `trg_payment_rules` | `payments` | Refuses an INSERT for a loan that is not disbursed, dated more than one day in the future, or dated before the loan was disbursed. The restore command switches this, `trg_decision_rules` and `trg_new_loan_rules` off for its own transaction (`mf.restore`). |
 | `trg_intents_paid_locked` | `payment_intents` | A row with status `paid` cannot be updated or deleted. The only exception: removing the link to a deleted user account. |
 
 To reset demo data, use `TRUNCATE` (or `manage.py seed_demo --reset`). Do not use DELETE.
+
+### Rules only in the code
+
+These rules are checked in `services.py` but not by a trigger, so a direct SQL statement (not the website) could break them:
+a payment bigger than the balance, a change of rate, term, client or officer of a disbursed loan, the sum of an installment
+(principal + interest = amount due), the list of allowed values of `status`, `role` and `decision`, the format of the IIN.
+The local Docker database user is a superuser (the demo compose file), so it can switch the restore setting itself;
+a real server should use a normal user (see `manage.py db_roles`).
 
 ## CHECK and UNIQUE rules
 
