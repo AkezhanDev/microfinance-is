@@ -1,6 +1,7 @@
 """review(): the one entry point. Formulas first, then (maybe) the model, then the checks. Nothing is saved.
 
-The only write is one line in the audit log (code loan.ai_review): who asked, the mode and the verdict. No new table.
+The only write is one line in the audit log (code loan.ai_review) when the model was asked: who asked, the mode and the
+verdict. No new table. With the AI off nothing is written (a page view is not an action).
 """
 import logging
 import re
@@ -27,7 +28,7 @@ def entries(since):
 
 def tokens_used_today():
     """Tokens of the day: the reconciliation runs plus the reviews (the review writes its tokens in the audit line)."""
-    start = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    start = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)  # midnight in Almaty, not UTC
     used = sum(int(m.group(1)) for d in entries(start).values_list("detail", flat=True) if (m := TOKENS.search(d)))
     return reconcile_tokens() + used
 
@@ -84,6 +85,9 @@ def review(user, loan_id, language, provider_chain=None):
     else:
         chain = providers.Chain(provider_chain) if provider_chain is not None else providers.default_chain()
     reason, wait = why_not(language, chain, base, user)
+    # The model is called only now; opening a loan page with the AI off writes nothing.
+    # A text that reads like an order (injection) is written too: somebody tried to steer the model.
+    asked = not reason or reason == "injection"
     ai = {"status": "off", "reason_code": reason, "reason": "", "summary": "", "flags": [], "questions": [], "provider": "", "model": "", "notice": ""}
     verdict, tokens, mode = base["verdict"], 0, "stub"
     if not reason:
@@ -103,5 +107,6 @@ def review(user, loan_id, language, provider_chain=None):
     if ai["status"] != "ok":
         status = "limit" if reason in ("budget", "rate_limit") else "failed" if reason in ("provider_failed", "bad_output") else "blocked" if reason == "injection" else "off"
         ai.update(status=status, reason_code=reason, reason=memo.reason_text(reason, language, sec=wait))
-    services.audit(user, "loan.ai_review", loan, f"{mode} {verdict} tok={tokens}" + (f" {reason}" if reason else ""))
+    if asked:  # the audit line counts the tokens and the hourly limit; a page view without a model call is not an action
+        services.audit(user, "loan.ai_review", loan, f"{mode} {verdict} tok={tokens}" + (f" {reason}" if reason else ""))
     return {"loan_id": loan.pk, "verdict": verdict, "base_verdict": base["verdict"], "mode": mode, "formulas": formulas_block(case, base, language), "ai": ai}

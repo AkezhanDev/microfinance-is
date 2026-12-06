@@ -219,7 +219,8 @@ class OpenAICompatible:
                     payload.pop("tools", None)
                     payload.pop("tool_choice", None)
                     payload["messages"] = plain_text_messages(payload["messages"])
-                if not has_final and "did not match schema" in exc.body:
+                # the hint "call the tool X" only when the tools are still sent (with no tools it contradicts the note above)
+                if not has_final and payload.get("tools") and "did not match schema" in exc.body:
                     payload["messages"] = schema_hint(payload["messages"], payload.get("tools") or [], exc.body)
                 # the chat before any tool result: the model garbled its tool call, so it gets the same tools again (another sample);
                 # without tools it has no data to answer from, and it would try to call a tool anyway (Groq: "Tool choice is none")

@@ -34,8 +34,8 @@ def input_hash(row, rule, language):
 
 
 def tokens_used_today():
-    """Tokens of today (UTC) from all runs. A run that failed after some calls still used tokens."""
-    start = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    """Tokens of today (Almaty time) from all runs. A run that failed after some calls still used tokens."""
+    start = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)  # midnight in Almaty, not UTC
     total = AiReconcileRun.objects.filter(created_at__gte=start).aggregate(p=Sum("prompt_tokens"), c=Sum("completion_tokens"))
     return (total["p"] or 0) + (total["c"] or 0)
 

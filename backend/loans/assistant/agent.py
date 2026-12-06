@@ -1,5 +1,6 @@
 """The model loop of the chat: at most 3 model calls. The model reads through the read-only tools and writes a short answer."""
 import json
+import time
 from dataclasses import dataclass
 
 from ..reconcile import providers
@@ -44,16 +45,22 @@ def run(scope, message, history, language, chain):
     out = Outcome()
     messages = build_messages(scope, message, history, language)
     steps = config.max_steps()
+    # ONE deadline for the whole answer (all rounds together). Each round had its own before, so three slow rounds
+    # could pass the gunicorn time-out (30 s) and the person got an error page instead of the fixed-rules answer.
+    ends = time.monotonic() + config.total_deadline_seconds()
     for step in range(steps):
         last = step == steps - 1
+        left = ends - time.monotonic()
+        if left < 2:
+            out.fallback, out.error = "provider_failed", "no time left for another round"
+            return out
         providers.CALL_INFO.set({"path": "staff" if scope.staff else "client", "round": f"{step + 1}/{steps}{' last' if last else ''}"})
         try:
             if last:  # the answer round: no tools, no tool_choice, the tool results as plain text (a tool call is impossible)
                 request = (providers.plain_text_messages(messages), None, None)
             else:
                 request = (messages, tools.schemas(scope), "auto")
-            reply = chain.complete(*request, config.timeout_seconds(), config.max_output_tokens(),
-                                   budget=config.total_deadline_seconds())
+            reply = chain.complete(*request, min(config.timeout_seconds(), left), config.max_output_tokens(), budget=left)
         except providers.ProviderError as exc:
             out.fallback, out.error = "provider_failed", str(exc)[:200]
             return out

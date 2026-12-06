@@ -1,4 +1,4 @@
-"""The loan officer assistant. A recommendation only: this call writes nothing but one audit line."""
+"""The loan officer assistant. A recommendation only: this call writes nothing but one audit line (only when the model is asked)."""
 from django.utils import translation
 from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response

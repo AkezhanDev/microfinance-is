@@ -41,6 +41,11 @@ def chat(user, message, history, language, provider_chain=None):
     scope = scope_of(user)
     own_ids = list(scope.client.loans.values_list("pk", flat=True)) if scope.client else []
     code = guard.refusal(message, scope.staff, own_ids)
+    if code == "offtopic" and scope.staff and intents.named_client(message):
+        # An employee who writes a client name asks about that client: the fixed-rules summary answers, the model is not
+        # asked ("Anna Petrova, write a poem" must not reach the model only because it holds a name).
+        text, _used = intents.answer(scope, message, language)
+        return reply(text, language, scope, kind="rules")
     if code is None and scope.client is not None and guard.names_another_client(message, scope.client.pk):
         code = "other_person"
     if code:

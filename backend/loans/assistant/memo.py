@@ -29,6 +29,7 @@ ANSWERS = {
     "history_line": gettext_noop("Loan %(loan)s: %(amount)s KZT on %(date)s."),
     "no_history": gettext_noop("No payments yet."),
     "no_loans": gettext_noop("No loans found."),
+    "no_active": gettext_noop("There is no active loan to answer about (it is not paid out yet, or it is closed)."),
     "nothing_unpaid": gettext_noop("Loan %(loan)s: no unpaid installments."),
     "overdue_list": gettext_noop("Loan %(loan)s (%(client)s): %(days)s days, %(overdue)s KZT."),
     "no_overdue_list": gettext_noop("No loan is overdue now."),

@@ -59,7 +59,8 @@ def hits_a_name(words, banned, keep):
 
 
 # A size written in words ("over a million", "тысяч") tells the order of a balance without a digit: such a text is removed.
-NUMBER_WORDS = re.compile(r"million|billion|thousand|hundred|миллион|миллиард|тысяч|тыс\b|млн|мың|жүз|\bсот", re.I)
+# "сотни" and "сот" (hundreds), but not "сотрудник" (an employee): that word sent every polite Russian answer away.
+NUMBER_WORDS = re.compile(r"million|billion|thousand|hundred|миллион|миллиард|тысяч|тыс\b|млн|мың|\bжүз\b|\bсот(?!руд|ов)", re.I)
 
 
 def check_texts(texts, allowed, banned, keep=()):

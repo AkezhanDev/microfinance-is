@@ -119,7 +119,9 @@ def find_client(scope, query=""):
 
 
 def get_client_summary(scope, client_id=None):
-    client = Client.objects.filter(pk=as_id(str(client_id))).first() if client_id not in (None, "") else None
+    if client_id in (None, ""):
+        return {"error": "client id is required, use find_client to get it"}  # the K18 case: a null from the model
+    client = Client.objects.filter(pk=as_id(str(client_id))).first()
     if client is None:
         return {"error": "not_found"}
     loans = [{"loan_id": l.pk, "status": l.status, "amount_kzt": money(l.amount_kzt), "balance": balance_of(l)} for l in client.loans.order_by("-pk")[:6]]
@@ -142,8 +144,10 @@ def count_unmatched(scope):
 
 
 def _fn(name, description, properties=None, required=()):
+    # Extra arguments are allowed in the schema: run_tool drops unknown names itself. A strict schema made the
+    # provider refuse the whole request (HTTP 400) when the model added one stray argument.
     return {"type": "function", "function": {"name": name, "description": description, "parameters": {
-        "type": "object", "properties": properties or {}, "required": list(required), "additionalProperties": False}}}
+        "type": "object", "properties": properties or {}, "required": list(required), "additionalProperties": True}}}
 
 
 LOAN_ID = {"loan_id": {"type": ["integer", "string", "null"], "description": "A loan number. Needed. If you do not know it, do not call this tool."}}
@@ -160,7 +164,8 @@ BORROWER = {
 STAFF = {
     **COMMON,
     "find_client": (find_client, _fn("find_client", "Find a client by name.", {"query": {"type": "string"}}, ["query"])),
-    "get_client_summary": (get_client_summary, _fn("get_client_summary", "Income and loans of one client.", {"client_id": {"type": ["integer", "string"]}}, ["client_id"])),
+    "get_client_summary": (get_client_summary, _fn("get_client_summary", "Income and loans of one client, with the client number from find_client.",
+                                                    {"client_id": {"type": ["integer", "string", "null"]}})),
     "list_overdue": (list_overdue, _fn("list_overdue", "The most overdue active loans (at most 8).")),
     "get_portfolio_summary": (get_portfolio_summary, _fn("get_portfolio_summary", "Totals of the portfolio: active loans, overdue amount, PAR30.")),
     "count_unmatched": (count_unmatched, _fn("count_unmatched", "How many bank rows wait for a manual match.")),
