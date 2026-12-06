@@ -119,7 +119,7 @@ def staff(scope, message, language):
             return memo.text(memo.ANSWERS, "portfolio", language, active=data["active_loans"], late=data["late_loans"], overdue=kzt(data["overdue_amount"]), par=data["par30_percent"]), scope.used
         data = tools.list_overdue(scope)
         scope.used.append("list_overdue"); scope.results.append(str(data))
-        lines = [memo.text(memo.ANSWERS, "overdue_list", language, loan=r["loan_id"], client=r["client"], days=r["days_past_due"], overdue=kzt(r["overdue_kzt"])) for r in data[:5]]
+        lines = [memo.text(memo.ANSWERS, "overdue_list", language, loan=r["loan_id"], client=r["client"], days=r["days_past_due"], overdue=kzt(r["overdue_kzt"])) for r in data["loans"][:5]]
         return "\n".join(lines) or memo.text(memo.ANSWERS, "no_overdue_list", language), scope.used
     return None  # no loan number and no client name: the hint lists what can be asked (not "No loans found")
 

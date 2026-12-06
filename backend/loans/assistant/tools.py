@@ -129,8 +129,12 @@ def get_client_summary(scope, client_id=None):
 
 
 def list_overdue(scope):
-    rows = LoanBalance.objects.filter(loan__status=Loan.Status.DISBURSED, days_past_due__gt=0).select_related("loan__client").order_by("-days_past_due")[:8]
-    return [{"loan_id": b.loan_id, "client": b.loan.client.full_name, "days_past_due": b.days_past_due, "overdue_kzt": money(b.overdue_amount)} for b in rows]
+    """The most overdue loans and how many loans are overdue in all ("count": the answer may say "1 loan is overdue",
+    and every number of an answer must be in a tool result)."""
+    late = LoanBalance.objects.filter(loan__status=Loan.Status.DISBURSED, days_past_due__gt=0)
+    rows = late.select_related("loan__client").order_by("-days_past_due")[:8]
+    return {"count": late.count(), "loans": [{"loan_id": b.loan_id, "client": b.loan.client.full_name, "days_past_due": b.days_past_due,
+                                              "overdue_kzt": money(b.overdue_amount)} for b in rows]}
 
 
 def get_portfolio_summary(scope):
@@ -166,7 +170,7 @@ STAFF = {
     "find_client": (find_client, _fn("find_client", "Find a client by name.", {"query": {"type": "string"}}, ["query"])),
     "get_client_summary": (get_client_summary, _fn("get_client_summary", "Income and loans of one client, with the client number from find_client.",
                                                     {"client_id": {"type": ["integer", "string", "null"]}})),
-    "list_overdue": (list_overdue, _fn("list_overdue", "The most overdue active loans (at most 8).")),
+    "list_overdue": (list_overdue, _fn("list_overdue", "How many active loans are overdue, and the most overdue of them (at most 8).")),
     "get_portfolio_summary": (get_portfolio_summary, _fn("get_portfolio_summary", "Totals of the portfolio: active loans, overdue amount, PAR30.")),
     "count_unmatched": (count_unmatched, _fn("count_unmatched", "How many bank rows wait for a manual match.")),
 }
