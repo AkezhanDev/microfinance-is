@@ -8,10 +8,26 @@ from ..reconcile import numbers
 MAX_CHARS = 700
 
 
+MARKDOWN = re.compile(r"\*\*|__|`")
+ISO_DATE = re.compile(r"\b(\d{4})[-\u2010\u2011](\d{2})[-\u2010\u2011](\d{2})\b")
+
+
 def clean_text(value):
-    """Printable characters only, one space between words, line breaks kept, at most MAX_CHARS."""
-    lines = (" ".join("".join(ch for ch in line if ch.isprintable()).split()) for line in str(value).splitlines())
+    """Printable characters only, one space between words, line breaks kept, at most MAX_CHARS.
+
+    Every kind of space (the model writes narrow no-break spaces) becomes a plain space first:
+    isprintable() is False for them, so "loan\u202f106" became "loan106".
+    """
+    def plain(line):
+        return "".join(" " if ch.isspace() else ch for ch in line if ch.isspace() or ch.isprintable())
+    lines = (" ".join(plain(line).split()) for line in str(value).splitlines())
     return "\n".join(lines).strip()[:MAX_CHARS]
+
+
+def tidy(text):
+    """After the checks: no Markdown stars, dates like on the pages (26.01.2027, not 2027-01-26)."""
+    text = MARKDOWN.sub("", text)
+    return ISO_DATE.sub(lambda m: f"{m.group(3)}.{m.group(2)}.{m.group(1)}", text)
 
 
 def allowed_numbers(scope, message):
@@ -29,7 +45,7 @@ def verify(text, scope, message):
         return None
     if not numbers.numbers_in(text) <= allowed_numbers(scope, message) or numbers.NUMBER_WORDS.search(text):
         return None
-    return text
+    return tidy(text)
 
 
 def history_of(raw, language_guard):
