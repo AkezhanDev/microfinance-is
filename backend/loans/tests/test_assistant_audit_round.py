@@ -85,3 +85,11 @@ class NumberWordsTests(ChatBase):
         self.assertIsNone(numbers.NUMBER_WORDS.search("Обратитесь к сотруднику банка."))
         self.assertIsNotNone(numbers.NUMBER_WORDS.search("пять сотен тенге"))
         self.assertIsNotNone(numbers.NUMBER_WORDS.search("сто тысяч"))
+
+
+class AnswerTextTests(ChatBase):
+    def test_narrow_spaces_stay_spaces_and_markdown_and_iso_dates_are_tidied(self):
+        from loans.assistant import validate
+        raw = "Your next payment is installment 2 of loan 106, due on **2027‑01‑26**."
+        self.assertEqual(validate.tidy(validate.clean_text(raw)),
+                         "Your next payment is installment 2 of loan 106, due on 26.01.2027.")
