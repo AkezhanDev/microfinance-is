@@ -252,7 +252,7 @@ backend/                 Django project
   loans/review/          officer assistant: verdict from formulas, summary and flags from the model
   loans/assistant/       chat: guard, read-only tools, fixed-rules answers, limits
   loans/api/             REST API: one file per area, role checks, error shape
-  loans/migrations/      0001 tables, 0002 triggers and views, 0003-0007 products, was_late, payment_intents, AI runs
+  loans/migrations/      0001 tables, 0002 triggers and views, 0003-0007 products, was_late, payment_intents, AI runs, 0008-0009 more rules
   loans/tests/           service, database and API tests (with the role matrix)
   sql/, demo/, locale/   database roles, CSV demo files, RU and KK texts
   Dockerfile, docker/    image (gunicorn) and start script
@@ -293,8 +293,8 @@ docker compose down -v                                              # stop and d
 ### Tests
 
 ```bash
-docker compose exec backend python manage.py test     # 736 backend tests (services, database rules, API, roles, languages, deploy settings, trust ladder, demo bank, passwords, loan states, AI features, backup, parallel approval)
-cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 162 frontend tests
+docker compose exec backend python manage.py test     # 803 backend tests (services, database rules, API, roles, languages, deploy settings, trust ladder, demo bank, passwords, loan states, AI features, backup, parallel approval)
+cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build   # 177 frontend tests
 cd e2e && npm ci && npx playwright install chromium && npx playwright test   # 62 end-to-end tests (21 files: roles, loans, import, early repayment, themes, mobile width, account, approval to payment, AI suggestions and the agent card, charts, slow server and session ended)
 ```
 
@@ -427,8 +427,8 @@ roles). `manage.py restore` is a server command, and the free plan has no shell.
 
 ## Rules that live in the database
 
-These cannot be broken even by a program with a bug (see `backend/loans/migrations/0002_database_rules.py`
-and `docs/DATABASE.md`):
+These cannot be broken even by a program with a bug (see `backend/loans/migrations/0002_database_rules.py`,
+`0008`, `0009` and `docs/DATABASE.md`; the smaller rules that live only in the code are listed there too):
 
 1. A decision can never be changed or deleted (trigger).
 2. An officer cannot decide on a loan they created (trigger).
