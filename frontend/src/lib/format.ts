@@ -58,3 +58,19 @@ export function formatDateTime(value: string | null | undefined): string {
   const match = /^\d{4}-\d{2}-\d{2}T(\d{2}:\d{2})/.exec(value);
   return match ? `${formatDate(value)} ${match[1]}` : formatDate(value);
 }
+
+/** "378 238" + "KZT" -> "378 238 KZT" with a no-break space before the unit, so the unit never stands alone on a line. */
+export function withUnit(value: string, unit: string): string {
+  return `${value}\u00a0${unit}`;
+}
+
+/**
+ * The amount of a bank row, for the screen only: "45 000 tg" -> "45 000.00".
+ * Only a plain number (spaces, a currency word and up to 2 decimals after a dot) is formatted.
+ * Anything else ("1.000,50", "45,000") returns null and the screen shows the bank text as it is.
+ * The server decides what the amount really is when the row is posted.
+ */
+export function bankAmount(raw: string | null | undefined): string | null {
+  const text = (raw ?? "").replace(/\u00a0/g, " ").trim().replace(/\s*(kzt|tg|тг|₸)$/i, "").replace(/ /g, "");
+  return /^\d+(\.\d{1,2})?$/.test(text) ? formatMoney2(text) : null;
+}

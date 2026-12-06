@@ -238,6 +238,12 @@ msgid "No loans found."
 msgstr "Несиелер табылмады."
 
 #: loans/assistant/memo.py
+msgid ""
+"There is no active loan to answer about (it is not paid out yet, or it is "
+"closed)."
+msgstr "Жауап беретін белсенді несие жоқ (ол әлі берілмеген немесе жабылған)."
+
+#: loans/assistant/memo.py
 msgid "Loan %(loan)s: no unpaid installments."
 msgstr "%(loan)s несиесі: төленбеген жарналар жоқ."
 
@@ -330,6 +336,10 @@ msgid "Date is not valid (use YYYY-MM-DD)"
 msgstr "Күн дұрыс емес (ЖЖЖЖ-АА-КК пішімі)"
 
 #: loans/bank_import.py
+msgid "%(ref)s went to Unmatched: %(reason)s"
+msgstr "%(ref)s танылмағандарға жіберілді: %(reason)s"
+
+#: loans/bank_import.py
 msgid "Amount is not a valid number"
 msgstr "Сома сан емес"
 
@@ -362,12 +372,44 @@ msgid "Loan not found"
 msgstr "Несие табылмады"
 
 #: loans/bank_import.py
+msgid "bank_ref is empty"
+msgstr "bank_ref бос"
+
+#: loans/bank_import.py
+msgid "bank_ref is longer than %(max)s characters"
+msgstr "bank_ref %(max)s таңбадан ұзын"
+
+#: loans/bank_import.py
+msgid "%(ref)s was already imported"
+msgstr "%(ref)s бұрын жүктелген"
+
+#: loans/bank_import.py
 msgid "CSV must have these columns: %(cols)s."
 msgstr "CSV-де мына бағандар болуы керек: %(cols)s."
 
 #: loans/bank_import.py
+msgid "%(ref)s: %(amount)s KZT to loan %(loan)s"
+msgstr "%(ref)s: %(amount)s KZT, несие %(loan)s"
+
+#: loans/bank_import.py
+msgid "Amount is not clear: use 45000 or 45000.00"
+msgstr "Сома анық емес: 45000 немесе 45000.00 деп жазыңыз"
+
+#: loans/bank_import.py
+msgid "The file is broken near line %(line)s (check the quotes)."
+msgstr "Файл %(line)s-жол маңында бүлінген (тырнақшаларды тексеріңіз)."
+
+#: loans/bank_import.py
 msgid "Too many rows (limit %(limit)s)."
 msgstr "Жол тым көп (шегі %(limit)s)."
+
+#: loans/bank_import.py
+msgid "The database cannot hold this row"
+msgstr "Дерекқор бұл жолды сақтай алмайды"
+
+#: loans/bank_import.py
+msgid "The database refused this row"
+msgstr "Дерекқор бұл жолды қабылдамады"
 
 #: loans/mock_bank.py
 msgid "This payment request has expired."
@@ -1298,6 +1340,10 @@ msgid "This product is not active."
 msgstr "Бұл өнім белсенді емес."
 
 #: loans/services.py
+msgid "Amount is too small for this term."
+msgstr "Бұл мерзім үшін сома тым аз."
+
+#: loans/services.py
 msgid "Amount must be more than zero."
 msgstr "Сома нөлден көп болуы керек."
 
@@ -1324,10 +1370,6 @@ msgstr "Бұл банк нөмірі бұрын қолданылған."
 #: loans/services.py
 msgid "Only a loan officer can ask for a restructuring."
 msgstr "Қайта құрылымдауды тек несие инспекторы сұрай алады."
-
-#: loans/services.py
-msgid "New term must be from 1 to 60 months."
-msgstr "Жаңа мерзім 1-ден 60 айға дейін болуы керек."
 
 #: loans/services.py
 msgid "Only a risk manager can decide on a restructuring."
@@ -1394,6 +1436,10 @@ msgid "Only an approved loan can be disbursed."
 msgstr "Тек мақұлданған несиені беруге болады."
 
 #: loans/services.py
+msgid "Payment date is before the loan was disbursed."
+msgstr "Төлем күні несие берілген күннен ерте."
+
+#: loans/services.py
 msgid "Amount is bigger than the loan balance."
 msgstr "Сома несие қалдығынан көп."
 
@@ -1428,6 +1474,15 @@ msgstr "Бұл өтінім бойынша шешім қабылданған."
 #: loans/services.py
 msgid "You cannot approve your own request."
 msgstr "Өз өтініміңізді мақұлдай алмайсыз."
+
+#: loans/services.py
+msgid ""
+"The rest of the debt is too small for this term. Choose a shorter term."
+msgstr "Қарыз қалдығы бұл мерзім үшін тым аз. Қысқарақ мерзім таңдаңыз."
+
+#: loans/services.py
+msgid "New term must be from 1 to %(max)s months."
+msgstr "Жаңа мерзім 1-ден %(max)s айға дейін болуы керек."
 
 #: loans/trust.py
 msgid "Newcomer"
@@ -1473,6 +1528,14 @@ msgstr "Сіз ең жоғары деңгейдесіз."
 #: loans/trust.py
 msgid "%(count)s closed loan(s) had a late payment and do not count."
 msgstr "Кешіккен төлемі бар жабылған несиелер (есепке алынбайды): %(count)s."
+
+#: loans/trust.py
+msgid ""
+"%(count)s loan(s) were closed before the first payment date and do not "
+"count."
+msgstr ""
+"Алғашқы төлем күніне дейін жабылған несиелер: %(count)s. Олар есепке "
+"алынбайды."
 
 #: loans/trust.py
 msgid ""

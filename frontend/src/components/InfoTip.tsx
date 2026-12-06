@@ -33,11 +33,13 @@ export function InfoTip({ text, className }: { text: string; className?: string 
         aria-label={t("common.help")}
         title={text}
         onClick={() => setOpen(!open)}
-        className="inline-flex size-6 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+        // The visible circle is 24 px; the ::before box makes the touch area 44 px without moving the text around it.
+        className="relative inline-flex size-6 items-center justify-center rounded-full text-slate-500 before:absolute before:-inset-2.5 before:content-[''] hover:bg-slate-100 hover:text-slate-800"
       >
         <CircleHelp className="size-4" aria-hidden="true" />
       </button>
-      <span id={id} role="note" hidden={!open} className="absolute left-0 top-8 z-30 w-64 rounded-lg border border-slate-200 bg-white p-3 text-sm font-normal normal-case text-slate-700 shadow-lg">
+      {/* On a phone the note sits at the bottom of the screen, so it never leaves the screen at the side. */}
+      <span id={id} role="note" hidden={!open} className="absolute left-0 top-8 z-30 w-64 rounded-xl border border-slate-200 bg-white p-3 text-sm font-normal normal-case tracking-normal text-slate-700 shadow-lg max-sm:fixed max-sm:inset-x-4 max-sm:top-auto max-sm:bottom-4 max-sm:w-auto">
         {text}
       </span>
     </span>

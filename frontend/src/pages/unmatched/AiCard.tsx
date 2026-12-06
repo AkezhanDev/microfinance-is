@@ -29,11 +29,11 @@ export function Compare({ view }: { view: AiSuggestion["view"] }) {
   const WithIcon = VERDICT[view.verdict].Icon;
   return (
     <section aria-label={t("ai.compareTitle")} data-testid="ai-compare" className="grid gap-2 sm:grid-cols-2">
-      <div className="rounded-md border border-slate-300 bg-white p-2.5">
+      <div className="rounded-xl border border-slate-300 bg-white p-2.5">
         <p className="text-xs font-semibold uppercase text-slate-600">{t("ai.rulesOnly")}</p>
         <p className="mt-1 flex items-center gap-1.5 font-medium" data-testid="ai-compare-rules"><OnlyIcon className="size-4" aria-hidden="true" />{t(`ai.verdict.${only.verdict}`)}{only.loan_id !== null && ` · ${only.loan_id}`}</p>
       </div>
-      <div className="rounded-md border border-ai/40 bg-ai-soft p-2.5">
+      <div className="rounded-xl border border-ai/40 bg-ai-soft p-2.5">
         <p className="flex flex-wrap items-center justify-between gap-1"><AiLabel>{t("ai.withAssistant")}</AiLabel>
           {view.ai_effect !== "none" && <span data-testid="ai-effect" data-effect={view.ai_effect} className="rounded-full bg-ai px-2 py-0.5 text-xs font-semibold text-snow">{t(view.ai_effect === "helped" ? "ai.helped" : "ai.confirmed")}</span>}
         </p>
@@ -47,7 +47,7 @@ export function VerdictBar({ verdict, headline }: { verdict: AiVerdict; headline
   const { t } = useTranslation();
   const { Icon, box } = VERDICT[verdict];
   return (
-    <div className={cn("flex items-start gap-2 rounded-md border-l-4 p-2.5", box)} data-testid="ai-verdict" data-verdict={verdict}>
+    <div className={cn("flex items-start gap-2 rounded-xl border-l-4 p-2.5", box)} data-testid="ai-verdict" data-verdict={verdict}>
       <Icon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
       <div className="min-w-0">
         <p className="font-semibold">{t(`ai.verdict.${verdict}`)}</p>
@@ -102,7 +102,7 @@ export function SuggestionPanel({ row, suggestion }: { row: UnmatchedRow; sugges
   }
 
   return (
-    <section aria-label={t("ai.panel")} data-testid="ai-panel" className="space-y-3 rounded-md border border-slate-300 bg-slate-50 p-3 text-sm">
+    <section aria-label={t("ai.panel")} data-testid="ai-panel" className="space-y-3 rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm">
       <VerdictBar verdict={view.verdict} headline={view.headline} />
       <Compare view={view} />
       <p data-testid="ai-preview" className="font-medium text-slate-900">

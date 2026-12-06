@@ -4,9 +4,13 @@ import { useTranslation } from "react-i18next";
 import { useDisburse, useLoan } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { Badge, StatusBadge } from "../components/Badge";
-import { Card, Facts } from "../components/Card";
+import { Card, Facts, Money } from "../components/Card";
+import { NotFoundView } from "../components/ErrorViews";
+import { PageHeader } from "../components/PageHeader";
 import { QueryBoundary } from "../components/States";
-import { formatDate, formatMoney } from "../lib/format";
+import { formatDate, formatMoney2 } from "../lib/format";
+import { productName } from "../lib/labels";
+import { routeId } from "../lib/routeId";
 import { showToast } from "../lib/toast";
 import { AiReviewCard } from "./loan/LoanAiReview";
 import { ApprovalCard, ScoreCard } from "./loan/LoanApproval";
@@ -20,10 +24,11 @@ import { PaymentsTable, PlanTable } from "./loan/LoanTables";
 export default function LoanDetailPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const id = Number(useParams().id);
-  const query = useLoan(id);
-  const disburse = useDisburse(id);
+  const id = routeId(useParams().id);
+  const query = useLoan(id ?? 0);
+  const disburse = useDisburse(id ?? 0);
   const isClient = user?.role === "client";
+  if (id === null) return <NotFoundView />; // "/loans/abc": no request, a clear 404
 
   async function doDisburse() {
     try {
@@ -34,30 +39,31 @@ export default function LoanDetailPage() {
     }
   }
 
+  const kzt = (value: string | null | undefined) => <Money value={formatMoney2(value)} unit={t("common.kzt")} />;  // details: 2 decimals (UI_GLOSSARY)
+
   return (
     <QueryBoundary query={query}>
       {(loan) => (
         <>
-          <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h1 className="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight text-slate-900">
-                {t("loan.number")} #{loan.id} <StatusBadge status={loan.status} />
-              </h1>
-              <p className="mt-1 text-sm text-slate-600">
-                {isClient ? loan.client.full_name : <Link className="text-teal-800 hover:underline" to={`/clients/${loan.client.id}`}>{loan.client.full_name}</Link>}
-                {" · "}{loan.product}
-              </p>
-            </div>
-          </div>
+          <PageHeader
+            title={`${t("loan.number")} #${loan.id}`}
+            badge={<StatusBadge status={loan.status} />}
+            subtitle={
+              <>
+                {isClient ? loan.client.full_name : <Link className="font-medium text-teal-800 hover:underline" to={`/clients/${loan.client.id}`}>{loan.client.full_name}</Link>}
+                {" · "}{productName(t, loan.product)}
+              </>
+            }
+          />
 
-          <DisburseCard loan={loan} loading={disburse.isPending} onDisburse={() => void doDisburse()} />
+          <DisburseCard loan={loan} loading={disburse.isPending} onDisburse={doDisburse} />
 
           <div className="grid gap-4 md:grid-cols-2">
             <Card title={t("loan.terms")}>
               <Facts rows={[
-                [t("loan.amount"), <b key="a">{formatMoney(loan.amount_kzt)}</b>],
-                [t("loan.term"), loan.term_months],
-                [t("loan.rate"), loan.rate_percent],
+                [t("loan.facts.amount"), <b key="a">{kzt(loan.amount_kzt)}</b>],
+                [t("loan.facts.term"), t("common.monthsN", { count: loan.term_months })],
+                [t("loan.facts.rate"), `${loan.rate_percent}%`],
                 [t("loan.applied"), `${formatDate(loan.applied_at)} · ${loan.officer}`],
                 ...(loan.disbursed_at ? [[t("loan.disbursed"), formatDate(loan.disbursed_at)] as [string, string]] : []),
               ]} />
@@ -65,10 +71,10 @@ export default function LoanDetailPage() {
             {loan.balance && (
               <Card title={t("loan.balanceBox")}>
                 <Facts rows={[
-                  [t("loan.totalToPay"), `${formatMoney(loan.balance.total_due)} ${t("common.kzt")}`],
-                  [t("loan.paid"), `${formatMoney(loan.balance.total_paid)} ${t("common.kzt")}`],
-                  [t("loan.balance"), <b key="b">{formatMoney(loan.balance.balance)} {t("common.kzt")}</b>],
-                  [t("loan.overdueAmount"), formatMoney(loan.balance.overdue_amount)],
+                  [t("loan.totalToPay"), kzt(loan.balance.total_due)],
+                  [t("loan.paid"), kzt(loan.balance.total_paid)],
+                  [t("loan.balance"), <b key="b">{kzt(loan.balance.balance)}</b>],
+                  [t("loan.overdueAmount"), kzt(loan.balance.overdue_amount)],
                   [t("loan.daysLate"), loan.balance.days_past_due ? <Badge key="d" tone="red">{String(loan.balance.days_past_due)}</Badge> : "0"],
                 ]} />
               </Card>

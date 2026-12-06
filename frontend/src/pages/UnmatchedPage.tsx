@@ -1,13 +1,11 @@
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 
 import { useQueryClient } from "@tanstack/react-query";
 
 import { ApiError, api } from "../api/client";
-import { useDismiss, useResolve, useUnmatched } from "../api/hooks";
-import type { AiSuggestion, UnmatchedRow } from "../api/types";
-import { useAuth } from "../auth/AuthContext";
+import { useUnmatched } from "../api/hooks";
+import type { AiSuggestion } from "../api/types";
 import { StatusBadge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { ColumnsMenu } from "../components/ColumnsMenu";
@@ -16,65 +14,26 @@ import { PageHeader } from "../components/PageHeader";
 import { Pager } from "../components/Pager";
 import { QueryBoundary } from "../components/States";
 import { EmptyRow, Table, Td, THead, Th, Tr } from "../components/Table";
-import { cn } from "../lib/cn";
+import { bankAmount, formatDate } from "../lib/format";
 import { useUrlParams } from "../lib/forms";
 import { sleep } from "../lib/sleep";
 import { showToast } from "../lib/toast";
-import { AiButton } from "./unmatched/AiButton";
 import { SuggestionPanel } from "./unmatched/AiCard";
 import { AiLegend, AiTiles } from "./unmatched/AiTiles";
 import { AiWorking } from "./unmatched/AiWorking";
+import { RowActions } from "./unmatched/RowActions";
 
-const small = "min-h-8 rounded-md border border-slate-500 bg-white px-2 text-sm text-slate-900 placeholder:text-slate-500";
-
-function RowActions({ row }: { row: UnmatchedRow }) {
+/** "45 000 tg" from the bank file is shown as "45 000.00"; the text of the file stays below it in grey. */
+function BankAmount({ raw }: { raw: string }) {
   const { t } = useTranslation();
-  const { user } = useAuth();
-  const resolve = useResolve();
-  const dismiss = useDismiss();
-  const [loanId, setLoanId] = useState("");
-  const [note, setNote] = useState("");
-
-  async function post() {
-    if (!loanId) {
-      showToast("error", t("unmatched.enterLoan"));
-      return;
-    }
-    try {
-      await resolve.mutateAsync({ id: row.id, loan_id: Number(loanId) });
-      showToast("success", t("unmatched.posted"));
-    } catch {
-      /* the error is shown as a toast */
-    }
-  }
-  async function close() {
-    try {
-      await dismiss.mutateAsync({ id: row.id, note });
-      showToast("success", t("unmatched.dismissed"));
-    } catch {
-      /* the error is shown as a toast */
-    }
-  }
-
-  if (row.status !== "open") {
-    if (!row.posted_to_loan) return <>{row.note}</>;
-    // A collector cannot open loan pages (403): the number is only text for them.
-    return user?.role === "collector" ? <>#{row.posted_to_loan}</> : <Link className="text-teal-800 hover:underline" to={`/loans/${row.posted_to_loan}`}>#{row.posted_to_loan}</Link>;
-  }
+  const shown = bankAmount(raw);
+  if (!shown) return <>{raw || "-"}</>; // a text the screen cannot read safely is shown as it is
+  const plain = /^\d+(\.\d{1,2})?$/.test(raw.trim());
   return (
-    <div className="space-y-2">
-      <AiButton row={row} />
-      <div className="flex items-center gap-2">
-        <input className={cn(small, "w-24")} type="number" min={1} inputMode="numeric" placeholder={t("unmatched.loanPlaceholder")}
-          aria-label={t("unmatched.loanNumber")} value={loanId} onChange={(e) => setLoanId(e.target.value)} />
-        <Button size="sm" variant="secondary" loading={resolve.isPending} onClick={() => void post()}>{t("unmatched.post")}</Button>
-      </div>
-      <div className="flex items-center gap-2">
-        <input className={cn(small, "w-32")} type="text" placeholder={t("common.note")} aria-label={t("common.note")}
-          value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
-        <Button size="sm" variant="secondary" loading={dismiss.isPending} onClick={() => void close()}>{t("unmatched.dismiss")}</Button>
-      </div>
-    </div>
+    <span title={t("unmatched.asInFile", { text: raw })}>
+      {shown}
+      {!plain && <span className="block text-xs font-normal text-slate-500" data-testid="raw-amount">{t("unmatched.asInFile", { text: raw })}</span>}
+    </span>
   );
 }
 
@@ -186,11 +145,13 @@ export default function UnmatchedPage() {
                 {page.results.map((row) => (
                   <Fragment key={row.id}>
                     <Tr>
-                      <Td mono>{row.bank_ref}</Td><Td mono>{row.raw_loan_ref || "-"}</Td><Td num>{row.raw_amount}</Td><Td>{row.raw_date}</Td>
+                      <Td mono>{row.bank_ref}</Td><Td mono>{row.raw_loan_ref || "-"}</Td>
+                      <Td num><BankAmount raw={row.raw_amount} /></Td>
+                      <Td className="whitespace-nowrap"><span title={row.raw_date}>{formatDate(row.raw_date)}</span></Td>
                       <Td>
                         {row.reason}
                         {row.description && (
-                          <p className="mt-1 max-w-md break-words text-xs text-slate-600 [overflow-wrap:anywhere]" data-testid="payment-text">
+                          <p className="mt-1 max-w-xs break-words text-xs text-slate-600 [overflow-wrap:anywhere]" data-testid="payment-text">
                             <span className="font-medium">{t("ai.paymentText")}:</span> {row.description}
                           </p>
                         )}

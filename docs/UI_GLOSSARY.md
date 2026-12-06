@@ -39,7 +39,7 @@ Overdue, Rejected, Paid, Closed and Resolved carry an icon next to the text. A r
 ## Frame and design rules (Prompt 9)
 - Menu on the left in groups: Work, Payments, Analytics, System (closed at the start; products, users, audit, backup and AI runs for the admin). A group shows only what the role has. The menu folds into a 64 px rail by hand or when the assistant panel is open on a wide screen; the choice is saved.
 - Assistant panel on the right, about 380 px, opened with the robot button or Ctrl + /. Below 1280 px it slides over the page, on a phone it fills the screen. Esc closes it.
-- Four font sizes (14, 16, 20, 28). One main button per screen: the others are secondary or ghost. Cards and tables have a border and no shadow.
+- Four font sizes (14, 16, 20, 28). One main button per screen: the others are secondary or ghost. Cards and tables have a border and one light shadow (the `--shadow-card` token).
 - Colour: one brand colour for actions. Green, amber and red only for statuses and verdicts. Purple and the sparkle icon only for text a model wrote; the green shield only for what the code checked.
 - A title and at most one short line. Longer help is behind a "?" (`InfoTip`). Tables show at most 6 columns; the rest are in the "Columns" menu (kept per table).
 - Empty state: a title, one line, at most one action. Loading: grey bars. Errors: a plain sentence and a retry button. A sleeping server and no network have a bar at the top.

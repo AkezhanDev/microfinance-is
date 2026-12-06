@@ -9,17 +9,21 @@ import type { ClientInput } from "../api/types";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Input } from "../components/Input";
+import { NotFoundView } from "../components/ErrorViews";
 import { PageHeader } from "../components/PageHeader";
 import { QueryBoundary } from "../components/States";
 import { runForm } from "../lib/forms";
+import { routeId } from "../lib/routeId";
 import { showToast } from "../lib/toast";
 
 const EMPTY: ClientInput = { iin: "", full_name: "", phone: "", city: "", monthly_income_kzt: "" };
 
 export default function ClientFormPage() {
-  const id = Number(useParams().id) || 0;
+  const raw = useParams().id; // no id: "/clients/new"
+  const id = routeId(raw) ?? 0;
   const existing = useClient(id);
-  if (id === 0) return <ClientForm id={0} initial={EMPTY} />;
+  if (raw === undefined) return <ClientForm id={0} initial={EMPTY} />;
+  if (id === 0) return <NotFoundView />; // "/clients/abc/edit" must not open an empty "New client" form
   return <QueryBoundary query={existing}>{(c) => <ClientForm id={id} initial={c} />}</QueryBoundary>;
 }
 
@@ -59,7 +63,7 @@ function ClientForm({ id, initial }: { id: number; initial: ClientInput }) {
           <Input label={t("client.phone")} value={form.phone} onChange={set("phone")} error={fields.phone} inputMode="tel" />
           <Input label={t("client.city")} value={form.city} onChange={set("city")} error={fields.city} />
           <Input label={t("client.income")} value={form.monthly_income_kzt} onChange={set("monthly_income_kzt")} error={fields.monthly_income_kzt} inputMode="decimal" />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button type="submit" loading={create.isPending || update.isPending}>{t("common.save")}</Button>
             <Button variant="secondary" onClick={() => navigate(-1)}>{t("common.cancel")}</Button>
           </div>

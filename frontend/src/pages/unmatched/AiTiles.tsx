@@ -30,7 +30,7 @@ export function AiTiles() {
 export function AiLegend() {
   const { t } = useTranslation();
   return (
-    <details className="mb-3 rounded-md border border-slate-200 bg-white p-3 text-sm" data-testid="ai-legend">
+    <details className="mb-3 rounded-2xl border border-slate-200 bg-white p-3 text-sm" data-testid="ai-legend">
       <summary className="cursor-pointer font-medium text-teal-800 underline-offset-2 hover:underline">{t("ai.legend.title")}</summary>
       <ul className="mt-2 space-y-1">
         {(["ready", "check", "human", "blocked"] as const).map((verdict) => (

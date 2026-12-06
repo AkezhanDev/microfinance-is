@@ -18,7 +18,7 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
       aria-label={title}
       onClose={onClose}
       onClick={(event) => event.target === ref.current && onClose()}
-      className="m-auto w-[min(92vw,28rem)] rounded-lg border border-slate-400 bg-white p-0 text-slate-800 shadow-xl"
+      className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-slate-300 bg-white p-0 text-slate-800 shadow-xl"
     >
       {open && (
         <div className="p-5">
@@ -30,16 +30,22 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
   );
 }
 
-export function ConfirmModal({ open, title, text, loading, onConfirm, onCancel }: {
-  open: boolean; title: string; text: string; loading?: boolean; onConfirm: () => void; onCancel: () => void;
+/** "Are you sure?" before an action that cannot be undone. The text names the object and the amount. */
+export function ConfirmModal({ open, title, text, loading, confirmLabel, tone = "danger", onConfirm, onCancel }: {
+  open: boolean; title: string; text: string; loading?: boolean;
+  /** The words on the confirm button. Default: "Delete". */
+  confirmLabel?: string;
+  /** "primary" for a normal action (approve, post), "danger" for delete or reject. */
+  tone?: "primary" | "danger";
+  onConfirm: () => void; onCancel: () => void;
 }) {
   const { t } = useTranslation();
   return (
     <Modal open={open} title={title} onClose={onCancel}>
       <p className="mb-4 text-sm text-slate-700">{text}</p>
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         <Button variant="secondary" onClick={onCancel}>{t("common.cancel")}</Button>
-        <Button variant="danger" loading={loading} onClick={onConfirm}>{t("common.delete")}</Button>
+        <Button variant={tone} loading={loading} onClick={onConfirm}>{confirmLabel ?? t("common.delete")}</Button>
       </div>
     </Modal>
   );

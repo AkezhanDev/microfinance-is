@@ -95,7 +95,7 @@ T = {
         "Просить о реструктуризации может только кредитный инспектор.",
         "Қайта құрылымдауды тек несие инспекторы сұрай алады.",
     ),
-    "New term must be from 1 to 60 months.": ("Новый срок должен быть от 1 до 60 месяцев.", "Жаңа мерзім 1-ден 60 айға дейін болуы керек."),
+    "New term must be from 1 to %(max)s months.": ("Новый срок должен быть от 1 до %(max)s месяцев.", "Жаңа мерзім 1-ден %(max)s айға дейін болуы керек."),
     "Only a risk manager can decide on a restructuring.": (
         "Решение по реструктуризации принимает только риск-менеджер.",
         "Қайта құрылымдау бойынша шешімді тек тәуекел менеджері қабылдайды.",
@@ -388,3 +388,32 @@ T.update(T_REVIEW)
 from translations_assistant import T_ASSISTANT  # noqa: E402
 
 T.update(T_ASSISTANT)
+
+# Audit round of 6 December 2026: payment date, restructuring, trust ladder, bank import lines.
+T.update({
+    "Payment date is before the loan was disbursed.": (
+        "Дата платежа раньше даты выдачи кредита.", "Төлем күні несие берілген күннен ерте."),
+    "Amount is too small for this term.": (
+        "Сумма слишком мала для такого срока.", "Бұл мерзім үшін сома тым аз."),
+    "The rest of the debt is too small for this term. Choose a shorter term.": (
+        "Остаток долга слишком мал для такого срока. Выберите срок короче.",
+        "Қарыз қалдығы бұл мерзім үшін тым аз. Қысқарақ мерзім таңдаңыз."),
+    "%(count)s loan(s) were closed before the first payment date and do not count.": (
+        "Кредитов, закрытых до первой даты платежа: %(count)s. Они не учитываются.",
+        "Алғашқы төлем күніне дейін жабылған несиелер: %(count)s. Олар есепке алынбайды."),
+    "Amount is not clear: use 45000 or 45000.00": (
+        "Сумма записана неясно: пишите 45000 или 45000.00", "Сома анық емес: 45000 немесе 45000.00 деп жазыңыз"),
+    "The file is broken near line %(line)s (check the quotes).": (
+        "Файл повреждён около строки %(line)s (проверьте кавычки).",
+        "Файл %(line)s-жол маңында бүлінген (тырнақшаларды тексеріңіз)."),
+    "%(ref)s was already imported": ("%(ref)s уже загружен", "%(ref)s бұрын жүктелген"),
+    "The database refused this row": ("База данных не приняла эту строку", "Дерекқор бұл жолды қабылдамады"),
+    "The database cannot hold this row": ("База данных не может сохранить эту строку", "Дерекқор бұл жолды сақтай алмайды"),
+    "bank_ref is empty": ("Пустой bank_ref", "bank_ref бос"),
+    "bank_ref is longer than %(max)s characters": (
+        "bank_ref длиннее %(max)s символов", "bank_ref %(max)s таңбадан ұзын"),
+    "%(ref)s: %(amount)s KZT to loan %(loan)s": (
+        "%(ref)s: %(amount)s KZT на кредит %(loan)s", "%(ref)s: %(amount)s KZT, несие %(loan)s"),
+    "%(ref)s went to Unmatched: %(reason)s": (
+        "%(ref)s отправлен в нераспознанные: %(reason)s", "%(ref)s танылмағандарға жіберілді: %(reason)s"),
+})

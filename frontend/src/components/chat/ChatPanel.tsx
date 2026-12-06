@@ -88,10 +88,10 @@ export function ChatPanel() {
         <div ref={end} />
       </div>
       <div className="border-t border-slate-200 px-4 py-3">
-        <div className="mb-2 flex flex-wrap gap-2" aria-label="hints">
+        <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label={t("chat.hints")}>
           {CHIPS[staff ? "staff" : "client"].map((key) => (
             <button key={key} type="button" disabled={chat.isPending} onClick={() => void send(t(key))}
-              className="min-h-10 rounded-full border border-slate-300 bg-white px-3 text-sm text-slate-800 enabled:hover:bg-slate-100 disabled:opacity-60">{t(key)}</button>
+              className="min-h-11 rounded-full border border-slate-300 bg-white px-3 text-sm text-slate-800 enabled:hover:bg-slate-100 disabled:opacity-60">{t(key)}</button>
           ))}
         </div>
         <form onSubmit={submit} className="flex items-start gap-2">

@@ -10,7 +10,7 @@ export function ColumnsMenu({ options, has, toggle }: { options: Array<{ id: str
         <Columns3 className="size-4" aria-hidden="true" />
         {t("columns.menu")}
       </summary>
-      <div className="absolute left-0 z-20 mt-1 w-56 space-y-1 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
+      <div className="absolute left-0 z-20 mt-1 w-56 space-y-1 rounded-2xl border border-slate-200 bg-white p-3 shadow-lg">
         {options.map((o) => (
           <label key={o.id} className="flex min-h-8 items-center gap-2">
             <input type="checkbox" checked={has(o.id)} onChange={() => toggle(o.id)} />

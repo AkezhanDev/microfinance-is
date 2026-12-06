@@ -7,13 +7,13 @@
     "daysN_one": "{{count}} day",
     "daysN_other": "{{count}} days",
     "save": "Save", "cancel": "Cancel", "search": "Search", "filter": "Filter", "all": "All", "open": "Open",
-    "delete": "Delete", "edit": "Edit", "create": "Create", "actions": "Action", "close": "Close",
+    "delete": "Delete", "edit": "Edit", "create": "Create", "actions": "Actions", "close": "Close",
     "loading": "Loading…", "retry": "Try again", "nothingFound": "Nothing found.", "nothingYet": "Nothing yet.",
     "noData": "No data yet.", "previous": "Previous", "next": "Next", "pageOf": "Page {{page}} of {{pages}}",
     "total": "{{count}} in total", "required": "This field is required.", "yes": "Yes", "no": "No",
     "kzt": "KZT", "months": "months", "days": "days", "loan": "loan", "client": "Client", "date": "Date",
     "status": "Status", "seeAll": "See all", "back": "Back", "comment": "Comment", "reason": "Reason",
-    "note": "Note", "time": "Time", "user": "User", "details": "Details", "name": "Name", "loans": "Loans"
+    "note": "Note", "time": "Time", "user": "User", "details": "Details", "name": "Name", "loans": "Loans", "loanHeader": "Loan"
   },
   "connection": {
     "waking": "The server is waking up. This can take up to a minute.",
@@ -27,7 +27,8 @@
     "clientNew": "New client",
     "clientEdit": "Edit client",
     "mockBank": "Demo bank",
-    "notFound": "Page not found"
+    "notFound": "Page not found",
+    "forbidden": "No access"
   },
   "assistant": {
     "title": "Assistant",
@@ -64,7 +65,7 @@
     "field_amount": "Amount",
     "field_term": "Term",
     "field_payment_to_income": "Payment to income",
-    "field_late_payments": "Late payments",
+    "field_late_payments": "Overdue payments",
     "field_loan_history": "Loan history",
     "field_active_loans": "Active loans",
     "field_product_limits": "Product limits",
@@ -99,7 +100,8 @@
     "chipPayoff": "How much to close my loan?",
     "chipStaffOverdue": "Which loans are overdue?",
     "chipPortfolio": "Portfolio summary",
-    "chipUnmatched": "How many unmatched rows?"
+    "chipUnmatched": "How many unmatched rows?",
+    "hints": "Suggested questions"
   },
   "columns": {
     "menu": "Columns"
@@ -114,7 +116,7 @@
     "generic": "Something went wrong. Please try again.",
     "loadFailed": "The data could not be loaded.",
     "notFoundTitle": "Page not found", "notFoundText": "This page does not exist.",
-    "forbiddenTitle": "No access", "forbiddenText": "Your role has no access to this page.",
+    "forbiddenTitle": "No access", "forbiddenText": "You have no access to this page.",
     "toDashboard": "Back to the dashboard", "session": "Your session has ended. Please log in again."
   },
   "theme": { "label": "Theme", "light": "Light", "dark": "Dark", "system": "System" },
@@ -150,12 +152,12 @@
     "unmatchedRowsN_one": "{{count}} row needs a manual check.",
     "unmatchedRowsN_other": "{{count}} rows need a manual check.",
     "title": "Dashboard", "newLoan": "New loan application", "activeLoans": "Active loans",
-    "outstanding": "Money still owed (KZT)", "overdue": "Overdue amount (KZT)", "par30": "PAR30",
+    "outstanding": "Balance of active loans", "overdue": "Overdue amount", "par30": "PAR30",
     "par30Hint": "loans more than 30 days late", "myLoans": "My loans", "noLoans": "You have no loans yet.",
     "waiting": "Waiting for your decision", "nothingWaiting": "Nothing is waiting.",
     "toDisburse": "Approved, waiting for disbursement", "nothingToDisburse": "Nothing to disburse.",
     "requests": "Restructuring requests", "noRequests": "No requests.", "late": "Late clients",
-    "noLate": "No late payments.", "unmatched": "Unmatched bank payments", "unmatchedRows": "rows need a manual check.",
+    "noLate": "No overdue payments.", "unmatched": "Unmatched bank payments", "unmatchedRows": "rows need a manual check.",
     "openList": "Open the list", "myLatest": "My latest applications", "latestActions": "Latest actions",
     "balance": "Balance", "daysLate": "days late"
   },
@@ -163,7 +165,7 @@
     "listTitle": "Clients", "new": "New client", "edit": "Edit client", "searchPlaceholder": "Name, IIN or phone",
     "fullName": "Full name", "iin": "IIN", "phone": "Phone", "city": "City", "income": "Monthly income (KZT)",
     "created": "Created", "added": "Client was added.", "saved": "Client was saved.", "deleted": "Client was deleted.",
-    "deleteAsk": "Delete this client?", "number": "Client"
+    "deleteAsk": "Delete this client?", "deleteAskName": "Delete the client {{name}}? This cannot be undone.", "incomeFact": "Monthly income", "number": "Client"
   },
   "loan": {
     "listTitle": "Loans", "searchPlaceholder": "Loan number or client name", "allStatuses": "All statuses",
@@ -172,7 +174,7 @@
     "selectProduct": "Select a product", "products": "Loan products", "rateFromProduct": "The rate comes from the product",
     "terms": "Loan terms", "rate": "Rate per year (%)", "applied": "Applied", "disbursed": "Disbursed",
     "balanceBox": "Balance", "totalToPay": "Total to pay", "paid": "Paid",
-    "overdueAmount": "Overdue amount (KZT)", "score": "Score", "scoreOf": "{{score}} / 100",
+    "overdueAmount": "Overdue amount", "score": "Score", "scoreOf": "{{score}} / 100",
     "approval": "Approval", "approvals": "Approvals", "bigLoanRule": "Above 1 000 000 KZT: two approvers, one risk manager",
     "riskMissing": "Risk approval missing", "noDecisions": "No decisions yet.",
     "makerChecker": "You created this loan. Another employee decides",
@@ -183,18 +185,19 @@
     "newTerm": "New term (months left)", "sendRequest": "Send request", "requestSent": "Request was sent to the risk manager.",
     "restructureApproved": "Restructuring was approved.", "restructureRejected": "Request was rejected.",
     "history": "Restructuring history", "requestedBy": "Requested by", "decidedBy": "Decided by", "monthsLeftCol": "Months left",
-    "debtCol": "Debt", "plan": "Payment plan", "dueDate": "Due date", "principal": "Principal", "interest": "Interest",
+    "debtCol": "Debt (KZT)", "plan": "Payment plan", "dueDate": "Due date", "principal": "Principal", "interest": "Interest",
     "amountDue": "Amount due (KZT)", "paidKzt": "Paid (KZT)", "payments": "Payments", "paidOn": "Paid on",
     "bankRef": "Bank reference", "number": "Loan", "scoreReasons": "Why this score",
     "earlyTitle": "Close the loan early",
-    "earlyHelp": "The client pays what is already due plus the unpaid principal. Interest of the future installments is not charged. The loan becomes Closed.",
+    "earlyHelp": "The client pays what is already due plus the unpaid principal. Interest on future installments is not charged. The loan becomes Closed.",
     "earlyDueNow": "Already due (with interest)",
     "earlyFuture": "Principal of future installments",
     "earlyFee": "Early repayment fee",
     "earlySaved": "Interest saved for the client",
     "earlyTotal": "To pay now",
     "earlyButton": "Close the loan",
-    "earlyDone": "The loan was closed."
+    "earlyDone": "The loan was closed.",
+    "facts": { "amount": "Amount", "term": "Term", "rate": "Rate per year" }
   },
   "payment": {
     "title": "Payments", "help": "Payments come only from the bank import. They cannot be edited or deleted.",
@@ -206,15 +209,26 @@
     "problems": "Problem rows go to Unmatched",
     "result": "Result", "posted": "Posted", "duplicates": "Duplicates skipped", "unmatched": "Sent to Unmatched",
     "invalid": "Invalid rows", "line": "Line", "outcome": "Outcome", "openUnmatched": "Open the Unmatched list",
-    "processed": "File was processed.", "chooseFile": "Choose a .csv file first.",
+    "processed": "File was processed.", "chooseFile": "Choose a .csv file first.", "chooseButton": "Choose a file", "noFile": "No file chosen",
     "outcomes": { "posted": "posted", "duplicate": "duplicate", "unmatched": "unmatched", "invalid": "invalid" }
   },
   "unmatched": {
     "title": "Unmatched bank payments", "help": "Money came, but the system could not post it. A person checks each row, then posts it to a loan or dismisses it.",
-    "bankRef": "Bank reference", "loan": "Loan", "amount": "Amount", "date": "Date", "reason": "Reason",
+    "bankRef": "Bank reference", "loan": "Loan", "amount": "Amount (KZT)", "date": "Date", "reason": "Reason",
     "loanNumber": "Loan number", "loanPlaceholder": "Loan #", "post": "Post", "dismiss": "Dismiss",
     "nothing": "Nothing to check.", "posted": "Payment was posted to the loan.", "dismissed": "Row was dismissed.",
-    "enterLoan": "Enter a loan number."
+    "enterLoan": "Enter a loan number.",
+    "asInFile": "As in the bank file: {{text}}"
+  },
+  "confirm": {
+    "approve": "Approve loan #{{id}} for {{amount}} KZT? A decision cannot be changed.",
+    "reject": "Reject loan #{{id}} for {{amount}} KZT? A decision cannot be changed.",
+    "restructureApprove": "Approve the new plan for loan #{{id}}: {{months}} left, debt {{amount}} KZT? The open installments will be replaced.",
+    "restructureReject": "Reject the restructuring request for loan #{{id}}? The plan stays as it is.",
+    "disburse": "Disburse {{amount}} KZT on loan #{{id}}? The payment plan starts today. This cannot be undone.",
+    "closeEarly": "Close loan #{{id}} early with {{amount}} KZT (bank reference {{ref}})? A closed loan cannot be opened again.",
+    "post": "Post {{amount}} to loan #{{loan}}? A posted payment cannot be changed.",
+    "dismiss": "Dismiss the bank row {{ref}} ({{amount}})? It will not be posted to any loan."
   },
   "charts": {
     "progressTitle": "Repayment progress",
@@ -239,7 +253,7 @@
     "confirmed": "AI confirmed",
     "compareTitle": "Rules and assistant",
     "suggestOnly": "Suggestion only. A human posts the payment.",
-    "button": "AI suggest",
+    "button": "AI suggestion",
     "again": "Suggest again",
     "all": "Suggest for all (max 5)",
     "running": "Working...",
@@ -271,7 +285,7 @@
       "ready": "Ready to post",
       "check": "Check before posting",
       "human": "A person decides",
-      "blocked": "Guard stopped it"
+      "blocked": "Blocked by the safety check"
     },
     "working": "Working: {{sec}} s",
     "attention": "check this",
@@ -289,7 +303,7 @@
       "suggestedTip": "Open rows that the agent has looked at.",
       "human": "A person decides",
       "humanTip": "The agent found no safe match.",
-      "blocked": "Guard stops",
+      "blocked": "Blocked by the safety check",
       "blockedTip": "The text looked like an instruction."
     },
     "legend": {
@@ -335,7 +349,7 @@
   "collections": {
     "title": "Late clients", "help": "Only name, phone and the late amount. This is the list for the collector.",
     "csv": "Download CSV", "minDays": "Min days late", "daysLate": "Days late", "overdue": "Overdue amount (KZT)",
-    "noLate": "No late payments."
+    "noLate": "No overdue payments."
   },
   "search": {
     "title": "Search", "help": "One search over clients, loans and payments.",
@@ -343,8 +357,8 @@
   },
   "reports": {
     "title": "Reports", "help": "Numbers are calculated by the database from installments and payments.",
-    "activeLoans": "Active loans", "outstanding": "Money still owed (KZT)", "lateLoans": "Late loans", "par30": "PAR30",
-    "byStatus": "Loans by status", "byOfficer": "Loans by officer", "lateByOfficer": "Late loans by officer",
+    "activeLoans": "Active loans", "outstanding": "Balance of active loans", "lateLoans": "Overdue loans", "par30": "PAR30",
+    "byStatus": "Loans by status", "byOfficer": "Loans by officer", "lateByOfficer": "Overdue loans by officer",
     "officer": "Officer", "loans": "Loans", "amount": "Amount (KZT)", "overdue": "Overdue amount (KZT)"
   },
   "backup": {
@@ -358,6 +372,10 @@
   },
   "audit": {
     "title": "Audit log", "help": "Who did what and when. The log is only for reading.", "actionHeader": "Action", "object": "Object",
+    "objectType": {
+      "Loan": "Loan", "Payment": "Payment", "UnmatchedPayment": "Unmatched payment", "PaymentIntent": "Demo bank payment",
+      "Client": "Client", "LoanProduct": "Product", "User": "User"
+    },
     "action": {
       "loan": {
         "create": "Loan application created",
@@ -420,16 +438,17 @@
     "new": "New user", "edit": "Edit user", "login": "Login", "fullName": "Full name", "role": "Role",
     "password": "Password", "passwordKeep": "Leave empty to keep the current password.", "active": "Active",
     "locked": "Locked", "created": "User was created.", "saved": "User was saved.", "deleted": "User was deleted.",
-    "deleteAsk": "Delete this user?", "clientRole": "Client (login of a client)"
+    "deleteAsk": "Delete this user?", "deleteAskName": "Delete the user {{name}}? This cannot be undone.", "clientRole": "Client (login of a client)"
   },
   "product": {
     "title": "Products", "help": "Rate and limits are set once per product. Officers do not type them.",
     "new": "New product", "edit": "Edit product", "name": "Name", "rate": "Rate per year (%)", "minAmount": "Min amount (KZT)",
     "maxAmount": "Max amount (KZT)", "minTerm": "Min term (months)", "maxTerm": "Max term (months)", "active": "Active",
     "created": "Product was created.", "saved": "Product was saved.", "deleted": "Product was deleted.",
-    "deleteAsk": "Delete this product?", "amountRange": "Amount (KZT)", "termRange": "Term (months)",
+    "deleteAsk": "Delete this product?", "deleteAskName": "Delete the product {{name}}? This cannot be undone.", "inactive": "Inactive", "ratePercent": "Rate (%)", "amountRange": "Amount (KZT)", "termRange": "Term (months)",
     "description": "Description", "earlyFee": "Early repayment fee (%)", "feeNote": "Early repayment fee: {{fee}}%",
-    "descriptionEn": "Description (English)", "descriptionRu": "Description (Russian)", "descriptionKk": "Description (Kazakh)", "descriptionHint": "Blank = the English text is shown."
+    "descriptionEn": "Description (English)", "descriptionRu": "Description (Russian)", "descriptionKk": "Description (Kazakh)", "descriptionHint": "Blank = the English text is shown.",
+    "names": { "Business": "Business", "Express": "Express", "Standard": "Standard" }
   },
   "trust": {
     "title": "Trust ladder",
@@ -471,7 +490,7 @@
     "owedHelp": "Balance of your active loans",
     "nextTitle": "My next payment",
     "nextNone": "Nothing to pay now.",
-    "lateTitle": "Am I late?",
+    "lateTitle": "Am I overdue?",
     "lateNo": "No. You are on time.",
     "lateYes": "Overdue: {{amount}} KZT. Please pay soon",
     "payWhat": "What happens next: you go to the demo bank, check the amount and confirm. The payment is made only after you confirm.",
@@ -488,7 +507,7 @@
     "payAmount": "To pay now",
     "payButton": "Pay in the demo bank",
     "closeTitle": "Close the loan early",
-    "closeHelp": "You pay what is due now plus the unpaid principal. Interest of future payments is not charged. You confirm it in the demo bank.",
+    "closeHelp": "You pay what is due now plus the unpaid principal. Interest on future payments is not charged. You confirm it in the demo bank.",
     "closeButton": "Close the loan",
     "demoNote": "Demo: no real money moves.",
     "state": {
@@ -502,7 +521,7 @@
       },
       "rejected": {
         "title": "Not approved",
-        "text": "This application was not approved. Please ask the bank for details."
+        "text": "This application was not approved. Please ask your loan officer for details."
       },
       "closed": {
         "title": "Loan closed",
@@ -526,7 +545,7 @@
     "noLoansHelp": "No loans yet. Ask a loan officer",
     "how": {
       "title": "How is it calculated",
-      "one": "You pay what is already due, plus the unpaid principal, plus a small fee on that principal. Interest of future months is not charged.",
+      "one": "You pay what is already due, plus the unpaid principal, plus a small fee on that principal. Interest on future months is not charged.",
       "l1": "Due now = the unpaid part of every installment with a due date up to today (principal and interest).",
       "l2": "Future principal = the unpaid principal of the installments after today. Their interest is not charged: this is the interest you save.",
       "l3": "Fee = future principal × the fee percent of your product. Total = due now + future principal + fee."

@@ -2,10 +2,11 @@ import type { HTMLAttributes, ReactNode, TdHTMLAttributes, ThHTMLAttributes } fr
 
 import { cn } from "../lib/cn";
 
-/** A table that scrolls inside its own box on small screens (the page itself never scrolls sideways). */
-export function Table({ children, label }: { children: ReactNode; label?: string }) {
+/** A table that scrolls inside its own box on small screens (the page itself never scrolls sideways).
+ *  `bare`: no border of its own, for a table inside a Card (one border is enough). */
+export function Table({ children, label, bare }: { children: ReactNode; label?: string; bare?: boolean }) {
   return (
-    <div className="max-h-[70vh] overflow-auto rounded-2xl border border-slate-200 bg-white" role="region" aria-label={label} tabIndex={0}>
+    <div className={cn("max-h-[70vh] overflow-auto bg-white", bare ? "-mx-1" : "rounded-2xl border border-slate-200 shadow-card")} role="region" aria-label={label} tabIndex={0}>
       <table className="w-full text-left text-sm">{children}</table>
     </div>
   );
@@ -19,8 +20,15 @@ export function Th({ num, className, ...rest }: ThHTMLAttributes<HTMLTableCellEl
   return <th scope="col" className={cn("px-3 py-2.5 font-semibold whitespace-nowrap", num && "text-right", className)} {...rest} />;
 }
 
+/** `late`: a thin red line on the left and a light tint. The "days late" badge says it in words. */
 export function Tr({ late, className, ...rest }: HTMLAttributes<HTMLTableRowElement> & { late?: boolean }) {
-  return <tr className={cn("border-t border-slate-200", late && "bg-red-50", className)} {...rest} />;
+  return (
+    <tr
+      data-late={late || undefined}
+      className={cn("border-t border-slate-200", late && "bg-red-50/40 [&>td:first-child]:shadow-[inset_3px_0_0_var(--color-red-600)]", className)}
+      {...rest}
+    />
+  );
 }
 
 export function Td({ num, mono, className, ...rest }: TdHTMLAttributes<HTMLTableCellElement> & { num?: boolean; mono?: boolean }) {

@@ -236,6 +236,14 @@ msgid "No loans found."
 msgstr "Кредиты не найдены."
 
 #: loans/assistant/memo.py
+msgid ""
+"There is no active loan to answer about (it is not paid out yet, or it is "
+"closed)."
+msgstr ""
+"Нет действующего кредита, по которому можно ответить (он ещё не выдан или "
+"уже закрыт)."
+
+#: loans/assistant/memo.py
 msgid "Loan %(loan)s: no unpaid installments."
 msgstr "Кредит %(loan)s: неоплаченных взносов нет."
 
@@ -328,6 +336,10 @@ msgid "Date is not valid (use YYYY-MM-DD)"
 msgstr "Дата неверная (формат ГГГГ-ММ-ДД)"
 
 #: loans/bank_import.py
+msgid "%(ref)s went to Unmatched: %(reason)s"
+msgstr "%(ref)s отправлен в нераспознанные: %(reason)s"
+
+#: loans/bank_import.py
 msgid "Amount is not a valid number"
 msgstr "Сумма не является числом"
 
@@ -360,12 +372,44 @@ msgid "Loan not found"
 msgstr "Кредит не найден"
 
 #: loans/bank_import.py
+msgid "bank_ref is empty"
+msgstr "Пустой bank_ref"
+
+#: loans/bank_import.py
+msgid "bank_ref is longer than %(max)s characters"
+msgstr "bank_ref длиннее %(max)s символов"
+
+#: loans/bank_import.py
+msgid "%(ref)s was already imported"
+msgstr "%(ref)s уже загружен"
+
+#: loans/bank_import.py
 msgid "CSV must have these columns: %(cols)s."
 msgstr "В CSV должны быть колонки: %(cols)s."
 
 #: loans/bank_import.py
+msgid "%(ref)s: %(amount)s KZT to loan %(loan)s"
+msgstr "%(ref)s: %(amount)s KZT на кредит %(loan)s"
+
+#: loans/bank_import.py
+msgid "Amount is not clear: use 45000 or 45000.00"
+msgstr "Сумма записана неясно: пишите 45000 или 45000.00"
+
+#: loans/bank_import.py
+msgid "The file is broken near line %(line)s (check the quotes)."
+msgstr "Файл повреждён около строки %(line)s (проверьте кавычки)."
+
+#: loans/bank_import.py
 msgid "Too many rows (limit %(limit)s)."
 msgstr "Слишком много строк (лимит %(limit)s)."
+
+#: loans/bank_import.py
+msgid "The database cannot hold this row"
+msgstr "База данных не может сохранить эту строку"
+
+#: loans/bank_import.py
+msgid "The database refused this row"
+msgstr "База данных не приняла эту строку"
 
 #: loans/mock_bank.py
 msgid "This payment request has expired."
@@ -1305,6 +1349,10 @@ msgid "This product is not active."
 msgstr "Этот продукт не активен."
 
 #: loans/services.py
+msgid "Amount is too small for this term."
+msgstr "Сумма слишком мала для такого срока."
+
+#: loans/services.py
 msgid "Amount must be more than zero."
 msgstr "Сумма должна быть больше нуля."
 
@@ -1331,10 +1379,6 @@ msgstr "Этот номер в банке уже использован."
 #: loans/services.py
 msgid "Only a loan officer can ask for a restructuring."
 msgstr "Просить о реструктуризации может только кредитный инспектор."
-
-#: loans/services.py
-msgid "New term must be from 1 to 60 months."
-msgstr "Новый срок должен быть от 1 до 60 месяцев."
 
 #: loans/services.py
 msgid "Only a risk manager can decide on a restructuring."
@@ -1405,6 +1449,10 @@ msgid "Only an approved loan can be disbursed."
 msgstr "Выдать можно только одобренный кредит."
 
 #: loans/services.py
+msgid "Payment date is before the loan was disbursed."
+msgstr "Дата платежа раньше даты выдачи кредита."
+
+#: loans/services.py
 msgid "Amount is bigger than the loan balance."
 msgstr "Сумма больше остатка по кредиту."
 
@@ -1439,6 +1487,15 @@ msgstr "По этой заявке решение уже принято."
 #: loans/services.py
 msgid "You cannot approve your own request."
 msgstr "Нельзя одобрить собственную заявку."
+
+#: loans/services.py
+msgid ""
+"The rest of the debt is too small for this term. Choose a shorter term."
+msgstr "Остаток долга слишком мал для такого срока. Выберите срок короче."
+
+#: loans/services.py
+msgid "New term must be from 1 to %(max)s months."
+msgstr "Новый срок должен быть от 1 до %(max)s месяцев."
 
 #: loans/trust.py
 msgid "Newcomer"
@@ -1486,6 +1543,13 @@ msgstr "Вы на самом высоком уровне."
 #: loans/trust.py
 msgid "%(count)s closed loan(s) had a late payment and do not count."
 msgstr "Закрытых кредитов с просрочкой (не учитываются): %(count)s."
+
+#: loans/trust.py
+msgid ""
+"%(count)s loan(s) were closed before the first payment date and do not "
+"count."
+msgstr ""
+"Кредитов, закрытых до первой даты платежа: %(count)s. Они не учитываются."
 
 #: loans/trust.py
 msgid ""

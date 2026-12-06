@@ -7,11 +7,12 @@ import { useDashboard } from "../api/hooks";
 import type { ShortLoan } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { StatusBadge } from "../components/Badge";
-import { Button } from "../components/Button";
+import { ButtonLink } from "../components/ButtonLink";
 import { Card, Stat } from "../components/Card";
 import { PageHeader } from "../components/PageHeader";
 import { QueryBoundary } from "../components/States";
-import { formatDate, formatDateTime, formatMoney } from "../lib/format";
+import { formatDate, formatDateTime, formatMoney, withUnit } from "../lib/format";
+import { objectTypeName } from "../lib/labels";
 import { ActionLabel } from "./AuditTable";
 import { ClientDashboard } from "./ClientDashboard";
 
@@ -26,7 +27,7 @@ function LoanList({ loans, empty, badge }: { loans: ShortLoan[]; empty: string; 
     <ul className="divide-y divide-slate-100">
       {loans.map((loan) => (
         <Row key={loan.id}>
-          <Link className="text-teal-800 underline-offset-2 hover:underline" to={`/loans/${loan.id}`}>
+          <Link className="font-medium text-teal-800 underline-offset-2 hover:underline" to={`/loans/${loan.id}`}>
             #{loan.id} · {loan.client_name}
           </Link>
           {badge ? <StatusBadge status={loan.status} /> : <span className="whitespace-nowrap">{formatMoney(loan.amount_kzt)} {t("common.kzt")}</span>}
@@ -49,17 +50,15 @@ export default function DashboardPage() {
             subtitle={`${user?.display_name} · ${t(`role.${d.role}`)} · ${formatDate(d.today)}`}
             action={
               user?.can_new_loan && (
-                <Link to="/loans/new">
-                  <Button icon={<Plus className="size-4" aria-hidden="true" />}>{t("dashboard.newLoan")}</Button>
-                </Link>
+                <ButtonLink to="/loans/new" icon={<Plus className="size-4" aria-hidden="true" />}>{t("dashboard.newLoan")}</ButtonLink>
               )
             }
           />
           {d.summary && (
             <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
               <Stat value={d.summary.active_loans} label={t("dashboard.activeLoans")} />
-              <Stat value={formatMoney(d.summary.outstanding)} label={t("dashboard.outstanding")} />
-              <Stat value={formatMoney(d.summary.overdue_amount)} label={t("dashboard.overdue")} />
+              <Stat value={withUnit(formatMoney(d.summary.outstanding), t("common.kzt"))} label={t("dashboard.outstanding")} />
+              <Stat value={withUnit(formatMoney(d.summary.overdue_amount), t("common.kzt"))} label={t("dashboard.overdue")} />
               <Stat value={`${d.summary.par30_percent}%`} label={t("dashboard.par30")} />
             </div>
           )}
@@ -73,7 +72,7 @@ export default function DashboardPage() {
                 <ul className="divide-y divide-slate-100">
                   {d.pending_changes.map((c) => (
                     <Row key={c.id}>
-                      <Link className="text-teal-800 hover:underline" to={`/loans/${c.loan_id}`}>#{c.loan_id} · {c.client_name}</Link>
+                      <Link className="font-medium text-teal-800 hover:underline" to={`/loans/${c.loan_id}`}>#{c.loan_id} · {c.client_name}</Link>
                       <span className="whitespace-nowrap">{c.old_term_months} → {t("common.monthsN", { count: c.new_term_months })}</span>
                     </Row>
                   ))}
@@ -86,7 +85,7 @@ export default function DashboardPage() {
                 <ul className="divide-y divide-slate-100">
                   {d.late_rows.map((r) => (
                     <Row key={r.loan_id}>
-                      <span>{r.full_name} <span className="text-slate-500">· {t("common.loan")} #{r.loan_id}</span></span>
+                      <span>{r.full_name} <span className="text-slate-500">· {t("common.loanHeader")} #{r.loan_id}</span></span>
                       <span className="whitespace-nowrap"><b>{formatMoney(r.overdue_amount)}</b> {t("common.kzt")} · {t("common.daysN", { count: r.days_past_due })}</span>
                     </Row>
                   ))}
@@ -96,7 +95,7 @@ export default function DashboardPage() {
             {d.unmatched_open !== null && (
               <Card title={t("dashboard.unmatched")}>
                 <p className="text-sm">{t("dashboard.unmatchedRowsN", { count: d.unmatched_open })}</p>
-                <Link to="/payments/unmatched" className="mt-3 inline-block"><Button variant="secondary" size="sm">{t("dashboard.openList")}</Button></Link>
+                <ButtonLink to="/payments/unmatched" variant="secondary" size="sm" className="mt-3">{t("dashboard.openList")}</ButtonLink>
               </Card>
             )}
             {d.my_latest && d.my_latest.length > 0 && <Card title={t("dashboard.myLatest")}><LoanList loans={d.my_latest} empty="" badge /></Card>}
@@ -105,7 +104,7 @@ export default function DashboardPage() {
                 <ul className="space-y-1 text-xs">
                   {d.audit_rows.map((a) => (
                     <li key={a.id}>
-                      <span className="text-slate-500">{formatDateTime(a.created_at)}</span> · {a.user ?? "-"} · <ActionLabel code={a.action} /> {a.object_type} {a.object_id}
+                      <span className="text-slate-500">{formatDateTime(a.created_at)}</span> · {a.user ?? "-"} · <ActionLabel code={a.action} /> {objectTypeName(t, a.object_type)} {a.object_id}
                     </li>
                   ))}
                 </ul>

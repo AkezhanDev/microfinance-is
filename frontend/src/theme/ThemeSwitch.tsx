@@ -12,7 +12,7 @@ export function ThemeSwitch() {
   const { t } = useTranslation();
   const { mode, setMode } = useTheme();
   return (
-    <div role="group" aria-label={t("theme.label")} className="inline-flex overflow-hidden rounded-xl border-[1.5px] border-brand bg-white">
+    <div role="group" aria-label={t("theme.label")} className="switch inline-flex overflow-hidden rounded-xl border-[1.5px] border-brand bg-white">
       {MODES.map((code) => {
         const Icon = ICONS[code];
         return (
@@ -24,7 +24,7 @@ export function ThemeSwitch() {
             aria-label={t(`theme.${code}`)}
             title={t(`theme.${code}`)}
             className={cn(
-              "inline-flex min-h-10 min-w-11 items-center justify-center px-2",
+              "inline-flex min-h-11 min-w-11 items-center justify-center px-2",
               mode === code ? "bg-brand text-on-brand" : "text-brand hover:bg-teal-50",
             )}
           >

@@ -27,7 +27,7 @@ export function useLoans(params: Params) {
   return useQuery({ queryKey: ["loans", params], queryFn: () => api.get<T.Page<T.LoanRow>>("/loans/" + qs(params)) });
 }
 export function useLoan(id: number) {
-  return useQuery({ queryKey: ["loan", id], queryFn: () => api.get<T.LoanDetail>(`/loans/${id}/`) });
+  return useQuery({ queryKey: ["loan", id], queryFn: () => api.get<T.LoanDetail>(`/loans/${id}/`), enabled: id > 0 });
 }
 
 export function useAiReview(id: number, enabled: boolean) {
@@ -84,11 +84,12 @@ export function useUsers() {
 }
 
 // ---- changes. They all reload the data on screen when they succeed.
+// The AI review is not reloaded: it is read once per loan and language, and after a decision it is not shown any more.
 function useChange<In, Out>(run: (input: In) => Promise<Out>) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: run,
-    onSuccess: () => client.invalidateQueries(),
+    onSuccess: () => client.invalidateQueries({ predicate: (query) => query.queryKey[0] !== "ai-review" }),
   });
 }
 
@@ -155,8 +156,9 @@ export function useDownloadBackup() {
 }
 export function useDownloadLateCsv() {
   return useMutation({
-    mutationFn: async () => {
-      const { blob, filename } = await downloadGet("/collections/export.csv");
+    // The same filter as the list on screen: the file has the same rows.
+    mutationFn: async (minDays: string) => {
+      const { blob, filename } = await downloadGet("/collections/export.csv" + qs({ min_days: minDays }));
       saveFile(blob, filename);
     },
   });

@@ -34,7 +34,7 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
   const { t } = useTranslation();
   const text = error instanceof ApiError && error.message !== "" ? error.message : t("error.loadFailed");
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 rounded-lg border border-red-200 bg-red-50 p-6 text-center text-sm text-red-900">
+    <div role="alert" className="flex flex-col items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-900">
       <AlertTriangle className="size-6" aria-hidden="true" />
       <p>{text}</p>
       {onRetry && (
@@ -49,7 +49,7 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
 /** Nothing here yet: a title, at most one line, at most one action. */
 export function Empty({ text, hint, action }: { text: string; hint?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-slate-300 p-8 text-center">
+    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-300 p-8 text-center">
       <Inbox className="size-6 text-slate-400" aria-hidden="true" />
       <p className="text-base font-medium text-slate-800">{text}</p>
       {hint && <p className="text-sm text-slate-600">{hint}</p>}

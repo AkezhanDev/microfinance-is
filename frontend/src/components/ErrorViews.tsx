@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import { buttonClass, linkButtonClass } from "../lib/buttonStyle";
+import { useTitleOverride } from "../lib/pageTitle";
 import { Card } from "./Card";
 
-const HOME = "inline-flex min-h-11 items-center rounded-md border border-slate-500 bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-100";
+const HOME = linkButtonClass("secondary", "sm");
 
 function Box({ code, text, title, reload }: { code: string; text: string; title?: string; reload?: boolean }) {
   const { t } = useTranslation();
@@ -15,7 +17,7 @@ function Box({ code, text, title, reload }: { code: string; text: string; title?
         <p className="mt-2 text-slate-700">{text}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {reload && (
-            <button type="button" onClick={() => window.location.reload()} className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-medium text-on-accent hover:bg-accent-hover">
+            <button type="button" onClick={() => window.location.reload()} className={buttonClass("primary", "sm")}>
               {t("common.retry")}
             </button>
           )}
@@ -32,11 +34,13 @@ function Box({ code, text, title, reload }: { code: string; text: string; title?
 
 export function ForbiddenView() {
   const { t } = useTranslation();
+  useTitleOverride("pageTitle.forbidden");
   return <Box code="403" title={t("error.forbiddenTitle")} text={t("error.forbiddenText")} />;
 }
 
 export function NotFoundView() {
   const { t } = useTranslation();
+  useTitleOverride("pageTitle.notFound");
   return <Box code="404" title={t("error.notFoundTitle")} text={t("error.notFoundText")} />;
 }
 

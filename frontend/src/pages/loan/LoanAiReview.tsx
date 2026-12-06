@@ -49,7 +49,7 @@ export function AiReviewCard({ loan }: { loan: LoanDetail }) {
               <dt className="text-slate-500">{t("review.overdue")}</dt><dd className="text-right tabular-nums">{data.formulas.late.overdue_installments}</dd>
               <dt className="text-slate-500">{t("review.otherLoans")}</dt><dd className="text-right tabular-nums">{data.formulas.history.other_loans}</dd>
             </dl>
-            <p className="rounded-md bg-slate-50 px-3 py-2 text-sm tabular-nums text-slate-700">{data.formulas.affordability.formula}</p>
+            <p className="rounded-xl bg-slate-50 px-3 py-2 text-sm tabular-nums text-slate-700">{data.formulas.affordability.formula}</p>
             <ul className="space-y-1.5 text-sm">
               {data.formulas.checks.map((c) => {
                 const Icon = VERDICT[c.level].icon;

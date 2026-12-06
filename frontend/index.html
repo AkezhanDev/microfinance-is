@@ -21,10 +21,15 @@
         root.style.setProperty("color-scheme", theme);
       })();
     </script>
-    <!-- Fonts of the design: Inter (text), Oswald (page titles), JetBrains Mono (bank references). The page works without them (fallback fonts). -->
+    <!-- Fonts of the design: Inter (text), Oswald (page titles), JetBrains Mono (bank references). The page works without them (fallback fonts).
+         media="print" + onload: the font file does not block the first paint. A slow font server only changes the font a moment later.
+         Without JavaScript the <noscript> link loads them the normal way. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Oswald:wght@500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Oswald:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Oswald:wght@500;600&display=swap" rel="stylesheet" />
+    </noscript>
     <title>Microfinance IS</title>
   </head>
   <body>

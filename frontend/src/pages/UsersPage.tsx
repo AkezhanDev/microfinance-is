@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { FieldErrors } from "../api/client";
 import { useDeleteUser, useSaveUser, useUsers } from "../api/hooks";
+import { useAuth } from "../auth/AuthContext";
 import type { UserRow } from "../api/types";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
@@ -53,6 +54,7 @@ function UserForm({ user, onDone }: { user: UserRow | null; onDone: () => void }
 
 export default function UsersPage() {
   const { t } = useTranslation();
+  const { user: me } = useAuth();
   const query = useUsers();
   const remove = useDeleteUser();
   const [editing, setEditing] = useState<UserRow | "new" | null>(null);
@@ -82,11 +84,14 @@ export default function UsersPage() {
                   <Td mono>{u.username}</Td><Td>{u.full_name}</Td><Td>{u.role ? t(`role.${u.role}`) : "-"}</Td>
                   <Td><Badge tone={u.is_active ? "green" : "slate"}>{u.is_active ? t("user.active") : t("user.locked")}</Badge></Td>
                   <Td>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       {u.role !== "client" && (
                         <Button size="sm" variant="secondary" aria-label={`${t("common.edit")} ${u.username}`} icon={<Pencil className="size-3.5" aria-hidden="true" />} onClick={() => setEditing(u)}>{t("common.edit")}</Button>
                       )}
-                      <Button size="sm" variant="danger" aria-label={`${t("common.delete")} ${u.username}`} icon={<Trash2 className="size-3.5" aria-hidden="true" />} onClick={() => setDeleting(u)}>{t("common.delete")}</Button>
+                      {/* The server refuses to delete a client login or your own account, so there is no button for them. */}
+                      {u.role !== "client" && u.username !== me?.username && (
+                        <Button size="sm" variant="dangerOutline" aria-label={`${t("common.delete")} ${u.username}`} icon={<Trash2 className="size-3.5" aria-hidden="true" />} onClick={() => setDeleting(u)}>{t("common.delete")}</Button>
+                      )}
                     </div>
                   </Td>
                 </Tr>
@@ -99,8 +104,8 @@ export default function UsersPage() {
       <Modal open={editing !== null} title={editing && editing !== "new" ? t("user.edit") : t("user.new")} onClose={() => setEditing(null)}>
         {editing !== null && <UserForm user={editing === "new" ? null : editing} onDone={() => setEditing(null)} />}
       </Modal>
-      <ConfirmModal open={deleting !== null} title={t("common.delete")} text={t("user.deleteAsk")} loading={remove.isPending}
-        onConfirm={() => void confirmDelete()} onCancel={() => setDeleting(null)} />
+      <ConfirmModal open={deleting !== null} title={t("common.delete")} text={t("user.deleteAskName", { name: deleting?.username ?? "" })} loading={remove.isPending}
+        onConfirm={() => confirmDelete()} onCancel={() => setDeleting(null)} />
     </>
   );
 }

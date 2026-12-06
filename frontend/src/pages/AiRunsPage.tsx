@@ -13,7 +13,7 @@ import { cn } from "../lib/cn";
 import { useUrlParams } from "../lib/forms";
 import { formatDateTime } from "../lib/format";
 
-const field = "min-h-9 rounded-md border border-slate-500 bg-white px-2 text-sm text-slate-900";
+const field = "min-h-11 rounded-xl border border-slate-500 bg-white px-2 text-sm text-slate-900";
 const TONE = { ready: "green", check: "amber", human: "slate", blocked: "red" } as const;
 
 /** Admin only: what the agent did, run by run (no prompts and no answers are stored, only numbers and names of tools). */
@@ -85,7 +85,7 @@ export default function AiRunsPage() {
                     <Badge tone={TONE[run.verdict]}>{t(`ai.verdict.${run.verdict}`)}</Badge>
                   </div>
                   <p className="mt-1 text-xs text-slate-700">{formatDateTime(run.created_at)}</p>
-                  <p>{t(`ai.runs.source_${run.source}`)}{run.provider ? ` · ${run.provider}` : ""} · {run.tokens} {t("ai.log.tokens")} · {run.latency_ms} ms</p>
+                  <p>{t(`ai.runs.source_${run.source}`)}{run.provider ? ` · ${run.provider}` : ""} · {run.tokens} {t("ai.log.tokens")} · {t("ai.ms", { ms: run.latency_ms })}</p>
                   <p className="text-xs text-slate-700">{t("ai.runs.tools")}: {tools(run)}</p>
                   {reason(run) && <p className="text-xs text-slate-700 [overflow-wrap:anywhere]">{reason(run)}</p>}
                   {run.error && <p className="text-xs text-slate-600 [overflow-wrap:anywhere]">{run.error}</p>}

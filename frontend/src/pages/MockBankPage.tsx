@@ -1,15 +1,17 @@
 import { CheckCircle2, Landmark, XCircle } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import { useCancelIntent, useConfirmIntent, useLoan, useMockBank } from "../api/hooks";
 import type { IntentResult, PaymentIntent } from "../api/types";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
+import { ButtonLink } from "../components/ButtonLink";
 import { Card, Facts } from "../components/Card";
 import { QueryBoundary } from "../components/States";
 import { formatDateTime, formatMoney2 } from "../lib/format";
+import { productName } from "../lib/labels";
 
 type Outcome = "paid" | "expired" | "cancelled";
 
@@ -19,7 +21,7 @@ function Receipt({ intent }: { intent: PaymentIntent }) {
   const loan = useLoan(intent.loan.id);
   const balance = loan.data?.balance?.balance;
   return (
-    <div className="mx-auto max-w-sm rounded-lg border border-slate-200 bg-slate-50 p-4 text-left" data-testid="receipt">
+    <div className="mx-auto max-w-sm rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left" data-testid="receipt">
       <h3 className="mb-2 text-sm font-semibold text-slate-900">{t("bank.receiptTitle")}</h3>
       <Facts rows={[
         [t("bank.receiptRef"), <span key="r" className="font-mono">{intent.code}</span>],
@@ -48,9 +50,7 @@ function Result({ outcome, intent, reason }: { outcome: Outcome; intent: Payment
       {ok && <Receipt intent={intent} />}
       {ok && intent.kind === "early_close" && <p className="text-sm font-medium">{t("bank.closedText")}</p>}
       {!ok && <p className="text-sm font-medium text-slate-800">{t("bank.failNext")}</p>}
-      <Link to={`/loans/${intent.loan.id}`} className="inline-block">
-        <Button>{t("bank.backToLoan")}</Button>
-      </Link>
+      <ButtonLink to={`/loans/${intent.loan.id}`}>{t("bank.backToLoan")}</ButtonLink>
     </div>
   );
 }
@@ -100,7 +100,7 @@ function Screen({ intent }: { intent: PaymentIntent }) {
         ) : (
           <div className="space-y-4">
             <Facts rows={[
-              [t("bank.loan"), `#${intent.loan.id} · ${intent.loan.product}`],
+              [t("bank.loan"), `#${intent.loan.id} · ${productName(t, intent.loan.product)}`],
               [t("bank.what"), t(`bank.kind.${intent.kind}`)],
               [t("bank.amount"), <b key="a">{formatMoney2(intent.amount_kzt)} {t("common.kzt")}</b>],
               [t("bank.code"), <span key="c" className="font-mono">{intent.code}</span>],

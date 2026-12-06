@@ -100,6 +100,33 @@ body {
   outline-offset: 2px;
 }
 
+/* A button with a brand border: the ring stands a bit further out, so it does not melt into the border. */
+.border-brand:focus-visible {
+  outline-offset: 3px;
+}
+
+/* The side menu is dark blue: the ring there is the bright accent colour (only there: the white chat panel is an aside too). */
+aside[data-side-menu] {
+  --focus: var(--color-accent);
+}
+
+/* Language and theme switch: the box clips its buttons, so the ring is drawn inside the button. */
+.switch {
+  --focus: var(--color-brand);
+}
+.switch > button:focus-visible {
+  outline-offset: -4px;
+}
+.switch > button[aria-pressed="true"]:focus-visible {
+  outline-color: var(--color-on-brand);
+}
+
+/* The file picker: the real input is hidden, its label shows the focus ring (components/FilePicker.tsx). */
+.file-input:focus-visible + .file-button {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
 dialog::backdrop {
   background: rgb(15 23 42 / 0.45);
 }

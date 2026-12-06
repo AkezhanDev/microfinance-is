@@ -22,11 +22,11 @@ export function ToastHost() {
           <div
             key={toast.id}
             role={toast.kind === "error" ? "alert" : "status"}
-            className={cn("pointer-events-auto flex w-full max-w-sm items-start gap-2 rounded-lg border p-3 text-sm shadow-lg", styles[toast.kind])}
+            className={cn("pointer-events-auto flex w-full max-w-sm items-start gap-2 rounded-xl border p-3 text-sm shadow-lg", styles[toast.kind])}
           >
             <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <p className="flex-1 break-words">{toast.text}</p>
-            <button type="button" onClick={() => dismissToast(toast.id)} aria-label={t("common.close")} className="rounded p-0.5 hover:bg-slate-900/10">
+            <button type="button" onClick={() => dismissToast(toast.id)} aria-label={t("common.close")} className="relative rounded-full p-0.5 before:absolute before:-inset-3 before:content-[''] hover:bg-slate-900/10">
               <X className="size-4" aria-hidden="true" />
             </button>
           </div>

@@ -1,17 +1,20 @@
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import { useClient, useClientTrust, useDeleteClient } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { Button } from "../components/Button";
-import { Card, Facts } from "../components/Card";
+import { ButtonLink } from "../components/ButtonLink";
+import { Card, Facts, Money } from "../components/Card";
+import { NotFoundView } from "../components/ErrorViews";
 import { ConfirmModal } from "../components/Modal";
 import { PageHeader } from "../components/PageHeader";
 import { QueryBoundary } from "../components/States";
 import { TrustCard } from "../components/TrustCard";
 import { formatDate, formatMoney } from "../lib/format";
+import { routeId } from "../lib/routeId";
 import { showToast } from "../lib/toast";
 import { LoansTable } from "./LoansTable";
 
@@ -19,12 +22,13 @@ export default function ClientDetailPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const id = Number(useParams().id);
+  const id = routeId(useParams().id) ?? 0;
   const query = useClient(id);
   const remove = useDeleteClient();
   const trust = useClientTrust(id);
   const [asking, setAsking] = useState(false);
   const isAdmin = user?.role === "admin";
+  if (id === 0) return <NotFoundView />; // "/clients/abc" or "/clients/0": no request, a clear 404
 
   async function confirmDelete() {
     try {
@@ -46,12 +50,12 @@ export default function ClientDetailPage() {
             action={
               <div className="flex flex-wrap gap-2">
                 {user?.can_new_loan && (
-                  <Link to={`/loans/new?client=${c.id}`}><Button icon={<Plus className="size-4" aria-hidden="true" />}>{t("loan.new")}</Button></Link>
+                  <ButtonLink to={`/loans/new?client=${c.id}`} icon={<Plus className="size-4" aria-hidden="true" />}>{t("loan.new")}</ButtonLink>
                 )}
                 {isAdmin && (
                   <>
-                    <Link to={`/clients/${c.id}/edit`}><Button variant="secondary" icon={<Pencil className="size-4" aria-hidden="true" />}>{t("common.edit")}</Button></Link>
-                    <Button variant="danger" icon={<Trash2 className="size-4" aria-hidden="true" />} onClick={() => setAsking(true)}>{t("common.delete")}</Button>
+                    <ButtonLink to={`/clients/${c.id}/edit`} variant="secondary" icon={<Pencil className="size-4" aria-hidden="true" />}>{t("common.edit")}</ButtonLink>
+                    <Button variant="dangerOutline" icon={<Trash2 className="size-4" aria-hidden="true" />} onClick={() => setAsking(true)}>{t("common.delete")}</Button>
                   </>
                 )}
               </div>
@@ -63,7 +67,7 @@ export default function ClientDetailPage() {
               [t("client.iin"), <span className="font-mono" key="iin">{c.iin}</span>],
               [t("client.phone"), c.phone],
               [t("client.city"), c.city],
-              [t("client.income"), formatMoney(c.monthly_income_kzt)],
+              [t("client.incomeFact"), <Money key="m" value={formatMoney(c.monthly_income_kzt)} unit={t("common.kzt")} />],
               [t("client.created"), formatDate(c.created_at)],
             ]} />
           </Card>
@@ -71,8 +75,8 @@ export default function ClientDetailPage() {
           </div>
           <h2 className="mb-2 text-lg font-semibold">{t("common.loans")}</h2>
           <LoansTable loans={c.loans} />
-          <ConfirmModal open={asking} title={t("common.delete")} text={t("client.deleteAsk")} loading={remove.isPending}
-            onConfirm={() => void confirmDelete()} onCancel={() => setAsking(false)} />
+          <ConfirmModal open={asking} title={t("common.delete")} text={t("client.deleteAskName", { name: c.full_name })} loading={remove.isPending}
+            onConfirm={() => confirmDelete()} onCancel={() => setAsking(false)} />
         </>
       )}
     </QueryBoundary>

@@ -1,4 +1,5 @@
 import { AlertTriangle } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -10,24 +11,28 @@ import { DueNote } from "../../components/DueNote";
 import { formatDate, formatMoney2 } from "../../lib/format";
 import { InfoTip } from "../../components/InfoTip";
 import { PayoffHowTo } from "./PayoffHowTo";
+import { PayoffQuote } from "./PayoffQuote";
 
 /** What the client can do on its own loan: see the next payment, pay it, or close the loan early. */
 export function LoanClientActions({ loan }: { loan: LoanDetail }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const intent = usePayIntent(loan.id);
+  const [clicked, setClicked] = useState<PaymentIntent["kind"] | null>(null); // only the pressed button spins
   const next = loan.next_payment;
   const quote = loan.payoff;
   if (loan.status !== "disbursed") return null;
 
   async function go(kind: PaymentIntent["kind"]) {
+    setClicked(kind);
     try {
       const made = await intent.mutateAsync(kind);
       navigate(`/mock-bank/${made.code}`);
     } catch {
-      /* the error is shown as a toast */
+      setClicked(null); // the error is shown as a toast
     }
   }
+  const spin = (kind: PaymentIntent["kind"]) => intent.isPending && clicked === kind;
 
   const overdue = next && Number(next.overdue_kzt) > 0;
   return (
@@ -38,7 +43,7 @@ export function LoanClientActions({ loan }: { loan: LoanDetail }) {
             {next.next && (
               <p className="text-sm">
                 {t("portal.nextPaymentLine", { number: next.next.number, date: formatDate(next.next.due_date) })}:{" "}
-                <b>{formatMoney2(next.next.amount_kzt)} {t("common.kzt")}</b>
+                <b className="whitespace-nowrap">{formatMoney2(next.next.amount_kzt)} {t("common.kzt")}</b>
               </p>
             )}
             <DueNote days={loan.days_to_next_payment} className="mt-1" />
@@ -58,21 +63,15 @@ export function LoanClientActions({ loan }: { loan: LoanDetail }) {
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {loan.can_pay_online && next && (
             <Card title={t("portal.payTitle")} action={<InfoTip text={`${t("portal.payHelp")} ${t("portal.payWhat")}`} />}>
-              <p className="mb-3 text-sm">{t("portal.payAmount")}: <b>{formatMoney2(next.total_kzt)} {t("common.kzt")}</b></p>
-              <Button loading={intent.isPending} onClick={() => void go("installment")}>{t("portal.payButton")}</Button>
+              <p className="mb-3 text-sm">{t("portal.payAmount")}: <b className="whitespace-nowrap">{formatMoney2(next.total_kzt)} {t("common.kzt")}</b></p>
+              <Button loading={spin("installment")} disabled={intent.isPending} onClick={() => void go("installment")}>{t("portal.payButton")}</Button>
             </Card>
           )}
           {loan.can_close_online && quote && (
             <Card title={t("portal.closeTitle")} action={<InfoTip text={`${t("portal.quoteNote")}. ${t("portal.closeHelp")}`} />}>
-              <dl className="mb-3 space-y-1 text-sm">
-                <div className="flex justify-between gap-3"><dt>{t("loan.earlyDueNow")}</dt><dd>{formatMoney2(quote.due_now_kzt)}</dd></div>
-                <div className="flex justify-between gap-3"><dt>{t("loan.earlyFuture")}</dt><dd>{formatMoney2(quote.future_principal_kzt)}</dd></div>
-                <div className="flex justify-between gap-3"><dt>{t("loan.earlyFee")}</dt><dd>{formatMoney2(quote.fee_kzt)}</dd></div>
-                <div className="flex justify-between gap-3 text-slate-600"><dt>{t("loan.earlySaved")}</dt><dd>{formatMoney2(quote.saved_interest_kzt)}</dd></div>
-                <div className="flex justify-between gap-3 border-t border-slate-200 pt-1 font-semibold"><dt>{t("loan.earlyTotal")}</dt><dd>{formatMoney2(quote.total_kzt)}</dd></div>
-              </dl>
+              <PayoffQuote quote={quote} />
               <PayoffHowTo />
-              <Button variant="secondary" loading={intent.isPending} onClick={() => void go("early_close")}>{t("portal.closeButton")}</Button>
+              <Button variant="secondary" loading={spin("early_close")} disabled={intent.isPending} onClick={() => void go("early_close")}>{t("portal.closeButton")}</Button>
             </Card>
           )}
         </div>

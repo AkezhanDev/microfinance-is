@@ -8,6 +8,7 @@ import { StatusBadge } from "../components/Badge";
 import { DueNote } from "../components/DueNote";
 import { TrustCard } from "../components/TrustCard";
 import { formatDate, formatMoney, formatMoney2, sumMoney } from "../lib/format";
+import { productName } from "../lib/labels";
 import { stateShortKey } from "../lib/loanState";
 
 
@@ -36,15 +37,15 @@ function LoanCard({ loan }: { loan: ClientLoanCard }) {
     <Link
       to={`/loans/${loan.id}`}
       data-testid="loan-card"
-      className="block rounded-lg border border-slate-200 bg-white p-4 shadow-sm hover:border-slate-400"
+      className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-card hover:border-slate-400"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="font-semibold text-teal-800">{t("loan.number")} #{loan.id} · {loan.product}</span>
+        <span className="font-semibold text-teal-800">{t("loan.number")} #{loan.id} · {productName(t, loan.product)}</span>
         <StatusBadge status={loan.status} />
       </div>
       <p className="mt-2 text-sm text-slate-700">
-        {formatMoney(loan.amount_kzt)} {t("common.kzt")} · {t("common.monthsN", { count: loan.term_months })}
-        {loan.balance !== null && <> · {t("dashboard.balance")}: <b>{formatMoney(loan.balance)} {t("common.kzt")}</b></>}
+        <span className="whitespace-nowrap">{formatMoney(loan.amount_kzt)} {t("common.kzt")}</span> · {t("common.monthsN", { count: loan.term_months })}
+        {loan.balance !== null && <> · {t("dashboard.balance")}: <b className="whitespace-nowrap">{formatMoney(loan.balance)} {t("common.kzt")}</b></>}
       </p>
       {stateShortKey(loan.status) && (
         <p className="mt-2 text-sm font-medium text-slate-800" data-testid="loan-card-state">
@@ -54,7 +55,7 @@ function LoanCard({ loan }: { loan: ClientLoanCard }) {
       {(loan.status === "disbursed" || loan.status === "closed") && <Progress percent={loan.paid_percent} />}
       {next && (
         <p className="mt-2 text-sm">
-          {t("portal.nextPayment")}: <b>{formatMoney(next.amount_kzt)} {t("common.kzt")}</b> · {t("portal.dueOn", { date: formatDate(next.due_date) })}
+          {t("portal.nextPayment")}: <b className="whitespace-nowrap">{formatMoney(next.amount_kzt)} {t("common.kzt")}</b> · {t("portal.dueOn", { date: formatDate(next.due_date) })}
         </p>
       )}
       <DueNote days={loan.days_to_next_payment} className="mt-2" />
@@ -80,16 +81,16 @@ function Summary({ loans }: { loans: ClientLoanCard[] }) {
   const first = dated.sort((a, b) => (a.next_payment?.next?.due_date ?? "").localeCompare(b.next_payment?.next?.due_date ?? ""))[0];
   const next = first?.next_payment?.next;
   return (
-    <section aria-label={t("portal.summaryTitle")} data-testid="client-summary" className="mb-4 grid gap-3 sm:grid-cols-3">
-      <div role="group" aria-label={t("portal.owedTitle")} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <section aria-label={t("portal.summaryTitle")} data-testid="client-summary" className="mb-4 grid gap-3 md:grid-cols-3">
+      <div role="group" aria-label={t("portal.owedTitle")} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
         <h2 className="text-sm font-medium text-slate-700">{t("portal.owedTitle")}</h2>
-        <p className="mt-1 text-2xl font-semibold text-slate-900">{formatMoney2(owed)} {t("common.kzt")}</p>
+        <p className="mt-1 text-xl font-semibold whitespace-nowrap tabular-nums text-slate-900 xl:text-2xl">{formatMoney2(owed)} {t("common.kzt")}</p>
       </div>
-      <div role="group" aria-label={t("portal.nextTitle")} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+      <div role="group" aria-label={t("portal.nextTitle")} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
         <h2 className="text-sm font-medium text-slate-700">{t("portal.nextTitle")}</h2>
         {next ? (
           <>
-            <p className="mt-1 text-2xl font-semibold text-slate-900">{formatMoney2(next.amount_kzt)} {t("common.kzt")}</p>
+            <p className="mt-1 text-xl font-semibold whitespace-nowrap tabular-nums text-slate-900 xl:text-2xl">{formatMoney2(next.amount_kzt)} {t("common.kzt")}</p>
             <p className="mt-1 text-xs text-slate-600">{t("portal.dueOn", { date: formatDate(next.due_date) })}</p>
             <DueNote days={first.days_to_next_payment} className="mt-1" />
           </>
@@ -97,7 +98,7 @@ function Summary({ loans }: { loans: ClientLoanCard[] }) {
           <p className="mt-1 text-sm text-slate-700">{t("portal.nextNone")}</p>
         )}
       </div>
-      <div role="group" aria-label={t("portal.lateTitle")} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+      <div role="group" aria-label={t("portal.lateTitle")} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card">
         <h2 className="text-sm font-medium text-slate-700">{t("portal.lateTitle")}</h2>
         {isLate ? (
           <p className="mt-1 flex items-start gap-1.5 text-sm font-semibold text-red-800">
@@ -125,7 +126,7 @@ export function ClientDashboard({ loans }: { loans: ClientLoanCard[] }) {
       <div>
         <h2 className="mb-2 text-lg font-semibold">{t("dashboard.myLoans")}</h2>
         {loans.length === 0 && (
-          <div className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-700" data-testid="no-loans">
+          <div className="rounded-2xl border border-dashed border-slate-300 p-4 text-sm text-slate-700" data-testid="no-loans">
             <p className="font-medium">{t("dashboard.noLoans")}</p>
             <p className="mt-1 text-slate-600">{t("portal.noLoansHelp")}</p>
           </div>

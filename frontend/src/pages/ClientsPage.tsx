@@ -1,13 +1,12 @@
 import { Plus } from "lucide-react";
-import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { useClients } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
-import { Button } from "../components/Button";
-import { Input } from "../components/Input";
+import { ButtonLink } from "../components/ButtonLink";
 import { PageHeader } from "../components/PageHeader";
+import { SearchForm } from "../components/SearchForm";
 import { Pager } from "../components/Pager";
 import { QueryBoundary } from "../components/States";
 import { EmptyRow, Table, Td, THead, Th, Tr } from "../components/Table";
@@ -18,26 +17,17 @@ export default function ClientsPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const url = useUrlParams();
-  const [q, setQ] = useState(url.get("q"));
   const query = useClients({ q: url.get("q"), page: url.page });
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    url.set({ q: q.trim(), page: "" });
-  }
 
   return (
     <>
       <PageHeader
         title={t("client.listTitle")}
         action={user?.can_new_client && (
-          <Link to="/clients/new"><Button icon={<Plus className="size-4" aria-hidden="true" />}>{t("client.new")}</Button></Link>
+          <ButtonLink to="/clients/new" icon={<Plus className="size-4" aria-hidden="true" />}>{t("client.new")}</ButtonLink>
         )}
       />
-      <form onSubmit={submit} role="search" className="mb-4 flex flex-wrap items-end gap-2">
-        <Input label={t("common.search")} className="min-w-0 flex-1 sm:max-w-sm" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("client.searchPlaceholder")} />
-        <Button type="submit" variant="secondary">{t("common.search")}</Button>
-      </form>
+      <SearchForm key={url.get("q")} value={url.get("q")} placeholder={t("client.searchPlaceholder")} onSearch={(q) => url.set({ q, page: "" })} />
       <QueryBoundary query={query}>
         {(page) => (
           <>

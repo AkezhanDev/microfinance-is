@@ -23,7 +23,7 @@ function Ladder({ trust }: { trust: Trust }) {
             key={step.level}
             aria-current={here ? "step" : undefined}
             className={cn(
-              "flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm",
+              "flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm",
               here ? "border-teal-700 bg-teal-50 font-semibold" : "border-slate-200 bg-white",
             )}
           >

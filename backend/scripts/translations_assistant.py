@@ -74,3 +74,10 @@ T_ASSISTANT = {
     "portfolio summary": ("сводка по портфелю", "портфель қорытындысы"),
     "unmatched bank rows": ("неразобранные банковские строки", "салыстырылмаған банк жолдары"),
 }
+
+# Audit round of 6 December 2026.
+T_ASSISTANT.update({
+    "There is no active loan to answer about (it is not paid out yet, or it is closed).": (
+        "Нет действующего кредита, по которому можно ответить (он ещё не выдан или уже закрыт).",
+        "Жауап беретін белсенді несие жоқ (ол әлі берілмеген немесе жабылған)."),
+})
