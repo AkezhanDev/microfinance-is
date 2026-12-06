@@ -16,6 +16,7 @@ import { QueryBoundary } from "../components/States";
 import { EmptyRow, Table, Td, THead, Th, Tr } from "../components/Table";
 import { formatMoney } from "../lib/format";
 import { runForm } from "../lib/forms";
+import { productName } from "../lib/labels";
 import { showToast } from "../lib/toast";
 
 const EMPTY: ProductInput = { name: "", rate_percent: "", min_amount_kzt: "", max_amount_kzt: "", min_term_months: 1, max_term_months: 12, is_active: true, description: "", description_ru: "", description_kk: "", early_repayment_fee_percent: "0" };
@@ -88,24 +89,25 @@ export default function ProductsPage() {
           <ColumnsMenu has={cols.has} toggle={cols.toggle} options={[{ id: "fee", label: t("product.earlyFee") }]} />
           <Table label={t("product.title")}>
             <THead>
-              <tr><Th>{t("product.name")}</Th><Th num>%</Th><Th num>{t("product.amountRange")}</Th><Th num>{t("product.termRange")}</Th>{fee && <Th num>{t("product.earlyFee")}</Th>}<Th>{t("common.status")}</Th><Th>{t("common.actions")}</Th></tr>
+              <tr><Th>{t("product.name")}</Th><Th num>{t("product.ratePercent")}</Th><Th num>{t("product.amountRange")}</Th><Th num>{t("product.termRange")}</Th>{fee && <Th num>{t("product.earlyFee")}</Th>}<Th>{t("common.status")}</Th><Th>{t("common.actions")}</Th></tr>
             </THead>
             <tbody>
               {list.map((p) => (
                 <Tr key={p.id}>
-                  <Td>
-                    {p.name}
-                    {p.description && <div className="text-xs font-normal text-slate-500">{p.description}</div>}
+                  <Td className="min-w-40">
+                    <span title={p.name}>{productName(t, p.name)}</span>
+                    {p.description && <div className="max-w-xs text-xs font-normal text-slate-500">{p.description}</div>}
                   </Td>
                   <Td num>{p.rate_percent}</Td>
-                  <Td num>{formatMoney(p.min_amount_kzt)} - {formatMoney(p.max_amount_kzt)}</Td>
-                  <Td num>{p.min_term_months} - {p.max_term_months}</Td>
+                  {/* the range may wrap after the dash, so the table fits a 1024 px screen */}
+                  <Td num className="whitespace-normal"><span className="whitespace-nowrap">{formatMoney(p.min_amount_kzt)} –</span> <span className="whitespace-nowrap">{formatMoney(p.max_amount_kzt)}</span></Td>
+                  <Td num>{p.min_term_months} – {p.max_term_months}</Td>
                   {fee && <Td num>{p.early_repayment_fee_percent}</Td>}
-                  <Td><Badge tone={p.is_active ? "green" : "slate"}>{p.is_active ? t("product.active") : t("user.locked")}</Badge></Td>
+                  <Td><Badge tone={p.is_active ? "green" : "slate"}>{p.is_active ? t("product.active") : t("product.inactive")}</Badge></Td>
                   <Td>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <Button size="sm" variant="secondary" aria-label={`${t("common.edit")} ${p.name}`} icon={<Pencil className="size-3.5" aria-hidden="true" />} onClick={() => setEditing(p)}>{t("common.edit")}</Button>
-                      <Button size="sm" variant="danger" aria-label={`${t("common.delete")} ${p.name}`} icon={<Trash2 className="size-3.5" aria-hidden="true" />} onClick={() => setDeleting(p)}>{t("common.delete")}</Button>
+                      <Button size="sm" variant="dangerOutline" aria-label={`${t("common.delete")} ${p.name}`} icon={<Trash2 className="size-3.5" aria-hidden="true" />} onClick={() => setDeleting(p)}>{t("common.delete")}</Button>
                     </div>
                   </Td>
                 </Tr>
@@ -119,8 +121,8 @@ export default function ProductsPage() {
       <Modal open={editing !== null} title={editing && editing !== "new" ? t("product.edit") : t("product.new")} onClose={() => setEditing(null)}>
         {editing !== null && <ProductForm product={editing === "new" ? null : editing} onDone={() => setEditing(null)} />}
       </Modal>
-      <ConfirmModal open={deleting !== null} title={t("common.delete")} text={t("product.deleteAsk")} loading={remove.isPending}
-        onConfirm={() => void confirmDelete()} onCancel={() => setDeleting(null)} />
+      <ConfirmModal open={deleting !== null} title={t("common.delete")} text={t("product.deleteAskName", { name: deleting ? productName(t, deleting.name) : "" })} loading={remove.isPending}
+        onConfirm={() => confirmDelete()} onCancel={() => setDeleting(null)} />
     </>
   );
 }

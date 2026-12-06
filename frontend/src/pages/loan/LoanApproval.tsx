@@ -7,7 +7,8 @@ import { BandBadge, Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { Input } from "../../components/Input";
-import { formatDateTime } from "../../lib/format";
+import { ConfirmModal } from "../../components/Modal";
+import { formatDateTime, formatMoney } from "../../lib/format";
 import { showToast } from "../../lib/toast";
 import { InfoTip } from "../../components/InfoTip";
 
@@ -30,6 +31,7 @@ export function ApprovalCard({ loan }: { loan: LoanDetail }) {
   const { t } = useTranslation();
   const decide = useDecide(loan.id);
   const [comment, setComment] = useState("");
+  const [asking, setAsking] = useState<"approve" | "reject" | null>(null); // the decision waiting for "Are you sure?"
   const approval = loan.approval;
   if (!approval) return null;
 
@@ -41,6 +43,7 @@ export function ApprovalCard({ loan }: { loan: LoanDetail }) {
     } catch {
       /* the error is shown as a toast */
     }
+    setAsking(null);
   }
 
   return (
@@ -65,18 +68,28 @@ export function ApprovalCard({ loan }: { loan: LoanDetail }) {
         {loan.decisions.length === 0 && <li className="text-slate-500">{t("loan.noDecisions")}</li>}
       </ul>
       {loan.creator_blocked && (
-        <p className="mt-3 rounded-md border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">{t("loan.makerChecker")}</p>
+        <p className="mt-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">{t("loan.makerChecker")}</p>
       )}
       {loan.can_decide && (
         <div className="mt-3 space-y-3">
           <p className="text-sm text-slate-600">{t("review.decisionIsYours")}</p>
           <Input label={t("common.comment")} value={comment} onChange={(e) => setComment(e.target.value)} maxLength={300} />
           <div className="flex gap-2">
-            <Button loading={decide.isPending} onClick={() => void send("approve")}>{t("loan.approve")}</Button>
-            <Button variant="danger" loading={decide.isPending} onClick={() => void send("reject")}>{t("loan.reject")}</Button>
+            <Button disabled={decide.isPending} onClick={() => setAsking("approve")}>{t("loan.approve")}</Button>
+            <Button variant="dangerOutline" disabled={decide.isPending} onClick={() => setAsking("reject")}>{t("loan.reject")}</Button>
           </div>
         </div>
       )}
+      <ConfirmModal
+        open={asking !== null}
+        title={asking === "reject" ? t("loan.reject") : t("loan.approve")}
+        text={t(asking === "reject" ? "confirm.reject" : "confirm.approve", { id: loan.id, amount: formatMoney(loan.amount_kzt) })}
+        confirmLabel={asking === "reject" ? t("loan.reject") : t("loan.approve")}
+        tone={asking === "reject" ? "danger" : "primary"}
+        loading={decide.isPending}
+        onConfirm={() => send(asking ?? "approve")}
+        onCancel={() => setAsking(null)}
+      />
     </Card>
   );
 }

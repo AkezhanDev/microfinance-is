@@ -8,10 +8,11 @@ import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Input, Select } from "../components/Input";
 import { PageHeader } from "../components/PageHeader";
-import { QueryBoundary } from "../components/States";
+import { ErrorBox, QueryBoundary } from "../components/States";
 import { EmptyRow, Table, Td, THead, Th, Tr } from "../components/Table";
 import { formatMoney } from "../lib/format";
 import { runForm } from "../lib/forms";
+import { productName } from "../lib/labels";
 import { showToast } from "../lib/toast";
 import { InfoTip } from "../components/InfoTip";
 
@@ -49,19 +50,28 @@ export default function LoanNewPage() {
     }
   }
 
+  // While a list loads, its select says so and is disabled. If the client list fails, a message with "Try again" is shown
+  // above the form; the product list shows its own message in the product card.
   return (
     <>
       <PageHeader title={t("loan.new")} />
+      {clients.isError && (
+        <div className="mb-4">
+          <ErrorBox error={clients.error} onRetry={() => void clients.refetch()} />
+        </div>
+      )}
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <form onSubmit={(e) => void submit(e)} className="space-y-4" noValidate>
-            <Select label={t("common.client")} value={client} onChange={(e) => setClient(e.target.value)} error={fields.client}>
-              <option value="">{t("loan.selectClient")}</option>
+            <Select label={t("common.client")} value={client} onChange={(e) => setClient(e.target.value)} error={fields.client}
+              disabled={clients.isPending} aria-busy={clients.isPending}>
+              <option value="">{clients.isPending ? t("common.loading") : t("loan.selectClient")}</option>
               {clients.data?.map((c) => <option key={c.id} value={c.id}>{c.full_name}</option>)}
             </Select>
-            <Select label={t("loan.product")} value={product} onChange={(e) => setProduct(e.target.value)} error={fields.product}>
-              <option value="">{t("loan.selectProduct")}</option>
-              {products.data?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            <Select label={t("loan.product")} value={product} onChange={(e) => setProduct(e.target.value)} error={fields.product}
+              disabled={products.isPending} aria-busy={products.isPending}>
+              <option value="">{products.isPending ? t("common.loading") : t("loan.selectProduct")}</option>
+              {products.data?.map((p) => <option key={p.id} value={p.id}>{productName(t, p.name)}</option>)}
             </Select>
             {chosen && (
               <p className="-mt-2 text-sm text-slate-600">
@@ -84,7 +94,7 @@ export default function LoanNewPage() {
               </p>
             )}
             <Input label={t("loan.term")} value={term} onChange={(e) => setTerm(e.target.value)} error={fields.term_months} inputMode="numeric" />
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button type="submit" loading={create.isPending}>{t("common.save")}</Button>
               <Button variant="secondary" onClick={() => navigate(-1)}>{t("common.cancel")}</Button>
             </div>
@@ -93,14 +103,14 @@ export default function LoanNewPage() {
         <Card title={t("loan.products")}>
           <QueryBoundary query={products}>
             {(list) => (
-              <Table>
-                <THead><tr><Th>{t("common.name")}</Th><Th num>%</Th><Th num>{t("loan.amount")}</Th><Th num>{t("loan.term")}</Th></tr></THead>
+              <Table bare label={t("loan.products")}>
+                <THead><tr><Th>{t("common.name")}</Th><Th num>{t("product.ratePercent")}</Th><Th num>{t("loan.amount")}</Th><Th num>{t("loan.term")}</Th></tr></THead>
                 <tbody>
                   {list.map((p) => (
                     <Tr key={p.id}>
-                      <Td>{p.name}</Td><Td num>{p.rate_percent}</Td>
-                      <Td num>{formatMoney(p.min_amount_kzt)} - {formatMoney(p.max_amount_kzt)}</Td>
-                      <Td num>{p.min_term_months} - {p.max_term_months}</Td>
+                      <Td>{productName(t, p.name)}</Td><Td num>{p.rate_percent}</Td>
+                      <Td num>{formatMoney(p.min_amount_kzt)} – {formatMoney(p.max_amount_kzt)}</Td>
+                      <Td num>{p.min_term_months} – {p.max_term_months}</Td>
                     </Tr>
                   ))}
                   {list.length === 0 && <EmptyRow cols={4} text={t("common.nothingFound")} />}
