@@ -9,6 +9,7 @@ MAX_CHARS = 700
 
 
 MARKDOWN = re.compile(r"\*\*|__|`")
+PLAIN_MONEY = re.compile(r"\b\d{4,}\.\d{2}\b")  # 47279.80 -> 47 279.80 (with cents: never a year or a loan number)
 GROUPED = re.compile(r"\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b")  # 1,730,862.29 (the model) -> 1 730 862.29 (the pages)
 ISO_DATE = re.compile(r"\b(\d{4})[-\u2010\u2011](\d{2})[-\u2010\u2011](\d{2})\b")
 
@@ -29,6 +30,7 @@ def tidy(text):
     """After the checks: no Markdown stars, money and dates like on the pages (1 730 862.29, 26.01.2027)."""
     text = MARKDOWN.sub("", text)
     text = GROUPED.sub(lambda m: m.group(0).replace(",", " "), text)
+    text = PLAIN_MONEY.sub(lambda m: f"{int(m.group(0)[:-3]):,}".replace(",", " ") + m.group(0)[-3:], text)
     return ISO_DATE.sub(lambda m: f"{m.group(3)}.{m.group(2)}.{m.group(1)}", text)
 
 
