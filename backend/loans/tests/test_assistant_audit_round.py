@@ -121,3 +121,4 @@ class ProductionRoundTests(ChatBase):
         self.assertEqual(intents.day("2026-08-17"), "17.08.2026")
         self.assertEqual(validate.tidy("Outstanding KZT 1,730,862.29 on 2026-08-17."),
                          "Outstanding KZT 1 730 862.29 on 17.08.2026.")
+        self.assertEqual(validate.tidy("Loan 101: 47279.80 KZT in 2027."), "Loan 101: 47 279.80 KZT in 2027.")
