@@ -2,9 +2,9 @@
 
 ## Aim
 
-By 10 December 2026, deliver a web system that takes **one microfinance loan from the application to the last payment**
+By the final defense in December 2026, deliver a web system that takes **one microfinance loan from the application to the last payment**
 for 5 roles in 3 languages, with every business rule enforced in both the code and the database and proven by
-automated tests (808 backend, 177 frontend and 62 end-to-end tests passing).
+1 047 automated tests (808 backend, 177 interface and 62 end-to-end tests, all passing on 6 December 2026).
 
 ## Objectives
 

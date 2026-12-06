@@ -236,7 +236,7 @@ The admin page **AI runs** lists every run.
 - Check it: `docker compose exec backend python manage.py reconcile_eval` runs 44 test rows and prints expected / got / pass.
 
 Everything is explained in `docs/AI_RECONCILIATION.md` (flow, rules, tools, checks, limits, the table of demo rows, how to read the card).
-The test results are in `docs/TEST_REPORT.md`. The 5-minute demo is in `docs/DEMO_SCRIPT.md`.
+The test results are in `docs/TEST_REPORT.md`. The 3-minute demo of the final defense is in `docs/DEMO_SCRIPT.md`.
 In live mode, client names and balances of the demo data go to the provider. This is for demo data only.
 
 ## Project structure
