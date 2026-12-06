@@ -1,15 +1,15 @@
 import { Upload } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 
 import type { FieldErrors } from "../api/client";
 import { useImportCsv } from "../api/hooks";
 import type { ImportResult } from "../api/types";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
+import { ButtonLink } from "../components/ButtonLink";
 import { Card, Stat } from "../components/Card";
-import { Input } from "../components/Input";
+import { FilePicker } from "../components/FilePicker";
 import { PageHeader } from "../components/PageHeader";
 import { Table, Td, THead, Th, Tr } from "../components/Table";
 import { runForm } from "../lib/forms";
@@ -44,18 +44,12 @@ export default function ImportPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <form onSubmit={(e) => void submit(e)} className="space-y-4" noValidate>
-            <Input
-              label={t("import.file")}
-              type="file"
-              accept=".csv,text/csv"
-              error={fields.file}
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            />
+            <FilePicker label={t("import.file")} accept=".csv,text/csv" file={file} error={fields.file} onChange={setFile} />
             <Button type="submit" loading={upload.isPending} icon={<Upload className="size-4" aria-hidden="true" />}>{t("import.submit")}</Button>
           </form>
         </Card>
         <Card title={t("import.format")}>
-          <pre tabIndex={0} className="overflow-x-auto rounded bg-slate-100 p-2 font-mono text-xs text-slate-700">{SAMPLE}</pre>
+          <pre tabIndex={0} className="overflow-x-auto rounded-xl bg-slate-100 p-2 font-mono text-xs text-slate-700">{SAMPLE}</pre>
         </Card>
       </div>
 
@@ -75,13 +69,13 @@ export default function ImportPage() {
                 <Tr key={line.line}>
                   <Td>{line.line}</Td>
                   <Td><Badge tone={tone[line.outcome]}>{t(`import.outcomes.${line.outcome}`)}</Badge></Td>
-                  <Td mono>{line.message}</Td>
+                  <Td>{line.message}</Td>
                 </Tr>
               ))}
             </tbody>
           </Table>
           {result.unmatched > 0 && (
-            <Link to="/payments/unmatched" className="mt-3 inline-block"><Button variant="secondary">{t("import.openUnmatched")}</Button></Link>
+            <ButtonLink to="/payments/unmatched" variant="secondary" className="mt-3">{t("import.openUnmatched")}</ButtonLink>
           )}
         </section>
       )}

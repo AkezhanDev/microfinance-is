@@ -6,7 +6,7 @@ import { Card, Stat } from "../components/Card";
 import { PageHeader } from "../components/PageHeader";
 import { QueryBoundary } from "../components/States";
 import { EmptyRow, Table, Td, THead, Th, Tr } from "../components/Table";
-import { formatMoney } from "../lib/format";
+import { formatMoney, withUnit } from "../lib/format";
 
 export default function ReportsPage() {
   const { t } = useTranslation();
@@ -21,13 +21,13 @@ export default function ReportsPage() {
             <>
               <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <Stat value={r.summary.active_loans} label={t("reports.activeLoans")} />
-                <Stat value={formatMoney(r.summary.outstanding)} label={t("reports.outstanding")} />
+                <Stat value={withUnit(formatMoney(r.summary.outstanding), t("common.kzt"))} label={t("reports.outstanding")} />
                 <Stat value={r.summary.late_loans} label={t("reports.lateLoans")} />
-                <Stat value={`${r.summary.par30_percent}%`} label={`${t("reports.par30")} · ${formatMoney(r.summary.par30_amount)} ${t("common.kzt")}`} />
+                <Stat value={`${r.summary.par30_percent}%`} label={`${t("reports.par30")} · ${withUnit(formatMoney(r.summary.par30_amount), t("common.kzt"))}`} />
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <Card title={t("reports.byStatus")}>
-                  <Table label={t("reports.byStatus")}>
+                  <Table bare label={t("reports.byStatus")}>
                     <THead><tr><Th>{t("common.status")}</Th><Th>{t("reports.loans")}</Th><Th num>{t("reports.amount")}</Th></tr></THead>
                     <tbody>
                       {r.by_status.map((row) => (
@@ -47,7 +47,7 @@ export default function ReportsPage() {
                   </Table>
                 </Card>
                 <Card title={t("reports.byOfficer")}>
-                  <Table label={t("reports.byOfficer")}>
+                  <Table bare label={t("reports.byOfficer")}>
                     <THead><tr><Th>{t("reports.officer")}</Th><Th num>{t("reports.loans")}</Th><Th num>{t("reports.amount")}</Th></tr></THead>
                     <tbody>
                       {r.by_officer.map((row) => <Tr key={row.officer}><Td>{row.officer}</Td><Td num>{row.count}</Td><Td num>{formatMoney(row.total)}</Td></Tr>)}
@@ -57,7 +57,7 @@ export default function ReportsPage() {
                 </Card>
               </div>
               <Card className="mt-4" title={t("reports.lateByOfficer")}>
-                <Table label={t("reports.lateByOfficer")}>
+                <Table bare label={t("reports.lateByOfficer")}>
                   <THead><tr><Th>{t("reports.officer")}</Th><Th num>{t("reports.lateLoans")}</Th><Th num>{t("reports.overdue")}</Th></tr></THead>
                   <tbody>
                     {r.late_by_officer.map((row) => <Tr key={row.officer}><Td>{row.officer}</Td><Td num>{row.count}</Td><Td num>{formatMoney(row.late)}</Td></Tr>)}
