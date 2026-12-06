@@ -167,7 +167,7 @@ def score_application(client, amount, term, rate):
             notes.append(f"ratio_20|{pct}|10")
         else:
             notes.append(f"ratio_ok|{pct}|0")
-    late = Installment.objects.filter(loan__client=client, status=Installment.Status.LATE).count()
+    late = overdue_installments(client).count()
     if late:
         penalty = min(40, 10 * late)
         score -= penalty
@@ -177,6 +177,20 @@ def score_application(client, amount, term, rate):
         score -= 10
         notes.append(f"active|{active}|10")
     return max(score, 0), "\n".join(notes)
+
+
+def overdue_installments(client, today=None):
+    """Installments of active loans that are past their due date and not fully paid.
+
+    Counted from the dates, not from the saved status: the status is refreshed only by a payment or by
+    `manage.py mark_late`, and the free server has no nightly job.
+    """
+    today = today or timezone.localdate()
+    return (
+        Installment.objects.filter(loan__client=client, loan__status=Loan.Status.DISBURSED, due_date__lt=today)
+        .filter(paid_kzt__lt=F("amount_due_kzt"))
+        .exclude(status=Installment.Status.RESTRUCTURED)
+    )
 
 
 def risk_band(score):
@@ -206,6 +220,8 @@ def create_loan(client, officer, product, amount, term):
             _("Term for this product must be from %(min)s to %(max)s months.")
             % {"min": product.min_term_months, "max": product.max_term_months}
         )
+    if any(row["principal"] < 0 for row in annuity_schedule(amount, product.rate_percent, term, date.today())):
+        raise ServiceError(_("Amount is too small for this term."))  # 1 KZT in 60 months: rounding breaks the plan
     with transaction.atomic():
         # Trust ladder: a client with clean closed loans gets a lower rate (see loans/trust.py).
         trust_now = trust.trust_summary(client)

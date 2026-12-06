@@ -3,7 +3,9 @@
 One sentence: every loan that was closed without a single late installment is a "clean loan",
 and each clean loan lifts the client one level (up to level 4) to a bigger advisory limit and a lower rate.
 
-- Clean loan: status closed, and no installment of it has was_late = true.
+- Clean loan: status closed, no installment of it has was_late = true, and at least one installment came due
+  while the loan was open (the last payment is on or after the first due date). A loan closed early on the day
+  it was disbursed proves nothing, so it does not count (owner decision R5, 6 Dec 2026).
 - Level = min(4, number of clean loans).
 - An overdue installment right now pauses the benefits (limit and discount are 0). The level stays visible.
 - The limit is advice only: it never blocks a loan and never changes a score.
@@ -11,10 +13,11 @@ and each clean loan lifts the client one level (up to level 4) to a bigger advis
 """
 from decimal import Decimal
 
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, F, Max, Min, OuterRef, Subquery
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from .models import Installment, Loan
+from .models import Installment, Loan, Payment
 
 MAX_LEVEL = 4
 
@@ -47,14 +50,29 @@ def level_label(name):
 
 
 def _closed_loans(client):
-    """Closed loans of the client, each with a flag: did it have a late installment?"""
+    """Closed loans of the client, each with two flags: had a late installment? had a due date while open?"""
     was_late = Installment.objects.filter(loan=OuterRef("pk"), was_late=True)
+    first_due = (Installment.objects.filter(loan=OuterRef("pk")).exclude(status=Installment.Status.RESTRUCTURED)
+                 .values("loan").annotate(d=Min("due_date")).values("d"))
+    last_paid = Payment.objects.filter(loan=OuterRef("pk")).values("loan").annotate(d=Max("paid_at")).values("d")
     loans = Loan.objects.filter(client=client, status=Loan.Status.CLOSED)
-    return loans.annotate(had_late=Exists(was_late))
+    loans = loans.annotate(had_late=Exists(was_late), first_due=Subquery(first_due), last_paid=Subquery(last_paid))
+    return loans
+
+
+def is_clean(loan):
+    return not loan.had_late and loan.first_due is not None and loan.last_paid is not None \
+        and loan.last_paid >= loan.first_due
 
 
 def has_overdue(client):
-    return Installment.objects.filter(loan__client=client, status=Installment.Status.LATE).exists()
+    """An unpaid installment past its due date, counted from the dates (the saved status may be old)."""
+    return (
+        Installment.objects.filter(loan__client=client, loan__status=Loan.Status.DISBURSED,
+                                   due_date__lt=timezone.localdate(), paid_kzt__lt=F("amount_due_kzt"))
+        .exclude(status=Installment.Status.RESTRUCTURED)
+        .exists()
+    )
 
 
 def _money(value):
@@ -73,8 +91,9 @@ def trust_summary(client, extra=0):
     applied then: closing loans on time means the overdue amount was paid.
     """
     loans = list(_closed_loans(client))
-    clean = sum(1 for loan in loans if not loan.had_late)
-    late_closed = len(loans) - clean
+    clean = sum(1 for loan in loans if is_clean(loan))
+    late_closed = sum(1 for loan in loans if loan.had_late)
+    too_early = len(loans) - clean - late_closed
     level = min(MAX_LEVEL, clean + extra)
     paused = extra == 0 and has_overdue(client)
     current = _step(level)
@@ -93,16 +112,20 @@ def trust_summary(client, extra=0):
         "discount_percent": benefits["discount_percent"],
         "next": nxt,
         "ladder": [_step(i) for i in range(MAX_LEVEL + 1)],
-        "lines": _lines(current, nxt, clean, late_closed, extra, paused),
+        "lines": _lines(current, nxt, clean, late_closed, extra, paused, too_early),
     }
 
 
-def _lines(current, nxt, clean, late_closed, extra, paused):
+def _lines(current, nxt, clean, late_closed, extra, paused, too_early=0):
     """The reasons, one short sentence each, in the language of the request."""
     lines = [_("You closed %(count)s loan(s) without being late.") % {"count": clean}]
     if late_closed:
         lines.append(
             _("%(count)s closed loan(s) had a late payment and do not count.") % {"count": late_closed}
+        )
+    if too_early:
+        lines.append(
+            _("%(count)s loan(s) were closed before the first payment date and do not count.") % {"count": too_early}
         )
     if extra:
         lines.append(

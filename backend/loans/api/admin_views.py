@@ -153,7 +153,7 @@ class UserDetailView(APIView):
 
     @extend_schema(responses={204: None})
     def delete(self, request, pk):
-        user = get_object_or_404(User, pk=pk)
+        user = self._employee_user(pk)  # a client login is not deleted here: the client could never log in again
         if user.pk == request.user.pk:
             raise PermissionDenied(_("You cannot delete your own account."))
         name = user.username
