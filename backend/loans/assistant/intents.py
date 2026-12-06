@@ -33,6 +33,12 @@ def kzt(value):
     return text.replace(",", " ")
 
 
+def day(iso):
+    """2026-08-17 -> 17.08.2026, like on the pages."""
+    year, month, date_of_month = str(iso)[:10].split("-")
+    return f"{date_of_month}.{month}.{year}"
+
+
 def status_text(status, language):
     with translation.override(language):
         return str(Loan.Status(status).label)
@@ -78,7 +84,7 @@ def borrower(scope, message, language, loan_id=None):
         elif key == "next":
             data = tools.get_unpaid_installments(scope, loan_id)
             scope.used.append("get_unpaid_installments"); scope.results.append(str(data))
-            lines = [memo.text(memo.ANSWERS, "next", language, loan=r["loan_id"], amount=kzt(r["installments"][0]["left_kzt"]), date=r["installments"][0]["due_date"])
+            lines = [memo.text(memo.ANSWERS, "next", language, loan=r["loan_id"], amount=kzt(r["installments"][0]["left_kzt"]), date=day(r["installments"][0]["due_date"]))
                      if r["installments"] else memo.text(memo.ANSWERS, "nothing_unpaid", language, loan=r["loan_id"]) for r in data]
         elif key == "payoff":
             data = tools.get_payoff_quote(scope, loan_id)
@@ -89,7 +95,7 @@ def borrower(scope, message, language, loan_id=None):
         else:
             data = tools.get_payment_history(scope, loan_id)
             scope.used.append("get_payment_history"); scope.results.append(str(data))
-            lines = [memo.text(memo.ANSWERS, "history_line", language, loan=r["loan_id"], amount=kzt(r["amount_kzt"]), date=r["paid_on"]) for r in data[:5]]
+            lines = [memo.text(memo.ANSWERS, "history_line", language, loan=r["loan_id"], amount=kzt(r["amount_kzt"]), date=day(r["paid_on"])) for r in data[:5]]
             lines = lines or [memo.text(memo.ANSWERS, "no_history", language)]
         return ("\n".join(lines) or memo.text(memo.ANSWERS, "no_loans", language)), scope.used
     return None

@@ -1,5 +1,6 @@
 """chat(): the one entry point. Guard first, then (maybe) the model, then the checks. Nothing is written to the database."""
 import logging
+import re
 
 from ..models import Role
 from ..permissions import get_client, get_role
@@ -35,9 +36,24 @@ def why_not(language, chain, user_id):
     return ("rate_limit", wait) if wait else ("", 0)
 
 
+KAZAKH_LETTERS = re.compile(r"[әғқңөұүһі]", re.I)
+CYRILLIC = re.compile(r"[а-яё]", re.I)
+
+
+def language_of(message, page_language):
+    """The answer comes in the language of the question when it is clear from the letters (a Russian question on an
+    English page gets a Russian answer). Latin letters: the language of the page."""
+    if KAZAKH_LETTERS.search(message):
+        return "kk"
+    if CYRILLIC.search(message):
+        return "ru" if page_language != "kk" else "kk"
+    return page_language
+
+
 def chat(user, message, history, language, provider_chain=None):
     language = language if language in ("en", "ru", "kk") else "en"
     message = validate.clean_text(message)[:500]
+    language = language_of(message, language)
     scope = scope_of(user)
     own_ids = list(scope.client.loans.values_list("pk", flat=True)) if scope.client else []
     code = guard.refusal(message, scope.staff, own_ids)
