@@ -21,7 +21,7 @@ Passwords of the demo users: `Demo12345!` locally; on the real site they are set
 | 0:40 | `officer1` Dashboard, Loans | Open the list, then loan 105 (waiting, made by officer1) | "Function 1 and 2: the application has a score with reasons, and it needs two approvals because it is over 1 000 000 KZT. The creator cannot decide it." |
 | 1:30 | `officer2` or `risk`, loan 105 | Show the AI review block: verdict, left box "Calculated by formulas", right box "Written by AI" (demo B) | "AI function 2. The formulas decide the verdict. The AI can only make it stricter. The decision is yours." Do not press Approve on the real site. |
 | 2:30 | Local stack | `officer2` presses Approve, `risk` presses Approve, `officer1` disburses | "Function 3 and 4: two approvals, then disbursement creates the payment plan in one transaction." |
-| 3:30 | Top bar | Switch EN → RU → KK | "Several languages: English, Russian, Kazakh. The Kazakh text is not yet read by a native speaker; we say that openly." |
+| 3:30 | Top bar | Switch EN → RU → KK | "Several languages: English, Russian, Kazakh. A native speaker of our team checked the Kazakh text." |
 | 4:00 | `/search` | Search `Aigerim`, then a loan number, then a bank ref | "Search over clients, loans and payments." |
 | 4:30 | `collector` Unmatched (real site: only "AI suggest"; local: import `seed/bank_ai_demo.csv` first) | Demo A: press "AI suggest" on AI-001 and AI-009 | "AI function 1. The rules decide first. A text that reads like an order never reaches the model." |
 | 6:00 | `client1`, chat | Demo C: press a hint "How much do I owe?", then ask for another client's loan | "AI function 3. The answer names its source. Another client's data is refused without calling the model." |

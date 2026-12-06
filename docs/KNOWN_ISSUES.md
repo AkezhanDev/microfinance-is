@@ -11,7 +11,7 @@ Honest list of what is not fixed, and why. Severity: P0 breaks a flow, P1 confus
 | K5 | P2 | On a 390 px phone the language buttons are 44x40 px (aim is 44) | Cosmetic. | `min-h-11`. |
 | K6 | P1 | Two officers pressing "Approve" at the same moment. **Fixed in the test sense (3 Dec 2026):** `test_parallel_decisions.py` runs two real threads: one decision is kept, the other person gets "This loan is not waiting for a decision". The same officer pressing twice also gives one decision. | Done. | - |
 | K7 | P1 | The cold-start bar is tested with a paused container and a fake delay. The real Render free instance (up to a minute) is not tested here. | Needs the live site. | Open the site after 15 minutes of silence and watch the bar. |
-| K8 | P2 | Kazakh texts were written by the author, not by a native speaker | No reviewer yet. | The team keeps a local list of Kazakh strings to check. |
+| K8 | P2 | Kazakh texts were written by the author, not by a native speaker. **Closed (6 Dec 2026):** a native speaker of the team read the Kazakh interface and approved it. | Done. | - |
 | K9 | P2 | Password rules from the server are shown as one long sentence under the field | The text comes from Django validators. | Show the list as bullets. |
 | K10 | P2 | Safari, Firefox and a real phone were not checked, only Chromium | No devices here. | Open the five role pages on a phone. |
 | K11 | P2 | Lazy loading of pages was tried and left out: it saves only 43 kB and a user with an old tab would get a missing-file error after a deploy | Not worth the risk before the defence. | Add `React.lazy` with a reload on a missing chunk. |

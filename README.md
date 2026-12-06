@@ -57,7 +57,7 @@ The demo accounts are in [seed/README.md](seed/README.md). All environment varia
 | Component | Status | Where to see it |
 |---|---|---|
 | 5+ functions | Working: clients, loan application with score, two-step approval (maker-checker), disbursement and payment plan, bank CSV import, unmatched payments, restructuring, early closing, collection list, reports (PAR30), AI helper | Log in as `officer1`, `officer2`, `risk`, `collector`, `admin` (see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)) |
-| Several languages | Working: English, Russian, Kazakh (switch in the top bar). The Kazakh text was made with AI and is not yet read by a native speaker | Top bar, buttons EN / RU / KK |
+| Several languages | Working: English, Russian, Kazakh (switch in the top bar). The Kazakh text was read and approved by a native speaker on 6 December 2026 | Top bar, buttons EN / RU / KK |
 | Search | Working: one search over clients, loans and payments | Menu "Search" (officer, risk, admin) |
 | Admin panel | Working: users and roles (create, edit, delete), loan products, audit log, backup download, AI runs | Log in as `admin` |
 
@@ -442,7 +442,6 @@ These cannot be broken even by a program with a bug (see `backend/loans/migratio
 
 - Demo only: password `Demo12345!`, demo `SECRET_KEY`. For a real server set your own `SECRET_KEY`,
   use HTTPS and set `SECURE_COOKIES=1`.
-- The Kazakh translation was made by AI. A native speaker should read it once.
 - No real bank connection: payments come from a CSV file.
 - No e-mail or SMS notices.
 - Login protection: after 5 wrong passwords in a row the login is blocked for 5 minutes. The count is kept
