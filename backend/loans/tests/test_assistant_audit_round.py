@@ -104,3 +104,20 @@ class OverdueCountTests(ChatBase):
         tools.run_tool(scope, "list_overdue", "{}")
         count = tools.list_overdue(scope)["count"]
         self.assertIsNotNone(validate.verify(f"Просрочено кредитов: {count}.", scope, "Сколько кредитов просрочено?"))
+
+
+class ProductionRoundTests(ChatBase):
+    def test_a_russian_question_on_an_english_page_gets_a_russian_answer(self):
+        out = self.chat("officer1", "Сводка по портфелю", lang="en")
+        self.assertIn("Действующих кредитов", out["answer"])
+
+    def test_a_kazakh_question_gets_a_kazakh_answer(self):
+        from loans.assistant.service import language_of
+        self.assertEqual(language_of("Менің қарызым қанша?", "en"), "kk")
+        self.assertEqual(language_of("How much do I owe?", "ru"), "ru")
+
+    def test_rule_answers_and_model_answers_use_the_page_formats(self):
+        from loans.assistant import intents, validate
+        self.assertEqual(intents.day("2026-08-17"), "17.08.2026")
+        self.assertEqual(validate.tidy("Outstanding KZT 1,730,862.29 on 2026-08-17."),
+                         "Outstanding KZT 1 730 862.29 on 17.08.2026.")
