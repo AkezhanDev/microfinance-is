@@ -93,3 +93,14 @@ class AnswerTextTests(ChatBase):
         raw = "Your next payment is installment 2 of loan 106, due on **2027‑01‑26**."
         self.assertEqual(validate.tidy(validate.clean_text(raw)),
                          "Your next payment is installment 2 of loan 106, due on 26.01.2027.")
+
+
+class OverdueCountTests(ChatBase):
+    def test_an_answer_with_the_number_of_overdue_loans_passes_the_check(self):
+        from loans.assistant import tools, validate
+        from loans.assistant import service
+        from django.contrib.auth import get_user_model
+        scope = service.scope_of(get_user_model().objects.get(username="officer1"))
+        tools.run_tool(scope, "list_overdue", "{}")
+        count = tools.list_overdue(scope)["count"]
+        self.assertIsNotNone(validate.verify(f"Просрочено кредитов: {count}.", scope, "Сколько кредитов просрочено?"))
