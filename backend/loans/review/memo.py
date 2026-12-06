@@ -2,6 +2,8 @@
 
 The code of a text stays the same in every language. Names, phones and balances of other clients are never written here.
 """
+from decimal import Decimal
+
 from django.utils import translation
 from django.utils.translation import gettext, gettext_noop
 
@@ -51,7 +53,8 @@ def reason_text(code, language, **params):
 
 
 def formula_line(fit, language):
-    pay, inc = f"{float(fit['payment_kzt']):,.0f}", f"{float(fit['income_kzt']):,.0f}"
+    # like the pages: 97 145, not 97,145 (Decimal, never float)
+    pay, inc = (f"{Decimal(str(fit[k])):,.0f}".replace(",", " ") for k in ("payment_kzt", "income_kzt"))
     with translation.override(language):
         if fit["payment_to_income_percent"] is None:
             return gettext(NO_INCOME_FORMULA) % {"pay": pay}

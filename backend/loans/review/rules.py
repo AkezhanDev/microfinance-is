@@ -43,7 +43,7 @@ def evaluate(case, today=None):
     elif pct > tools.LIMIT_PCT:
         add(found, "check", "ratio_check", pct=pct)
     if client.monthly_income_kzt > ODD_INCOME:
-        add(found, "check", "income_odd", income=f"{client.monthly_income_kzt:,.0f}")
+        add(found, "check", "income_odd", income=f"{client.monthly_income_kzt:,.0f}".replace(",", " "))
     late = Installment.objects.filter(loan__client_id=client.pk, status=Installment.Status.LATE).count()
     days = LoanBalance.objects.filter(loan__client_id=client.pk).aggregate(d=Max("days_past_due"))["d"] or 0
     if days > FAR_LATE_DAYS:
@@ -62,7 +62,7 @@ def evaluate(case, today=None):
         add(found, "check", "active_many", count=active)
     biggest = case.largest_earlier()
     if biggest and loan.amount_kzt > biggest * 3:
-        add(found, "check", "amount_jump", biggest=f"{biggest:,.0f}")
+        add(found, "check", "amount_jump", biggest=f"{biggest:,.0f}".replace(",", " "))
     p = loan.product
     if not (p.min_amount_kzt <= loan.amount_kzt <= p.max_amount_kzt and p.min_term_months <= loan.term_months <= p.max_term_months):
         add(found, "check", "outside_product")
