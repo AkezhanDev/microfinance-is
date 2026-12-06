@@ -86,7 +86,7 @@ The chat uses the same providers and models as the reconciliation helper (defaul
 | `AI_CALLS_PER_HOUR` | 30 | AI runs per person per hour (reconciliation and review) |
 | `AI_DAILY_TOKEN_BUDGET` | 150000 | tokens per day for reconciliation and review |
 | `AI_CHAT_CALLS_PER_HOUR` | 15 | chat answers by the model per person per hour |
-| `AI_CHAT_DAILY_TOKEN_BUDGET` | 60000 | tokens per day for the chat |
+| `AI_CHAT_DAILY_TOKEN_BUDGET` | 200000 | tokens per day for the chat (one question uses about 1 800) |
 | `AI_CHAT_MAX_STEPS` | 3 | model calls per chat message (at most 3) |
 | `AI_LIVE_LANGUAGES` | en,ru | languages where the model writes (Kazakh uses templates) |
 
