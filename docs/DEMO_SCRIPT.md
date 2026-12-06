@@ -1,7 +1,7 @@
 # Demo script (final defense: 3 minutes, live)
 
 The defense is 10 minutes for the whole team: slides about 3:30, this demo about 3:00, questions about 3:30.
-**Akezhan clicks, Ayaulym talks.** The demo runs on the real site `https://mf55-web.onrender.com` with the live AI.
+**Akezhan clicks, Ayaulym talks; the AI lines (the AI block on loan 105, the chat) are said by Akezhan.** The demo runs on the real site `https://mf55-web.onrender.com` with the live AI.
 Screenshots do not count for the grade, so we show the real site. The backup video (2–3 minutes) is ready on the laptop.
 
 ## Rules for the real site
@@ -34,7 +34,7 @@ Screenshots do not count for the grade, so we show the real site. The backup vid
 | Time | Window | Click | Ayaulym says | Rubric item |
 |---|---|---|---|---|
 | 0:00 | Slide 10 | — | "We follow one loan of 1 500 000 tenge. Six steps, and each one shows a criterion." | — |
-| 0:10 | `officer1`, loan 105 | Scroll to the score and the AI block | "Loan 105 for Dana Omarova, 1 500 000 tenge. The score is 0 to 100, and every point has a reason. The AI block is advice only: the formulas set the verdict, and the AI can only make it stricter." | Functions |
+| 0:10 | `officer1`, loan 105 | Scroll to the score and the AI block | Ayaulym: "Loan 105 for Dana Omarova, 1 500 000 tenge. The score is 0 to 100, and every point has a reason." Akezhan: "The AI block is advice only: the formulas set the verdict, and the AI can only make it stricter." | Functions |
 | 0:35 | `officer1`, loan 105 | Point at the blue note "You created this loan. Another employee decides" | "The person who created a loan cannot decide on it. This is maker-checker." | Roles |
 | 0:45 | `officer2`, loan 105 | Approve → confirm | "A second officer approves. The status stays 'approvals: 1 of 2' with the badge 'Risk approval missing': a loan over one million needs two approvals, one from the risk manager. A database trigger checks this rule again." | Functions, roles |
 | 1:05 | `risk`, loan 105 | Approve → confirm | "The risk manager approves. Now the loan is approved." | Functions, roles |
@@ -43,7 +43,7 @@ Screenshots do not count for the grade, so we show the real site. The backup vid
 | 1:55 | `officer1`, still on Search | Top bar RU, then KK, then EN | "The whole interface works in Russian and Kazakh. A native speaker checked our Kazakh text." | Languages |
 | 2:10 | `admin`, Users | New user → login `demo5`, any name, role Collector, any password of 8+ characters → Save. Edit → role Loan officer → Save. Delete → confirm | "The admin panel: users and roles. We create a user, change the role and delete the user." | Admin CRUD |
 | 2:35 | `admin`, Audit log | Open | "Every action we just did is in the audit log: the approvals, the disbursement, the new user." | Admin |
-| 2:45 | `client1`, chat | Hint "How much do I owe?" | "A client asks the AI assistant. It reads only this client's data, and we check every number against the database." | Functions (AI) |
+| 2:45 | `client1`, chat | Hint "How much do I owe?" | Akezhan: "A client asks the AI assistant. It reads only this client's data, and we check every number against the database." | Functions (AI) |
 | 3:00 | Slide 11 | — | "Thank you. We are ready for your questions." | — |
 
 Switch languages on the Search page, not on the loan page: on the loan page each new language asks the AI again.

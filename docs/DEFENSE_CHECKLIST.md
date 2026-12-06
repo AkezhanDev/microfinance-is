@@ -8,18 +8,17 @@ Last update: 6 December 2026, after the checks on the real site.
 
 | Time | Slide | Who | What |
 |---|---|---|---|
-| 0:00 | Cover | Akezhan | The team and the project (10 s) |
-| 0:10 | 1 Topic | Akezhan | The problem and the six steps of a loan (20 s) |
-| 0:30 | 2 Aim | Asset | One measurable sentence (20 s) |
-| 0:50 | 3 Objectives | Asset | Five objectives, each with a test (25 s) |
-| 1:15 | 4 Competitors | Shugyla | Three real alternatives, six criteria (25 s) |
-| 1:40 | 5 SWOT | Shugyla | Four quadrants and the decision (25 s) |
-| 2:05 | 6 Use-case diagram | Abdik | 5 actors, 12 use cases (25 s) |
-| 2:30 | 7 ER diagram | Abdik | 8 tables with PK and FK (25 s) |
-| 2:55 | 8 Architecture | Akezhan | Four layers; the rules live in two (20 s) |
-| 3:15 | 9 Quality | Ayaulym | The tests (15 s) |
-| 3:30 | 10 Live demo | Akezhan clicks, Ayaulym talks | 3 minutes, see `docs/DEMO_SCRIPT.md` |
-| 6:30 | Questions | Everybody | Two random questions for each student, about 20 seconds per answer |
+| 0:00 | Title | Akezhan | The team and the project (10 s) |
+| 0:10 | Topic | Akezhan | The problem and the six steps of a loan (20 s) |
+| 0:30 | Aim | Asset | One measurable sentence (20 s) |
+| 0:50 | Objectives | Asset | Five objectives, each with a test (25 s) |
+| 1:15 | Competitive analysis | Shugyla | Three real alternatives, six criteria (25 s) |
+| 1:40 | SWOT | Shugyla | Four quadrants and the decision (25 s) |
+| 2:05 | Use-case diagram | Abdik | 5 actors, 15 use cases (25 s) |
+| 2:30 | ER diagram | Abdik | 8 tables with PK and FK (25 s) |
+| 2:55 | AI agents | Akezhan | Three AI agents: they read, check and suggest; a person decides (25 s) |
+| 3:20 | Live demo | Ayaulym, then Akezhan clicks | Transition (10 s), then 3 minutes, see `docs/DEMO_SCRIPT.md` |
+| 6:30 | Questions | Everybody (AI questions: Akezhan) | Two random questions for each student, about 20 seconds per answer |
 
 The exact words for every slide are in the speaker notes of the slides (SAY: the words, IF ASKED: the facts for questions).
 Rehearse with a timer. If the slides take more than 3:40, cut the IF ASKED facts from the speech, not the demo.
