@@ -19,7 +19,15 @@ import { NavGroup } from "./NavGroup";
 export function Logo({ dark, compact }: { dark?: boolean; compact?: boolean }) {
   return (
     <span className={cn("flex items-center gap-2 text-xl font-bold tracking-tight", dark ? "text-slate-900" : "text-snow")}>
-      <img src={dark ? "/logo-mark.svg" : "/logo-mark-light.svg"} alt="" aria-hidden="true" className={compact ? "size-9" : "size-10"} />
+      {dark ? (
+        <>
+          {/* the white top bar: the blue mark; in the dark theme the bar is dark blue too, so the light mark is shown */}
+          <img src="/logo-mark.svg" alt="" aria-hidden="true" className={cn("only-light-theme", compact ? "size-9" : "size-10")} />
+          <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className={cn("only-dark-theme", compact ? "size-9" : "size-10")} />
+        </>
+      ) : (
+        <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className={compact ? "size-9" : "size-10"} />
+      )}
       {/* compact: on a phone only the mark is shown, the name stays for screen readers */}
       <span className={cn(compact && "max-sm:sr-only")}>Microfinance <span className={dark ? "text-brand" : "text-accent"}>IS</span></span>
     </span>

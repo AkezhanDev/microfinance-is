@@ -158,3 +158,8 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+/* Two versions of one picture: the right one for the theme (the logo mark in the top bar). */
+.only-dark-theme { display: none; }
+html[data-theme="dark"] .only-dark-theme { display: inline; }
+html[data-theme="dark"] .only-light-theme { display: none; }
