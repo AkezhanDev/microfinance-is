@@ -19,7 +19,7 @@ export default function ReportsPage() {
           const max = Math.max(1, ...r.by_status.map((row) => row.count));
           return (
             <>
-              <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
                 <Stat value={r.summary.active_loans} label={t("reports.activeLoans")} />
                 <Stat value={withUnit(formatMoney(r.summary.outstanding), t("common.kzt"))} label={t("reports.outstanding")} />
                 <Stat value={r.summary.late_loans} label={t("reports.lateLoans")} />
