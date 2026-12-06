@@ -58,15 +58,15 @@ export function RowActions({ row }: { row: UnmatchedRow }) {
   }
   const posting = asking === "post";
   return (
-    <div className="grid w-60 gap-2">
+    <div className="grid w-48 gap-2">  {/* narrow enough for a 1024-1280 px screen with the menu open */}
       <AiButton row={row} />
       <div className="flex items-center gap-2">
-        <input className={`${small} w-24`} type="number" min={1} inputMode="numeric" placeholder={t("unmatched.loanPlaceholder")}
+        <input className={`${small} w-20 min-w-0 flex-1`} type="number" min={1} inputMode="numeric" placeholder={t("unmatched.loanPlaceholder")}
           aria-label={t("unmatched.loanNumber")} value={loanId} onChange={(e) => setLoanId(e.target.value)} />
         <Button size="sm" variant="secondary" disabled={resolve.isPending} onClick={askPost}>{t("unmatched.post")}</Button>
       </div>
       <div className="flex items-center gap-2">
-        <input className={`${small} w-24 min-w-0 flex-1`} type="text" placeholder={t("common.note")} aria-label={t("common.note")}
+        <input className={`${small} w-20 min-w-0 flex-1`} type="text" placeholder={t("common.note")} aria-label={t("common.note")}
           value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
         <Button size="sm" variant="dangerOutline" disabled={dismiss.isPending} onClick={() => setAsking("dismiss")}>{t("unmatched.dismiss")}</Button>
       </div>

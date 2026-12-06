@@ -32,7 +32,7 @@ function BankAmount({ raw }: { raw: string }) {
   return (
     <span title={t("unmatched.asInFile", { text: raw })}>
       {shown}
-      {!plain && <span className="block text-xs font-normal text-slate-500" data-testid="raw-amount">{t("unmatched.asInFile", { text: raw })}</span>}
+      {!plain && <span className="block max-w-[9rem] whitespace-normal text-xs font-normal text-slate-500" data-testid="raw-amount">{t("unmatched.asInFile", { text: raw })}</span>}
     </span>
   );
 }
@@ -148,7 +148,7 @@ export default function UnmatchedPage() {
                       <Td mono>{row.bank_ref}</Td><Td mono>{row.raw_loan_ref || "-"}</Td>
                       <Td num><BankAmount raw={row.raw_amount} /></Td>
                       <Td className="whitespace-nowrap"><span title={row.raw_date}>{formatDate(row.raw_date)}</span></Td>
-                      <Td>
+                      <Td className="min-w-[8rem]">
                         {row.reason}
                         {row.description && (
                           <p className="mt-1 max-w-xs break-words text-xs text-slate-600 [overflow-wrap:anywhere]" data-testid="payment-text">
