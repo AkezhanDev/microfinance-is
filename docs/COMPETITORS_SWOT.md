@@ -1,19 +1,37 @@
 # Competitors and SWOT
 
-The facts about competitors come from public pages (checked 3 December 2026). Vendor pages are marketing, so they show what the vendor claims.
-Where we have no data, it says TODO.
+The facts about competitors come from their public pages (read on 3 December 2026). Vendor pages are marketing,
+so they show what the vendor claims. "Not public" means we did not find it in those sources.
 
 ## Competitors
 
-| Competitor | They do well | Weak points (for a small school team like ours) | How we are different |
-|---|---|---|---|
-| **Mambu** (cloud lending platform; [mambu.com/lending](https://mambu.com/lending), [cloud banking platform](https://www.mambu.com/cloud-banking-platform)) | Cloud, API-first, configurable products and workflows, origination, servicing, arrears and collections, restructuring; works for consumer and SME lending, runs on AWS, Google Cloud or Azure (vendor claims). | A commercial platform for banks and lenders that build their own product on top: needs integration work and a licence. Price: TODO: check (not found in the pages we read). | A ready small system for one product line, easy to run with one command (`docker compose up`), with rules in the database and a demo in three languages. Much smaller: no multi-country, no partner ecosystem. |
-| **KMF** (largest microfinance organization in Kazakhstan; [kmf.kz](https://ftp.kmf.kz/en/about/o-kompanii), [annual report 2022](https://kmf.kz/upload/iblock/093/u8i8kqqrw364o3by50oocuk4bf5bi7ii/KMF_AR_2022_EN.pdf)) | A real lender: 18 branches and 117 sales points (IFC, 2023), online access and a mobile app (annual report), a large share of rural borrowers. | It is a lender, not software we can use. Its internal system is not public. Loan terms and rates: TODO: check on kmf.kz. | We build the system a lender like this needs behind the counter: scoring with reasons, two approvals, bank import, late list. We have no real customers and no licence. |
-| **Mifos X / Apache Fineract** (open source; [mifos.org](https://mifos.org/mifos-x/), [features](https://payments.mifos.org/features/)) | Free (Apache 2.0 for Fineract, Mozilla Public License 2.0 for Mifos X), customer, loan and account management, loan origination, web and mobile clients. | Big and general; it takes time to set up and learn. Kazakh interface: TODO: check. | Smaller and simpler: a team can read and explain all of the code. Built-in AI helper with strict limits. Kazakh interface from the start. |
+Three real alternatives a small lender in Kazakhstan has: a commercial cloud platform, a free open-source system,
+and the in-house system of the biggest local lender.
+
+| Criterion | **Mambu** (cloud lending platform) | **Mifos X / Apache Fineract** (open source) | **KMF** in-house system (largest microfinance organization in Kazakhstan) | **Microfinance IS** (our system) |
+|---|---|---|---|---|
+| What it is | Commercial SaaS for banks and lenders, API-first | Free core banking and loan software | A lender's own internal system | A ready system for one loan product line |
+| Cost to start | Licence; price not public | Free (Apache 2.0 / MPL 2.0), hosting and setup are on you | Not for sale | Free plans (Render + Neon); runs with `docker compose up` |
+| Time to set up | Integration project | Large and general: setup and learning take time | - | Minutes: one command, demo data included |
+| Loan flow | Origination, servicing, arrears, restructuring | Clients, loans, accounts, origination | Branches, online access, mobile app | Application, score, two approvals, disbursement, payments, early close, restructuring, late list |
+| Rules inside the database | Not public | Not public | Not public | Yes: triggers, CHECK, UNIQUE, balance as a view |
+| Kazakh interface | Not public | Not public | Not public | Yes: EN / RU / KK, checked by a native speaker |
+| AI helper | Not public | Not public | Not public | Yes, read-only: bank rows, loan review, chat; a person decides |
+
+Sources: [mambu.com/lending](https://mambu.com/lending), [Mambu cloud banking platform](https://www.mambu.com/cloud-banking-platform),
+[mifos.org/mifos-x](https://mifos.org/mifos-x/), [Mifos features](https://payments.mifos.org/features/),
+[kmf.kz about](https://ftp.kmf.kz/en/about/o-kompanii), [KMF annual report 2022](https://kmf.kz/upload/iblock/093/u8i8kqqrw364o3by50oocuk4bf5bi7ii/KMF_AR_2022_EN.pdf).
 
 ## SWOT
 
 | | Helpful | Harmful |
 |---|---|---|
-| **Inside** | **Strengths.** One loan end to end. Important rules in two places (code and database triggers, CHECK, UNIQUE). Role matrix tested on every route. Three languages. AI that only reads and cannot decide. About 730 backend, 160 frontend and 60 end-to-end tests. Runs with one command. | **Weaknesses.** The AI features were not checked with a live key on all three paths (see `AI_USAGE.md`). A client's own text is not in the application (no new field, no migrations in this phase). Kazakh text was written with AI and is not read by a native speaker. The voice input in Kazakh is not verified. Restore of a backup is a command, not a button. Some screens use more words than we wanted (`docs/KNOWN_ISSUES.md`). |
-| **Outside** | **Opportunities.** Many small lenders still work in spreadsheets. Real bank statements could replace the CSV file. More AI checks with real keys. | **Threats.** Free AI limits can run out, so the chat may fall back to fixed rules. Render free sleeps after 15 minutes, so the first visit takes about a minute. Neon free has data and hour limits. A real lender would need a licence, data protection and an audit that we did not do. |
+| **Inside** | **Strengths.** One loan end to end. Business rules in two places (code and database). Every route tested for every role. Three languages. AI that only reads and cannot decide. 808 backend, 177 frontend and 62 end-to-end tests. Runs with one command. | **Weaknesses.** A small product line only (no multi-branch, no accounting). The free AI plan answers about 4 chat questions a minute. Restore of a backup is a server command, not a button. Voice input in Kazakh not checked on a real phone. |
+| **Outside** | **Opportunities.** Many small lenders in Kazakhstan still work in spreadsheets. Real bank statements could replace the CSV file. A paid AI plan removes the limits for a few dollars a month. | **Threats.** Free hosting sleeps after 15 minutes (the first visit takes about a minute). Big platforms (Mambu, Mifos X) are much richer in features. A real lender needs a licence, personal-data protection and an audit. |
+
+## Decision
+
+**Go on as a simple, safe system for small lenders that now work in spreadsheets.** Use the strengths (one command to run,
+rules the database itself protects, Kazakh interface) against the spreadsheet habit, and do not compete with Mambu or Mifos X on features.
+Next steps from the weaknesses and threats: import real bank statements, move to a paid AI plan and hosting that does not sleep,
+and prepare for a licence and a personal-data audit before any real customer.
