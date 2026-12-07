@@ -27,7 +27,6 @@ jobs:
       POSTGRES_DB: microfinance
       POSTGRES_USER: microfinance
       POSTGRES_PASSWORD: microfinance
-      SECRET_KEY: ci-only-secret-key
       DEBUG: "1"
     defaults:
       run:

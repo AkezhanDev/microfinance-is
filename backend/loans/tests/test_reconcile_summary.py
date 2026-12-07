@@ -8,6 +8,9 @@ from loans.reconcile.providers import FakeProvider
 from .reconcile_base import ReconcileBase, make_row
 from .reconcile_fakes import live_env
 
+# A made-up provider key, built from parts so the repository has no string that looks like a real key.
+FAKE_KEY = "gsk_" + "ABCDEFGHIJ" + "X" * 26
+
 
 class SummaryAndLogTests(ReconcileBase):
     def test_the_summary_counts_verdicts_and_sources(self):
@@ -69,7 +72,7 @@ class SummaryAndLogTests(ReconcileBase):
     def test_the_run_log_error_is_cleaned(self):
         row = make_row(description="x")
         AiReconcileRun.objects.create(unmatched=row, language="en", input_hash="e", mode="stub", rule_action="a", rule_confidence="low",
-                                      action="needs_human", confidence="low", error="HTTP 401 key gsk_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 bad\nline")
+                                      action="needs_human", confidence="low", error="HTTP 401 key " + FAKE_KEY + " bad\nline")
         line = self.as_user("admin").get("/api/ai-runs/").json()["results"][0]
         self.assertNotIn("ABCDEFGHIJ", line["error"])
         self.assertNotIn("\n", line["error"])

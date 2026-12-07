@@ -2,6 +2,7 @@
 import importlib.util
 import os
 import sys
+import tempfile
 from pathlib import Path
 from unittest import mock
 
@@ -32,10 +33,10 @@ def load_settings(remove=(), **env):
 
 class DatabaseUrlTests(SimpleTestCase):
     def test_all_parts_are_read(self):
-        db = database_from_url("postgresql://neo:secret@ep-1.neon.tech:5433/neondb?sslmode=require")
+        db = database_from_url("postgresql://neo:pw1@db.example.com:5433/neondb?sslmode=require")
         self.assertEqual(db["USER"], "neo")
-        self.assertEqual(db["PASSWORD"], "secret")
-        self.assertEqual(db["HOST"], "ep-1.neon.tech")
+        self.assertEqual(db["PASSWORD"], "pw1")
+        self.assertEqual(db["HOST"], "db.example.com")
         self.assertEqual(db["PORT"], "5433")
         self.assertEqual(db["NAME"], "neondb")
         self.assertEqual(db["OPTIONS"], {"sslmode": "require"})
@@ -105,9 +106,22 @@ class SettingsFromEnvironmentTests(SimpleTestCase):
         with override_settings(SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO", "https")):
             self.assertTrue(request.is_secure())
 
-    def test_the_development_secret_key_is_refused_in_production(self):
+    def test_production_without_a_key_does_not_start(self):
         with self.assertRaises(ImproperlyConfigured):
-            load_settings(DEBUG="0", remove=["SECRET_KEY"])
+            load_settings(DEBUG="0", remove=["SECRET_KEY", "SECRET_KEY_FILE"])
+
+    def test_the_key_comes_from_the_environment_then_the_key_file(self):
+        key_file = Path(self.enterContext(tempfile.TemporaryDirectory())) / "key"
+        key_file.write_text("key-from-the-file-" + "f" * 40 + "\n")
+        self.assertEqual(load_settings(DEBUG="0", SECRET_KEY="", SECRET_KEY_FILE=str(key_file)).SECRET_KEY,
+                         "key-from-the-file-" + "f" * 40)
+        self.assertEqual(load_settings(DEBUG="0", SECRET_KEY="k" * 50, SECRET_KEY_FILE=str(key_file)).SECRET_KEY, "k" * 50)
+
+    def test_development_without_a_key_gets_a_new_random_one(self):
+        first = load_settings(DEBUG="1", remove=["SECRET_KEY", "SECRET_KEY_FILE"]).SECRET_KEY
+        second = load_settings(DEBUG="1", remove=["SECRET_KEY", "SECRET_KEY_FILE"]).SECRET_KEY
+        self.assertGreaterEqual(len(first), 50)
+        self.assertNotEqual(first, second)
 
     def test_production_cache_is_the_database_cache(self):
         s = load_settings()

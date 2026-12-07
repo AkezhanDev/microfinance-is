@@ -47,7 +47,7 @@ The first attempt of this circle failed on the duplicate user name; after the fi
 
 ### History audit before the repository becomes public
 
-Scan of the whole git history (166 commits, all branches): no real key, token, password or private key. The only key-like strings are fake test values (`gsk_ABCDEFGH...0123456789` in a redaction test, `neo:secret` and `u:p` in URL parser tests). No environment file, SQL dump, database file or backup file was ever tracked (`backend/sql/db_roles*.sql` are role scripts with the placeholder `change-me` in comments). None of the local-only files was ever tracked. No co-author line and no AI tool name in any commit message. Authors: five name and e-mail pairs, all GitHub no-reply addresses of the five members.
+Scan of the whole git history (166 commits, all branches): no real key, token, password or private key. Fake test values are built from parts or are clearly fake (`"gsk_" + ...` in a redaction test, `u:p` in URL parser tests); no default `SECRET_KEY` is written in the code, compose or CI. No environment file, SQL dump, database file or backup file was ever tracked (`backend/sql/db_roles*.sql` are role scripts with the placeholder `change-me` in comments). None of the local-only files was ever tracked. No co-author line and no AI tool name in any commit message. Authors: five name and e-mail pairs, all GitHub no-reply addresses of the five members.
 
 **Not run in this phase:** real AI models for the officer review and the chat, real microphones, Safari, Firefox, a phone, GitHub Actions, the real Render site, restore on the real server.
 

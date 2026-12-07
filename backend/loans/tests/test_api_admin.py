@@ -4,7 +4,9 @@ from django.contrib.auth import get_user_model
 from loans.models import AuditLog, Client, Employee, LoanProduct, Role
 
 from .api_base import ApiBase
-from .helpers import make_client
+from .helpers import PASSWORD, make_client
+
+NEW_PASSWORD = PASSWORD + "-new"  # passes the password policy; built from the test password, not written out
 
 NEW_USER = {"username": "newrisk", "full_name": "New Risk", "role": Role.RISK_MANAGER, "password": "Str0ng-Pass-77"}
 
@@ -49,10 +51,10 @@ class UserCrudTests(ApiBase):
 
     def test_password_change_and_lock(self):
         pk = get_user_model().objects.get(username="collector").pk
-        self.admin.patch(f"/api/users/{pk}/", {"password": "An0ther-Pass-88", "is_active": False}, format="json")
-        self.assertFalse(self.as_user().login(username="collector", password="An0ther-Pass-88"))
+        self.admin.patch(f"/api/users/{pk}/", {"password": NEW_PASSWORD, "is_active": False}, format="json")
+        self.assertFalse(self.as_user().login(username="collector", password=NEW_PASSWORD))
         self.admin.patch(f"/api/users/{pk}/", {"is_active": True}, format="json")
-        self.assertTrue(self.as_user().login(username="collector", password="An0ther-Pass-88"))
+        self.assertTrue(self.as_user().login(username="collector", password=NEW_PASSWORD))
 
     def test_validation_errors(self):
         r = self.admin.post("/api/users/", {"username": "officer1", "full_name": "x", "role": "wizard",

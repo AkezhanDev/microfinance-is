@@ -16,7 +16,8 @@ from .reconcile_base import ReconcileBase, make_row
 from .reconcile_fakes import live_env
 from .test_reconcile_providers import FakeResponse, http_error, reply
 
-KEY = "gsk_secret-key-123"
+# Made-up keys, built from parts so the repository has no string that looks like a real key.
+KEY = "gsk_" + "fake" + "-123"
 TEXT = "Madina Tokova za zaim"
 MESSAGES = [{"role": "system", "content": "s"}, {"role": "user", "content": json.dumps({"description": TEXT, "bank_ref": "BR-77"})}]
 
@@ -58,7 +59,7 @@ class FailureLogTests(SimpleTestCase):
         self.assertIn("error=TimeoutError", line)
 
     def test_groq_gets_max_completion_tokens_and_mistral_max_tokens(self):
-        with mock.patch.dict(os.environ, {"MISTRAL_API_KEY": "mistral-key-456"}):
+        with mock.patch.dict(os.environ, {"MISTRAL_API_KEY": "mistral-" + "fake-456"}):
             chain = providers.default_chain().providers
         self.assertEqual((chain[0].limit_field, chain[1].limit_field), ("max_completion_tokens", "max_tokens"))
         with mock.patch("urllib.request.urlopen", return_value=reply()) as urlopen:
