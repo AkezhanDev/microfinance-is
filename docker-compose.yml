@@ -31,9 +31,9 @@ services:
       POSTGRES_DB: microfinance
       POSTGRES_USER: microfinance
       POSTGRES_PASSWORD: microfinance
-      # Production-like. The SECRET_KEY below is a demo value: set your own for a real server.
+      # Production-like. No SECRET_KEY in this file: empty = the random key the image made when it was built.
       DEBUG: "0"
-      SECRET_KEY: ${SECRET_KEY:-demo-only-secret-key-change-me-0123456789abcdef}
+      SECRET_KEY: ${SECRET_KEY:-}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
       WEB_PORT: ${WEB_PORT:-8000}
     expose:

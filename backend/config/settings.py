@@ -24,12 +24,23 @@ def _load_env_file():
 
 _load_env_file()
 
-SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-secret-change-me")
+# No key is written in the repository. Where the key comes from:
+# 1. the SECRET_KEY environment value (Render makes it, see render.yaml);
+# 2. else the file named in SECRET_KEY_FILE (the local Docker image makes a random one when it is built);
+# 3. else, only when DEBUG=1 (local development, tests): a new random key on every start.
+SECRET_KEY = os.environ.get("SECRET_KEY", "")
 DEBUG = os.environ.get("DEBUG", "1") == "1"
-if not DEBUG and SECRET_KEY == "dev-only-secret-change-me":
-    from django.core.exceptions import ImproperlyConfigured
+_key_file = os.environ.get("SECRET_KEY_FILE", "")
+if not SECRET_KEY and _key_file and Path(_key_file).is_file():
+    SECRET_KEY = Path(_key_file).read_text().strip()
+if not SECRET_KEY:
+    if not DEBUG:
+        from django.core.exceptions import ImproperlyConfigured
 
-    raise ImproperlyConfigured("Set a real SECRET_KEY when DEBUG=0.")
+        raise ImproperlyConfigured("Set SECRET_KEY (or SECRET_KEY_FILE) when DEBUG=0.")
+    from django.core.management.utils import get_random_secret_key
+
+    SECRET_KEY = get_random_secret_key()
 # The site is opened on http://localhost:WEB_PORT (nginx in front of Django).
 # On Render: ALLOWED_HOSTS must list the API host AND the static-site host
 # (for example mf55-api.onrender.com,mf55-web.onrender.com), and CSRF_TRUSTED_ORIGINS must
@@ -92,7 +103,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 def database_from_url(url):
-    """Turns postgresql://user:password@host:port/name?sslmode=require into a Django DATABASES entry.
+    """Turns postgresql://USER:PASSWORD@HOST:PORT/NAME?sslmode=require into a Django DATABASES entry.
 
     Only the standard library is used. The user and the password are percent-decoded,
     so a password like "p%40ss" works. Only the sslmode option is taken from the query.
