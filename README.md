@@ -440,8 +440,8 @@ These cannot be broken even by a program with a bug (see `backend/loans/migratio
 
 ## Known limits
 
-- Demo only: password `Demo12345!`, demo `SECRET_KEY`. For a real server set your own `SECRET_KEY`,
-  use HTTPS and set `SECURE_COOKIES=1`.
+- Demo only: the password `Demo12345!` is public. No secret is in git: the local Docker image makes its own random
+  `SECRET_KEY` when it is built. For a real server set your own `SECRET_KEY`, use HTTPS and set `SECURE_COOKIES=1`.
 - No real bank connection: payments come from a CSV file.
 - No e-mail or SMS notices.
 - Login protection: after 5 wrong passwords in a row the login is blocked for 5 minutes. The count is kept
